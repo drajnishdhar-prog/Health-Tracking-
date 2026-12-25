@@ -462,7 +462,10 @@
     /* ===== Watch view: one centred column, big buttons, nothing in the round corners ===== */
     #watchView { display: none; }
     #fullToWatch { display: none; }
-    body.watch { padding: 0; overflow-x: hidden; }
+    html.watch, body.watch { overflow-x: hidden; overflow-x: clip; overscroll-behavior: none; touch-action: pan-y; width: 100%; }
+    .w-pane { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+    .w-pane *, .w-face *, .w-body * { touch-action: pan-y; }
+    body.watch { padding: 0; }
     body.watch header, body.watch main, body.watch .bottom-nav { display: none; }
     /* Sizes follow the real screen width, because watch browsers report very different widths. */
     html.watch { font-size: calc(100vw / 15); }
@@ -486,6 +489,7 @@
     .w-two .w-btn, .w-three .w-btn { margin-top: 0; }
     .w-tile { min-height: 4.4rem; border-radius: 1.3rem; }
     .w-tile small { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-top: 0.15rem; }
+    #wSupp[hidden], #wNum[hidden], #wHome[hidden], .w-pane [hidden] { display: none !important; }
     .w-five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem; margin-top: 0.3rem; }
     .w-five .w-btn { margin: 0; padding: 0; min-height: 2.5rem; border-radius: 1.2rem; }
     .w-step { display: grid; grid-template-columns: 3rem 1fr 3rem; gap: 0.4rem; align-items: center; margin: 0.2rem 0 0.9rem; }
@@ -496,10 +500,18 @@
     .w-btn.on { background: var(--accent-dim); color: var(--accent); }
     .w-btn:active { transform: scale(0.97); }
     .w-warn { color: #fca5a5; font-size: 0.8rem; margin-top: 0.5rem; }
+    #wHome { grid-auto-flow: dense; }
+    #wHome .w-line { grid-column: 1 / -1; background: none; border: none; font-family: inherit; }
+    #wHome .w-tile small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .w-ex { padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .w-ex b, .w-ex span { display: block; }
+    .w-ex span { color: var(--muted); font-size: 0.8rem; }
     .w-line { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.45rem 0.3rem; color: var(--muted); }
     .w-line b { color: var(--text); }
     .w-pane { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--bg); padding: 0.9rem 1.4rem 5rem; }
     .w-pane[hidden] { display: none; }
+    .w-nav { display: grid; grid-template-columns: 4.6rem 4.6rem; justify-content: center; gap: 0.4rem; margin-bottom: 0.4rem; }
+    .w-nav .w-btn { min-height: 2.3rem; margin: 0; font-size: 0.8rem; color: var(--muted); }
     .w-back { width: 4.6rem; min-height: 2.3rem; margin: 0 auto 0.4rem; display: block; font-size: 0.8rem; color: var(--muted); }
     body.watch-screen #toast { top: 40%; width: 76%; text-align: center; border-radius: 16px; }
     /* Full page opened on the watch (rarely needed) */
@@ -550,26 +562,27 @@
       <button class="w-btn go" onclick="connectWith('wSecret')">Connect</button>
     </div>
     <div id="wWarn" class="w-warn"></div>
-    <div class="w-two">
-      <button class="w-btn w-tile" onclick="openPane('wPaneFast')">Fast<small id="wFastTile"></small></button>
-      <button class="w-btn w-tile" onclick="openPane('wPaneRest')">Rest timer<small id="wRestTile">Ready</small></button>
-      <button class="w-btn w-tile" id="wSuppBtn" onclick="openPane('wPaneSupp')">Pills<small id="wSuppTile"></small></button>
-      <button class="w-btn w-tile" id="wNumBtn" onclick="openPane('wPaneNum')">Numbers<small>Weight, scores</small></button>
-      <button class="w-btn w-tile" id="wCareBtn" onclick="openPane('wPaneCare')">Care<small id="wCareTile"></small></button>
-      <button class="w-btn w-tile" id="wHairBtn" onclick="openPane('wPaneHair')">Hair<small id="wHairTile"></small></button>
+    <div class="w-sub" id="wHomeHint" hidden>Tap one to move it up</div>
+    <div class="w-two" id="wHome">
+      <button class="w-line" data-home="eaten" onclick="openPane('wPaneFood')"><span>Eaten</span><b id="wCal"></b></button>
+      <button class="w-btn w-tile" data-home="gym" onclick="openPane('wPaneGym')">Workout<small id="wGymTile"></small></button>
+      <button class="w-btn w-tile" data-home="rest" onclick="openPane('wPaneRest')">Rest timer<small id="wRestTile">Ready</small></button>
+      <button class="w-btn w-tile" data-home="supp" id="wSuppBtn" onclick="openPane('wPaneSupp')">Pills<small id="wSuppTile"></small></button>
+      <button class="w-btn w-tile" data-home="care" id="wCareBtn" onclick="openPane('wPaneCare')">Care<small id="wCareTile"></small></button>
+      <button class="w-btn w-tile" data-home="hair" id="wHairBtn" onclick="openPane('wPaneHair')">Hair<small id="wHairTile"></small></button>
+      <button class="w-btn w-tile" data-home="fast" onclick="openPane('wPaneFast')">Fast<small id="wFastTile"></small></button>
+      <button class="w-btn w-tile" data-home="num" id="wNumBtn" onclick="openPane('wPaneNum')">Numbers<small>Weight, scores</small></button>
+      <button class="w-line" data-home="sleep" onclick="openPane('wPaneNum')"><span>Sleep</span><b id="wSleep"></b></button>
+      <button class="w-line" data-home="energy" onclick="openPane('wPaneNum')"><span>Energy</span><b id="wEnergy"></b></button>
     </div>
-    <div style="margin-top:0.8rem;">
-      <div class="w-line"><span>Sleep</span><b id="wSleep"></b></div>
-      <div class="w-line"><span>Energy</span><b id="wEnergy"></b></div>
-      <div class="w-line"><span>Eaten</span><b id="wCal"></b></div>
-    </div>
-    <div class="w-title" style="margin-top:0.6rem;">Workout</div>
-    <div id="wWorkout" style="font-size:0.9rem;"></div>
+    <div id="wHomeMove" hidden></div>
+    <button class="w-btn" id="wHomeOrder" style="margin-top:0.9rem;" onclick="watchOrder('home')"></button>
     <button class="w-btn" onclick="setWatchView(false)">Full page</button>
+    <div class="w-sub" id="wAwake" style="margin-top:0.6rem;"></div>
   </div>
 
   <div class="w-pane" id="wPaneWater" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title">Water</div>
     <div class="w-big" id="wWater"></div>
     <div class="w-sub" id="wWaterGoal"></div>
@@ -580,19 +593,35 @@
     <button class="w-btn" onclick="watchWaterBack()">Remove 250 ml</button>
   </div>
   <div class="w-pane" id="wPaneFood" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title">Protein today</div>
     <div class="w-big" id="wProt"></div>
     <div id="wFood"></div>
   </div>
+  <div class="w-pane" id="wPaneAmt" hidden>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
+    <div class="w-title" id="wAmtName"></div>
+    <div class="w-step" style="margin-top:0.5rem;"><button class="w-btn" id="wAmtLess" aria-label="Less">−</button><div class="w-big" id="wAmt" style="font-size:1.7rem;"></div><button class="w-btn" id="wAmtMore" aria-label="More">+</button></div>
+    <div class="w-sub" id="wAmtSum"></div>
+    <button class="w-btn go" id="wAmtAdd">Add</button>
+  </div>
+  <div class="w-pane" id="wPaneGym" hidden>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
+    <div class="w-title" id="wGymTitle" style="color:var(--text); font-size:1.05rem;"></div>
+    <div class="w-sub" id="wGymState"></div>
+    <div id="wWorkout"></div>
+    <button class="w-btn go" onclick="openPane('wPaneRest')">Rest timer</button>
+    <div class="w-title" id="wGymOther" style="margin-top:0.9rem;">Choose another</div>
+    <div id="wGymList"></div>
+  </div>
   <div class="w-pane" id="wPaneFast" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title" id="wFastLabel">Fast</div>
     <div class="w-big" id="wFastTime"></div>
     <button id="wFastBtn" class="w-btn" onclick="toggleFast()"></button>
   </div>
   <div class="w-pane" id="wPaneRest" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title">Rest timer</div>
     <div class="w-big" id="wRest" style="font-size:2.8rem;">Ready</div>
     <div class="w-three">
@@ -603,26 +632,32 @@
     <button class="w-btn stop" onclick="stopRestTimer()">Stop</button>
   </div>
   <div class="w-pane" id="wPaneSupp" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title">Supplements</div>
+    <div class="w-sub" id="wSuppHint" hidden>Tap one to move it up</div>
     <div id="wSupp"></div>
+    <div id="wSuppMove" hidden></div>
+    <button class="w-btn" id="wSuppOrder" style="margin-top:0.9rem;" onclick="watchOrder('supp')"></button>
   </div>
   <div class="w-pane" id="wPaneCare" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title" id="wCareTitle"></div>
     <div id="wCare"></div>
     <div class="w-title" id="wCareOther" style="margin-top:0.9rem;">Other times</div>
     <div id="wCareSlots"></div>
   </div>
   <div class="w-pane" id="wPaneHair" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title">1 is none, 5 is a lot</div>
     <div id="wHair"></div>
     <div id="wMeds"></div>
   </div>
   <div class="w-pane" id="wPaneNum" hidden>
-    <button class="w-btn w-back" onclick="history.back()">Back</button>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
+    <div class="w-sub" id="wNumHint" hidden>Tap one to move it up</div>
     <div id="wNum"></div>
+    <div id="wNumMove" hidden></div>
+    <button class="w-btn" id="wNumOrder" style="margin-top:0.9rem;" onclick="watchOrder('num')"></button>
   </div>
 </section>
 
@@ -771,6 +806,7 @@
         <button class="btn" id="foodAllBtn" onclick="showAllFoods = !showAllFoods; renderFoodList()"></button>
         <button class="btn" onclick="openFoodForm(null)">New food</button>
       </div>
+      <button class="btn" style="width:100%; margin-top:8px;" onclick="openFoodTop()">Choose foods on top</button>
     </div>
     </div>
     <div class="col">
@@ -797,7 +833,7 @@
     <div class="col">
     <div class="card">
       <div class="card-title">
-        <span>6-Day Split & Rest Timer</span>
+        <span>Today's workout and rest timer</span>
         <span id="restTimerDisplay" class="pill green" style="font-size:0.88rem;">Ready</span>
       </div>
       <div class="row space-between" style="margin-bottom:10px;">
@@ -833,6 +869,11 @@
     </div>
     </div>
     <div class="col">
+    <div class="card" id="planCard" hidden>
+      <div class="card-title"><span id="planTitle"></span><span id="planState" class="metric-sub"></span></div>
+      <div id="planList"></div>
+      <div class="tile-btns" id="planButtons"><a class="btn btn-primary" style="text-align:center; text-decoration:none;" href="https://hevy.com/" target="_blank" rel="noopener noreferrer">Open Hevy</a><button class="btn" onclick="openOrder('plan')">Change order</button></div>
+    </div>
     <div id="workoutListContainer"></div>
     </div>
   </section>
@@ -847,6 +888,7 @@
         <button class="btn btn-primary" onclick="openSuppForm(null)">Add supplement</button>
         <button class="btn" onclick="openGroups()">Groups</button>
       </div>
+      <button class="btn" style="width:100%; margin-top:8px;" onclick="openOrder('supp')">Change order</button>
     </div>
 
     <details class="card fold">
@@ -924,6 +966,7 @@
           <input id="inWeight" type="number" step="0.1" onchange="saveVitals()" />
         </div>
       </div>
+      <button class="btn" style="width:100%; margin-top:10px;" onclick="openOrder('num')">Change order</button>
     </details>
       <details class="fold sub">
       <summary>Body measurements<span id="bmiText" class="metric-sub"></span></summary>
@@ -2187,7 +2230,8 @@
       const n = (m.food && m.food.name) || m.name;
       used[n] = (used[n] || 0) + 1;
     }));
-    return state.foods.map((food, idx) => ({ food, idx })).sort((a, b) => (used[b.food.name] || 0) - (used[a.food.name] || 0) || a.idx - b.idx);
+    const top = state.targets.foodTop || [], at = f => (top.includes(f.name) ? top.indexOf(f.name) : 999);
+    return state.foods.map((food, idx) => ({ food, idx })).sort((a, b) => at(a.food) - at(b.food) || (used[b.food.name] || 0) - (used[a.food.name] || 0) || a.idx - b.idx);
   }
 
   function renderFoodList() {
@@ -2229,6 +2273,35 @@
     const all = document.getElementById('foodAllBtn');
     all.hidden = !!query;
     all.textContent = showAllFoods ? 'Close list' : `All foods (${state.foods.length})`;
+  }
+
+  /* Foods you pick yourself come first, on the phone and on the watch. The rest follow by how often you eat them. */
+  function openFoodTop() {
+    openSheet(`<h2>Foods on top</h2><div class="metric-sub">These come first on your phone and watch.</div><div id="ftList"></div><div class="sheet-actions"><button class="btn btn-primary" onclick="closeSheet()">Done</button></div>`);
+    const draw = () => {
+      const top = (state.targets.foodTop || []).filter(n => state.foods.some(f => f.name === n)), box = document.getElementById('ftList');
+      const save = list => { state.targets.foodTop = list; persist(); renderAll(); draw(); };
+      box.replaceChildren();
+      const row = (name, buttons) => {
+        const r = document.createElement('div');
+        r.className = 'food-row';
+        r.innerHTML = `<div class="food-main" style="display:flex; align-items:center; cursor:default;"><strong>${esc(name)}</strong></div>`;
+        buttons.forEach(([t, label, action]) => {
+          const b = document.createElement('button');
+          b.className = 'round plain';
+          b.style.marginLeft = '6px';
+          b.textContent = t;
+          b.setAttribute('aria-label', `${label}: ${name}`);
+          if (action) b.onclick = action; else b.style.visibility = 'hidden';
+          r.appendChild(b);
+        });
+        box.appendChild(r);
+      };
+      top.forEach((n, i) => row(n, [['↑', 'Move up', i ? () => { const l = [...top]; l.splice(i - 1, 0, l.splice(i, 1)[0]); save(l); } : null], ['✕', 'Remove from top', () => save(top.filter(x => x !== n))]]));
+      box.insertAdjacentHTML('beforeend', '<div class="slot-head"><span>Other foods</span></div>');
+      foodsByUse().filter(({ food }) => !top.includes(food.name)).forEach(({ food }) => row(food.name, [['+', 'Put on top', () => save([...top, food.name])]]));
+    };
+    draw();
   }
 
   /* ---------- Bottom sheet ---------- */
@@ -2394,7 +2467,10 @@
       if (!item.cal && (item.prot || item.carb || item.fat)) item.cal = Math.round(item.prot * 4 + item.carb * 4 + item.fat * 9);
       const twin = state.foods.findIndex(f => f.name === item.name);
       if (twin >= 0 && twin !== idx) { showToast('You already have a food with this name'); return null; }
-      if (idx >= 0) state.foods[idx] = item;
+      if (idx >= 0) {
+        state.foods[idx] = item;
+        if ((state.targets.foodTop || []).includes(food.name)) state.targets.foodTop = state.targets.foodTop.map(n => (n === food.name ? item.name : n));
+      }
       else state.foods.push(item);
       persist();
       $('foodSearch').value = '';
@@ -2529,9 +2605,7 @@
   }
   /* ==================== WORKOUTS & HEVY API ==================== */
   function applySplitLabel() {
-    getDay().splitLabel = document.getElementById('splitSelect').value;
-    persist();
-    renderDashboard();
+    chooseRoutine(document.getElementById('splitSelect').value);
   }
 
   function addExercise() {
@@ -2627,12 +2701,78 @@
 
   /* Runs by itself. Uses the Worker (HEVY_API_KEY in Cloudflare); if that key is not there,
      tries the key saved on this device. */
+  /* ---------- The plan made in Hevy ---------- */
+  let planNote = '';
+  function savePlan(routines) {
+    const plan = routines.map(r => ({
+      id: String(r.id), title: String(r.title || 'Routine'),
+      ex: (r.exercises || []).map(e => {
+        const sets = (e.sets || []).filter(x => x.type !== 'warmup'), last = sets[sets.length - 1] || {};
+        const reps = last.rep_range && last.rep_range.start ? `${last.rep_range.start}-${last.rep_range.end}` : last.reps || '';
+        return { n: String(e.title || ''), s: sets.length, r: String(reps), w: Number(last.weight_kg) || 0 };
+      })
+    })).sort((a, b) => a.id.localeCompare(b.id));
+    if (same(plan, state.targets.hevyPlan || [])) return;
+    state.targets.hevyPlan = plan;
+    persist();
+    renderQuietly();
+  }
+
+  /* Your own order if you set one, otherwise by name, so Day 2 comes before Day 10. */
+  function planList() {
+    const order = state.targets.planOrder || [], at = r => (order.includes(r.id) ? order.indexOf(r.id) : 999);
+    return [...(state.targets.hevyPlan || [])].sort((a, b) => at(a) - at(b) || a.title.localeCompare(b.title, undefined, { numeric: true }));
+  }
+
+  /* Today's routine: the one done or chosen today, else the one named after this weekday, else the next after your last workout. */
+  function planFor(date) {
+    const plan = planList();
+    if (!plan.length) return null;
+    const find = label => plan.findIndex(r => r.title.trim().toLowerCase() === String(label || '').trim().toLowerCase());
+    const day = state.days[date];
+    const chosen = day && ((day.ts || {}).split || day.workouts.length) ? find(day.splitLabel) : -1;
+    if (chosen >= 0) return { routine: plan[chosen], done: day.workouts.length > 0 };
+    const weekday = new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long' });
+    const named = plan.find(r => new RegExp(`\\b(${weekday}|${weekday.slice(0, 3)})\\b`, 'i').test(r.title));
+    if (named) return { routine: named, done: false };
+    const past = Object.keys(state.days).filter(d => d < date).sort().reverse();
+    for (const d of past) {
+      const i = state.days[d].workouts.length ? find(state.days[d].splitLabel) : -1;
+      if (i >= 0) return { routine: plan[(i + 1) % plan.length], done: false };
+    }
+    return { routine: plan[0], done: false };
+  }
+  const planLine = e => [e.s && `${e.s} ${e.s === 1 ? 'set' : 'sets'}`, e.r && `${e.r} reps`, e.w && `${round1(e.w)} kg`].filter(Boolean).join(', ');
+  function chooseRoutine(title) {
+    const day = getDay();
+    day.splitLabel = title;
+    day.ts = Object.assign({}, day.ts, { split: Date.now() });
+    persist();
+    renderAll();
+  }
+
+  function renderPlan() {
+    const plan = planFor(currentDate), card = document.getElementById('planCard');
+    card.hidden = !plan && !planNote;
+    document.getElementById('planTitle').textContent = plan ? plan.routine.title : 'Your Hevy plan';
+    document.getElementById('planState').textContent = plan ? (plan.done ? 'Done' : 'From Hevy') : '';
+    document.getElementById('planList').innerHTML = plan
+      ? plan.routine.ex.map(e => `<div class="food-row"><div class="food-main" style="cursor:default;"><strong>${esc(e.n)}</strong><span>${esc(planLine(e))}</span></div></div>`).join('')
+      : `<div class="metric-sub">${esc(planNote)}</div>`;
+    document.getElementById('planButtons').hidden = !plan;
+    return plan;
+  }
+
   async function fetchHevyWorkouts() {
     let problem = '';
     try {
       const res = await fetch(savedHcEndpoint() + '&source=hevy', { cache: 'no-store' });
       const json = await res.json();
-      if (Array.isArray(json.workouts)) return json.workouts;
+      if (Array.isArray(json.workouts)) {
+        if (Array.isArray(json.routines)) savePlan(json.routines);
+        planNote = json.routines ? '' : json.routinesError ? `Your Hevy plan did not load: ${json.routinesError}` : 'To see your Hevy plan here, the Cloudflare Worker needs one small addition.';
+        return json.workouts;
+      }
       problem = json.error || 'The Worker needs the new worker.js';
     } catch (e) { problem = 'Could not reach the Worker'; }
     if (!state.settings.hevyApiKey) throw new Error(problem);
@@ -3528,10 +3668,11 @@
 
     const totalSets = day.workouts.reduce((sum, ex) => sum + ex.sets.filter(s => s.done).length, 0);
     const totalVol = day.workouts.reduce((sum, ex) => sum + ex.sets.reduce((sv, s) => sv + (s.done ? s.weight * s.reps : 0), 0), 0);
-    document.getElementById('dashWorkoutSource').textContent = day.splitLabel.split('—')[0].trim();
+    const todayPlan = planFor(currentDate), resting = todayPlan && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery';
+    document.getElementById('dashWorkoutSource').textContent = todayPlan && !day.workouts.length ? (resting ? 'Rest day' : todayPlan.routine.title) : day.splitLabel.split('—')[0].trim();
     document.getElementById('dashWorkoutSummary').textContent = day.workouts.length
       ? `${day.workouts.length} exercises, ${totalSets} sets, ${Math.round(totalVol).toLocaleString()} kg`
-      : (day.splitLabel.split('—')[1] || 'Nothing logged yet').trim();
+      : todayPlan ? (resting ? '' : `${todayPlan.routine.ex.length} exercises to do`) : (day.splitLabel.split('—')[1] || 'Nothing logged yet').trim();
 
     const plan = supplementPlan();
     const open = plan.filter(x => !day.supplements[x.name] && !isSkipped(x.name, day));
@@ -3593,9 +3734,14 @@
   function renderWorkouts() {
     const day = getDay();
     const split = document.getElementById('splitSelect');
-    const label = day.splitLabel || 'Day 1 — Chest & Triceps';
+    const today = renderPlan();
+    const label = today ? today.routine.title : day.splitLabel || 'Day 1 — Chest & Triceps';
+    if (today) {
+      const names = [...planList().map(r => r.title), 'Rest / Active Recovery'];
+      if (!same([...split.options].map(o => o.value), names)) split.replaceChildren(...names.map(n => new Option(n, n)));
+    }
     if (![...split.options].some(o => o.value === label)) split.add(new Option(label, label));
-    split.value = label;
+    split.value = today && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery' ? day.splitLabel : label;
 
     const container = document.getElementById('workoutListContainer');
     if (!day.workouts.length) {
@@ -3647,6 +3793,7 @@
     renderBody(day);
     renderHair();
     renderDoctors();
+    [['inSteps', -1], ['inVascular', 9], ...[['inWeight', 'weight'], ['inEnergy', 'energyScore'], ['inSleepScore', 'sleepScore'], ['inSleepHrs', 'sleepHours']].map(([id, k]) => [id, numberOrder().indexOf(k)])].forEach(([id, n]) => { document.getElementById(id).parentElement.style.order = n; });
 
     renderSupplements(day);
   }
@@ -3804,16 +3951,7 @@
     set('wSleep', hoursText(day.vitals.sleepHours));
     set('wEnergy', day.vitals.energyScore || '--');
     set('wProt', `${Math.round(macros.prot)} / ${t.protein} g`);
-    set('wCal', `${Math.round(macros.cal)} kcal`);
-
-    const box = document.getElementById('wWorkout');
-    box.replaceChildren(...(day.workouts.length
-      ? day.workouts.map(ex => `${ex.name}: ${ex.sets.length} sets`)
-      : [day.splitLabel || 'Nothing logged yet']).map(text => {
-        const row = document.createElement('div');
-        row.textContent = text;
-        return row;
-      }));
+    set('wCal', `${Math.round(macros.cal).toLocaleString()} / ${t.calories.toLocaleString()} kcal`);
 
     const buttons = (id, items) => document.getElementById(id).replaceChildren(...items.map(([label, on, action]) => {
       const b = document.createElement('button');
@@ -3825,9 +3963,20 @@
     const lastMeal = day.meals[day.meals.length - 1];
     buttons('wFood', [
       ...(lastMeal ? [[`Undo: ${lastMeal.name}`, false, () => { deleteMeal(getDay().meals.length - 1); showToast('Food removed'); }]] : []),
-      ...foodsByUse().map(({ food, idx }) => [food.name, false, () => logPresetFood(idx)])
+      ...foodsByUse().map(({ food }) => [food.name, false, () => openWatchAmount(food)])
     ]);
+    const gym = planFor(currentDate), box = document.getElementById('wWorkout');
+    const did = day.workouts.map(ex => [ex.name, `${ex.sets.length} sets done`]);
+    const todo = gym ? gym.routine.ex.map(e => [e.n, planLine(e)]) : [];
+    const restDay = gym && !did.length && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery';
+    set('wGymTitle', restDay ? 'Rest day' : gym && !did.length ? gym.routine.title : day.splitLabel || 'Workout');
+    set('wGymTile', restDay ? 'Rest day' : did.length ? `${did.length} done` : gym ? gym.routine.title : 'Nothing yet');
+    set('wGymState', did.length ? 'Done today' : gym ? (restDay ? '' : 'Your Hevy plan') : planNote);
+    box.innerHTML = (did.length ? did : restDay ? [] : todo).map(([a, b]) => `<div class="w-ex"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+    document.getElementById('wGymOther').hidden = !gym;
+    buttons('wGymList', gym ? [...planList().map(r => r.title), 'Rest / Active Recovery'].map(t => [t, false, () => { chooseRoutine(t); document.getElementById('wPaneGym').scrollTop = 0; }]) : []);
     renderWatchNumbers(day);
+    renderWatchOrder();
     const plan = supplementPlan();
     buttons('wSupp', plan.map(x => [`${day.supplements[x.name] ? '✓ ' : ''}${x.name}${x.with ? `, with ${x.with}` : ''}`, day.supplements[x.name], () => toggleSupplement(x.name)]));
     const due = plan.filter(x => isDue(x, day)).length;
@@ -3851,6 +4000,23 @@
 
     document.getElementById('wSetup').style.display = state.settings.hcWebhookSecret ? 'none' : 'block';
     set('wWarn', state.settings.hcWebhookSecret && hcProblem ? hcProblem : '');
+  }
+
+  /* The amount first, then Add. Nothing is recorded before that. */
+  function openWatchAmount(food) {
+    const p = portionOf(food.name), $ = id => document.getElementById(id);
+    let amount = p.base;
+    const show = () => {
+      const m = mealFrom(food, amount);
+      $('wAmt').textContent = p.unit === 'g' || p.unit === 'ml' ? `${amount} ${p.unit}` : amount;
+      $('wAmtSum').textContent = `${Math.round(m.cal)} kcal, ${m.prot} g protein`;
+    };
+    $('wAmtName').textContent = food.name.replace(/\s*\([^)]*\)\s*$/, '');
+    $('wAmtLess').onclick = () => { if (amount - p.step > 0) amount = round1(amount - p.step); show(); };
+    $('wAmtMore').onclick = () => { amount = round1(amount + p.step); show(); };
+    $('wAmtAdd').onclick = () => { logFood(food, amount); history.back(); };
+    show();
+    openPane('wPaneAmt');
   }
 
   function watchWaterBack() {
@@ -3885,6 +4051,115 @@
     renderAll();
   }
 
+  const numberOrder = () => {
+    const saved = (state.targets.numberOrder || []).filter(k => WATCH_NUMBERS.some(f => f.key === k));
+    return [...saved, ...WATCH_NUMBERS.map(f => f.key).filter(k => !saved.includes(k))];
+  };
+
+  /* ---------- Your own order, for supplements and for the numbers ---------- */
+  const ORDERS = {
+    supp: {
+      title: 'Order of supplements',
+      hint: () => (suppGroups().some(g => g.time) ? 'Groups follow their time. To move one to another group, use More, then Edit.' : ''),
+      sections: () => {
+        const plan = supplementPlan();
+        return groupOrder().map(g => ({ title: g || (plan.every(x => !x.group) ? '' : NO_GROUP), ids: plan.filter(x => x.group === g).map(x => x.name) })).filter(x => x.ids.length);
+      },
+      label: id => id,
+      list: () => state.supplementsList,
+      save: list => { state.supplementsList = list; }
+    },
+    num: {
+      title: 'Order of numbers',
+      hint: () => '',
+      sections: () => [{ title: '', ids: numberOrder() }],
+      label: id => WATCH_NUMBERS.find(f => f.key === id).label,
+      list: numberOrder,
+      save: list => { state.targets.numberOrder = list; }
+    },
+    plan: {
+      title: 'Order of workouts',
+      hint: () => 'After one is done, the next one in this list comes up.',
+      sections: () => [{ title: '', ids: planList().map(r => r.id) }],
+      label: id => planList().find(r => r.id === id).title,
+      list: () => planList().map(r => r.id),
+      save: list => { state.targets.planOrder = list; }
+    },
+    home: {
+      title: 'Order on the watch',
+      hint: () => '',
+      sections: () => [{ title: '', ids: homeOrder() }],
+      label: id => HOME_ITEMS[id],
+      list: () => homeOrder(),
+      save: list => { state.targets.homeOrder = list; }
+    }
+  };
+  const HOME_ITEMS = { eaten: 'Eaten', gym: 'Workout', rest: 'Rest timer', supp: 'Pills', care: 'Care', hair: 'Hair', fast: 'Fast', num: 'Numbers', sleep: 'Sleep', energy: 'Energy' };
+  function homeOrder() {
+    const saved = (state.targets.homeOrder || []).filter(k => HOME_ITEMS[k]);
+    return [...saved, ...Object.keys(HOME_ITEMS).filter(k => !saved.includes(k))];
+  }
+
+  /* step -1: up, 1: down, 0: to the top. Only inside its own section. */
+  function moveItem(kind, id, step) {
+    const o = ORDERS[kind], ids = o.sections().find(x => x.ids.includes(id)).ids;
+    const at = ids.indexOf(id), to = step ? at + step : 0;
+    if (to < 0 || to >= ids.length || to === at) return;
+    const next = ids.filter(x => x !== id);
+    next.splice(to, 0, id);
+    // Put the section back into the same places of the full list.
+    let n = 0;
+    o.save(o.list().map(x => (ids.includes(x) ? next[n++] : x)));
+    persist();
+    renderAll();
+  }
+
+  function openOrder(kind) {
+    const o = ORDERS[kind];
+    openSheet(`<h2>${o.title}</h2>${o.hint() ? `<div class="metric-sub">${o.hint()}</div>` : ''}<div id="orList"></div><div class="sheet-actions"><button class="btn btn-primary" onclick="closeSheet()">Done</button></div>`);
+    const draw = () => {
+      const box = document.getElementById('orList');
+      box.replaceChildren();
+      o.sections().forEach(({ title, ids }) => {
+        if (title) box.insertAdjacentHTML('beforeend', `<div class="slot-head"><span>${esc(title)}</span></div>`);
+        ids.forEach((id, i) => {
+          const row = document.createElement('div');
+          row.className = 'food-row';
+          row.innerHTML = `<div class="food-main" style="display:flex; align-items:center; cursor:default;"><strong>${esc(o.label(id))}</strong></div>${[[0, 'Top', i], [-1, '↑', i], [1, '↓', i < ids.length - 1]].map(([d, t, ok]) => `<button class="round plain" style="font-size:${d ? '1.1rem' : '0.75rem'}; margin-left:6px;${ok ? '' : ' visibility:hidden;'}" data-d="${d}" aria-label="${d ? (d < 0 ? 'Move up' : 'Move down') : 'Move to top'}: ${esc(o.label(id))}">${t}</button>`).join('')}`;
+          row.querySelectorAll('button').forEach(b => { b.onclick = () => { moveItem(kind, id, Number(b.dataset.d)); draw(); }; });
+          box.appendChild(row);
+        });
+      });
+    };
+    draw();
+  }
+
+  /* On the watch: "Change order", then each tap moves that one a step up. */
+  let watchOrdering = '';
+  function watchOrder(kind) {
+    watchOrdering = watchOrdering === kind ? '' : kind;
+    renderWatch();
+  }
+  function renderWatchOrder() {
+    document.querySelectorAll('#wHome [data-home]').forEach(el => { el.style.order = homeOrder().indexOf(el.dataset.home); });
+    [['supp', 'wSupp', 'wSuppOrder', 'wSuppHint'], ['num', 'wNum', 'wNumOrder', 'wNumHint'], ['home', 'wHome', 'wHomeOrder', 'wHomeHint']].forEach(([kind, list, button, hint]) => {
+      const on = watchOrdering === kind, o = ORDERS[kind];
+      document.getElementById(button).textContent = on ? 'Done' : 'Change order';
+      document.getElementById(button).classList.toggle('go', on);
+      document.getElementById(hint).hidden = !on;
+      const box = document.getElementById(list + 'Move');
+      document.getElementById(list).hidden = on;
+      box.hidden = !on;
+      box.replaceChildren(...(on ? o.sections().flatMap(({ ids }) => ids.map((id, i) => {
+        const b = document.createElement('button');
+        b.className = 'w-btn';
+        b.textContent = `${i ? '↑ ' : ''}${o.label(id)}`;
+        b.onclick = () => moveItem(kind, id, -1);
+        return b;
+      })) : []));
+    });
+  }
+
   function renderWatchNumbers(day) {
     const box = document.getElementById('wNum');
     if (!box.children.length) {
@@ -3905,8 +4180,11 @@
         box.appendChild(wrap);
       });
     }
+    box.style.display = 'flex';
+    box.style.flexDirection = 'column';
     WATCH_NUMBERS.forEach(field => {
       const input = document.getElementById('wNum_' + field.key);
+      input.closest('.w-step').parentElement.style.order = numberOrder().indexOf(field.key);
       if (document.activeElement === input) return;
       input.value = day.vitals[field.key] || '';
       input.placeholder = '--';
@@ -3932,20 +4210,32 @@
   }
 
   /* Each task opens as its own screen. The watch's back gesture closes it instead of leaving the page. */
-  function openPane(id) {
+  function showPane(id) {
     closePanes();
     const pane = document.getElementById(id);
     pane.hidden = false;
     pane.scrollTop = 0;
-    history.pushState({ pane: id }, '');
+  }
+  function openPane(id) {
+    showPane(id);
+    history.pushState({ pane: id, depth: watchDepth() + 1 }, '');
+  }
+  /* Straight to the first screen. The steps in between are gone, so the next Back leaves the page. */
+  const watchDepth = () => (history.state && history.state.depth) || 0;
+  function goHome() {
+    window.scrollTo(0, 0);
+    if (watchDepth()) history.go(-watchDepth());
+    else closePanes();
   }
   function closePanes() {
+    if (watchOrdering) { watchOrdering = ''; renderWatchOrder(); }
     document.querySelectorAll('.w-pane').forEach(p => { p.hidden = true; });
     const sheet = document.getElementById('sheet');
     if (sheet.open) sheet.close();
     if (renderWaiting && !isTyping()) renderAll();
   }
-  window.addEventListener('popstate', closePanes);
+  // Back from the amount returns to the food list, not to the start.
+  window.addEventListener('popstate', e => (e.state && e.state.pane && document.getElementById(e.state.pane) && document.body.classList.contains('watch') ? showPane(e.state.pane) : closePanes()));
   document.getElementById('sheet').addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
   document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 
@@ -3966,14 +4256,19 @@
   }
 
   /* Keep the screen on for a while (rest timer; one minute after a tap on the watch). */
-  let wakeLock = null, wakeTimer = null, wakeUntil = 0;
+  let wakeLock = null, wakeTimer = null, wakeUntil = 0, wakeAsking = false;
   async function keepAwake(seconds) {
-    if (!('wakeLock' in navigator)) return;
+    const note = text => { const el = document.getElementById('wAwake'); if (el) el.textContent = text; };
+    const cannot = 'This browser cannot keep the screen on. Use watch Settings, Display, Screen timeout.';
+    if (!('wakeLock' in navigator)) return note(cannot);
     wakeUntil = Math.max(wakeUntil, Date.now() + seconds * 1000);
     clearTimeout(wakeTimer);
     wakeTimer = setTimeout(() => { if (wakeLock) wakeLock.release().catch(() => {}); wakeLock = null; }, wakeUntil - Date.now());
-    if (wakeLock && !wakeLock.released) return;
-    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { wakeLock = null; }
+    if (document.hidden || wakeAsking || (wakeLock && !wakeLock.released)) return;
+    wakeAsking = true;
+    try { wakeLock = await navigator.wakeLock.request('screen'); note('Screen stays on for 1 minute after your last touch'); }
+    catch (e) { wakeLock = null; note(cannot); }
+    wakeAsking = false;
   }
 
   /* The Firebase settings travel through the Worker (behind the password), so a new
@@ -4011,7 +4306,12 @@
   if (isWatchScreen()) {
     document.body.classList.add('watch-screen', 'watch');
     document.documentElement.classList.add('watch');
-    document.addEventListener('pointerdown', () => keepAwake(60));
+    // The screen lock is lost whenever the screen goes dark, so ask again on opening, on return, on touch and on scrolling.
+    keepAwake(60);
+    ['pointerdown', 'touchstart'].forEach(e => document.addEventListener(e, () => keepAwake(60), { passive: true }));
+    let lastScroll = 0;
+    document.addEventListener('scroll', () => { if (Date.now() - lastScroll > 3000) { lastScroll = Date.now(); keepAwake(60); } }, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(60); });
   }
   document.getElementById('datePicker').value = currentDate;
   lastSaved = clone(state);
