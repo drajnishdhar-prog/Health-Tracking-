@@ -478,6 +478,17 @@
     .menu .btn { border-radius: 16px; }
     .btn-water { background: rgba(77, 163, 255, 0.14); border-color: rgba(77, 163, 255, 0.3); color: #a9d2ff; }
     .card { background: linear-gradient(180deg, #151a24, #11151d); }
+    .body-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .body-tile { min-width: 0; padding: 11px 13px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .body-tile:active { filter: brightness(1.2); }
+    .body-tile:focus-visible { outline: 2px solid var(--accent); }
+    .body-tile span, .body-tile small { display: block; font-size: 0.76rem; color: var(--muted); }
+    .body-tile b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .bh-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; gap: 10px; align-items: center; }
+    .bh-row strong { font-weight: 500; font-size: 0.88rem; }
+    .bh-row span { text-align: right; }
+    .bf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 14px; }
+    .bf-pair strong { grid-column: 1 / -1; font-size: 0.88rem; font-weight: 600; }
     #foodChips:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     #foodChips .food-tile { display: block; min-height: 56px; padding: 8px 14px; border-radius: 16px; text-align: left; }
     .food-tile strong { display: block; font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -493,7 +504,9 @@
     .tray-row label { display: flex; align-items: center; gap: 3px; margin: 0; }
     .tray-row input { min-width: 0; padding: 8px 4px; text-align: center; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
     .tray-row input::-webkit-inner-spin-button { display: none; }
-    #trayAdd { width: 100%; margin-top: 8px; min-height: 50px; }
+    #trayAdd { width: 100%; margin-top: 10px; min-height: 50px; position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 2; }
+    @media (min-width: 1100px) { #trayAdd { bottom: 16px; } }
+    .tray-edit { background: none; border: none; color: var(--accent); font: inherit; font-size: 0.78rem; padding: 6px 8px; cursor: pointer; }
     .sync-card { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 16px; }
     .sync-card svg { display: block; width: 40px; height: 40px; padding: 9px; border-radius: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: var(--accent-dim); }
     .sync-card #fbStatus { font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -891,10 +904,12 @@
         <span>Add food</span>
         <select id="quickMealSlot" aria-label="Meal" style="width:auto; padding:6px 10px;" onchange="if (this.value === EDIT_MEALS) { renderSlotSelect(); openMealSlots(); } else { slotChosen = Date.now(); renderTray(); }"></select>
       </div>
-      <input id="foodSearch" type="search" autocomplete="off" placeholder="Search or type a new food" aria-label="Search food" oninput="renderFoodList()" />
+      <input id="foodSearch" type="search" autocomplete="off" placeholder="Search or type a new food" aria-label="Search food" enterkeyhint="search" onfocus="this.select()" onkeydown="if (event.key === 'Enter') this.blur()" oninput="renderFoodList()" />
       <div id="foodList"></div>
       <div id="foodChips"></div>
       <div id="foodTray" hidden></div>
+      <button class="btn btn-primary" id="trayAdd" hidden></button>
+      <div class="tile-btns" id="trayMore" hidden><button class="btn" id="trayPlan">Plan for later</button><button class="btn" id="trayClear">Clear</button></div>
       <div class="tile-btns">
         <button class="btn" id="foodAllBtn" onclick="showAllFoods = !showAllFoods; renderFoodList()"></button>
         <button class="btn" onclick="openFoodForm(null)">New food</button>
@@ -1003,6 +1018,12 @@
       <div id="careItems"></div>
       <div class="tile-btns"><button class="btn btn-primary" onclick="openCareForm(null)">Add item</button><button class="btn" onclick="openCareSlots()">Sessions</button></div>
     </details>
+
+    <details class="card fold" id="foldBody">
+      <summary>Body measurements<span id="bmiText" class="metric-sub"></span></summary>
+      <div id="bodyTiles"></div>
+      <div class="tile-btns"><button class="btn btn-primary" onclick="openBodyForm()">Add or change</button><button class="btn" onclick="openHevyBody()">From Hevy</button></div>
+    </details>
     </div>
     <div class="col">
     <details class="card fold" id="foldHair">
@@ -1037,7 +1058,7 @@
     </details>
 
     <details class="card fold">
-      <summary>Numbers<span class="metric-sub">Watch, body, BP, sugar</span></summary>
+      <summary>Numbers<span class="metric-sub">Watch, BP, sugar</span></summary>
       <details class="fold sub">
       <summary>Watch numbers<span id="watchText" class="metric-sub"></span></summary>
       <div class="row" style="margin-bottom:10px;"><span id="hcBridgeBadge" class="pill">Manual / Bridge</span></div>
@@ -1076,11 +1097,6 @@
       <button class="btn" style="width:100%; margin-top:10px;" onclick="openOrder('num')">Change order</button>
     </details>
       <details class="fold sub">
-      <summary>Body measurements<span id="bmiText" class="metric-sub"></span></summary>
-      <div class="metric-sub" style="margin-bottom:10px;">Once a week is enough. Leave empty what you did not measure. For BMI, add your height in Settings.</div>
-      <div id="bodyFields" class="grid grid-2"></div>
-    </details>
-      <details class="fold sub">
       <summary>Health readings<span id="readingsText" class="metric-sub"></span></summary>
       <div id="healthFields" class="grid grid-2"></div>
       <div id="bpWarning" class="w-warn" style="font-size:0.88rem;" role="alert"></div>
@@ -1108,7 +1124,6 @@
         <div><label>Fats (g)</label><input id="setFat" type="number" /></div>
         <div><label>Daily Steps Goal</label><input id="setSteps" type="number" /></div>
         <div><label>Intermittent Fast (Hours)</label><input id="setFastHrs" type="number" /></div>
-        <div><label>Height (cm)</label><input id="setHeight" type="number" /></div>
         <div><label>Water Goal (Liters)</label><input id="setWater" type="number" step="0.1" /></div>
       </div>
       <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="saveTargets()">Save targets</button>
@@ -2463,34 +2478,35 @@
   const plainName = f => f.name.replace(/\s*\([^)]*\)\s*$/, '');
   function pickFood(food) {
     picked = isPicked(food) ? picked.filter(x => x.food.name !== food.name) : [...picked, { food, amount: portionOf(food.name).base }];
-    // The search is done once something is chosen; the box is ready for the next food.
-    const search = document.getElementById('foodSearch');
-    if (search.value) { search.value = ''; search.focus({ preventScroll: true }); }
+    // The search text and its results stay, so more of them can be chosen. A tap in the box marks the text, and typing replaces it.
     renderFoodList();
   }
   function renderTray() {
     const box = document.getElementById('foodTray'), slot = document.getElementById('quickMealSlot').value;
-    box.hidden = !picked.length;
+    ['foodTray', 'trayAdd', 'trayMore'].forEach(id => { document.getElementById(id).hidden = !picked.length; });
     box.replaceChildren();
     if (!picked.length) return;
     const sum = getDayMacros({ meals: picked.map(x => mealFrom(x.food, x.amount)) });
     picked.forEach(x => {
       const p = portionOf(x.food.name), row = document.createElement('div');
       row.className = 'tray-row';
-      row.innerHTML = `<div><strong>${esc(plainName(x.food))}</strong><span>${Math.round(mealFrom(x.food, x.amount).cal)} kcal</span></div>
+      row.innerHTML = `<div><strong>${esc(plainName(x.food))}</strong><span>${Math.round(mealFrom(x.food, x.amount).cal)} kcal</span> <button class="tray-edit" aria-label="Edit ${esc(plainName(x.food))}">Edit</button></div>
         <button class="round plain" aria-label="Less ${esc(plainName(x.food))}">−</button><label><input type="number" inputmode="decimal" min="0" step="any" value="${x.amount}" aria-label="Amount of ${esc(plainName(x.food))}" /><small>${esc(p.unit)}</small></label><button class="round plain" aria-label="More ${esc(plainName(x.food))}">+</button>`;
       const set = v => { if (v > 0) x.amount = Math.round(v * 100) / 100; else picked = picked.filter(o => o !== x); renderFoodList(); };
       const [less, more] = row.querySelectorAll('.round');
+      row.querySelector('.tray-edit').onclick = () => openFoodForm(x.food);
       less.onclick = () => set(x.amount - p.step);
       more.onclick = () => set(x.amount + p.step);
       row.querySelector('input').onchange = e => set(Number(e.target.value));
       box.appendChild(row);
     });
-    box.insertAdjacentHTML('beforeend', `<button class="btn btn-primary" id="trayAdd">Add ${picked.length > 1 ? `${picked.length} foods ` : ""}to ${esc(slot)}, ${Math.round(sum.cal)} kcal</button>
-      <div class="tile-btns" style="margin-top:8px;"><button class="btn" id="trayPlan">Plan for later</button><button class="btn" id="trayClear">Clear</button></div>`);
+    const left = Math.round(state.targets.calories - getDayMacros(getDay()).cal - sum.cal);
+    box.insertAdjacentHTML('beforeend', `<div class="metric-sub">After this: ${left >= 0 ? `${left.toLocaleString()} kcal left` : `${(-left).toLocaleString()} kcal over`}</div>`);
+    document.getElementById('trayAdd').textContent = `Add ${picked.length > 1 ? `${picked.length} foods ` : ''}to ${slot}, ${Math.round(sum.cal)} kcal`;
     const finish = act => {
       const list = picked;
       picked = [];
+      document.getElementById('foodSearch').value = '';
       list.forEach(x => act(x));
       renderFoodList();
       return list;
@@ -2520,8 +2536,7 @@
       const row = document.createElement('div');
       row.className = 'food-row';
       row.innerHTML = `<button class="food-main"><strong>${esc(food.name)}</strong><span>${Math.round(food.cal)} kcal, ${food.prot} g protein</span></button><button class="round${isPicked(food) ? ' on' : ''}" aria-pressed="${isPicked(food)}" aria-label="Choose ${esc(food.name)}">${isPicked(food) ? '✓' : '+'}</button>`;
-      row.children[0].onclick = () => openAmount(food);
-      row.children[1].onclick = () => pickFood(food);
+      row.children[0].onclick = row.children[1].onclick = () => pickFood(food);
       return row;
     }));
     // The foods used most are one tap away; the long list opens only when asked for.
@@ -2837,12 +2852,13 @@
       else state.foods.push(item);
       persist();
       $('foodSearch').value = '';
+      picked = picked.map(x => (food && x.food.name === food.name ? { food: item, amount: item.name === food.name ? x.amount : portionOf(item.name).base } : x));
       renderAll();
       return item;
     };
     $('ffSave').onclick = () => { if (save()) { closeSheet(); showToast('Food saved'); } };
     $('ffAdd').onclick = () => { const item = save(); if (item) openAmount(item); };
-    if (idx >= 0) $('ffDelete').onclick = () => { state.foods.splice(idx, 1); persist(); closeSheet(); renderAll(); showToast('Food deleted'); };
+    if (idx >= 0) $('ffDelete').onclick = () => { state.foods.splice(idx, 1); picked = picked.filter(x => x.food.name !== food.name); persist(); closeSheet(); renderAll(); showToast('Food deleted'); };
   }
 
   /* A plate you eat often becomes one food. */
@@ -2868,12 +2884,23 @@
   }
 
   /* ==================== BODY RECORD ==================== */
-  const BODY_FIELDS = [
-    { key: 'waist', label: 'Waist (cm)' }, { key: 'bodyFat', label: 'Body fat (%)' }, { key: 'chest', label: 'Chest (cm)' },
-    { key: 'arm', label: 'Arm (cm)' }, { key: 'thigh', label: 'Thigh (cm)' }, { key: 'neck', label: 'Neck (cm)' },
-    { key: 'bpSys', label: 'BP upper', health: true }, { key: 'bpDia', label: 'BP lower', health: true },
-    { key: 'restHr', label: 'Resting pulse', health: true }, { key: 'sugar', label: 'Fasting sugar (mg/dL)', health: true }
+  /* Left and right belong together: they share one tile and one row in the form. */
+  const BODY_PARTS = [
+    { name: 'Weight', unit: 'kg', keys: ['weight'], max: 350 }, { name: 'Body fat', unit: '%', keys: ['bodyFat'], max: 75 },
+    { name: 'Waist', unit: 'cm', keys: ['waist'] }, { name: 'Chest', unit: 'cm', keys: ['chest'] },
+    { name: 'Shoulder', unit: 'cm', keys: ['shoulder'] }, { name: 'Abdomen', unit: 'cm', keys: ['abdomen'] },
+    { name: 'Hips', unit: 'cm', keys: ['hips'] }, { name: 'Neck', unit: 'cm', keys: ['neck'] },
+    { name: 'Arm', unit: 'cm', keys: ['armL', 'armR'] }, { name: 'Forearm', unit: 'cm', keys: ['forearmL', 'forearmR'] },
+    { name: 'Thigh', unit: 'cm', keys: ['thighL', 'thighR'] }, { name: 'Calf', unit: 'cm', keys: ['calfL', 'calfR'] },
+    // Only shown when there is a number: from Hevy, or from before left and right were separate.
+    { name: 'Lean mass', unit: 'kg', keys: ['leanMass'], max: 250, rare: true }, { name: 'Arm, one side', unit: 'cm', keys: ['arm'], rare: true }, { name: 'Thigh, one side', unit: 'cm', keys: ['thigh'], rare: true }
   ];
+  const HEALTH_FIELDS = [
+    { key: 'bpSys', label: 'BP upper' }, { key: 'bpDia', label: 'BP lower' },
+    { key: 'restHr', label: 'Resting pulse' }, { key: 'sugar', label: 'Fasting sugar (mg/dL)' }
+  ];
+  const sideName = (p, i) => (p.keys.length > 1 ? `${i ? 'Right' : 'Left'} ${p.name.toLowerCase()}` : p.name);
+  const BODY_FIELDS = [...BODY_PARTS.filter(p => p.name !== 'Weight').flatMap(p => p.keys.map((key, i) => ({ key, label: `${sideName(p, i)} (${p.unit})` }))), ...HEALTH_FIELDS];
   const shortDate = d => new Date(d + 'T12:00:00').toLocaleDateString([], { day: 'numeric', month: 'short' });
 
   function lastReading(key, before) {
@@ -2882,21 +2909,20 @@
   }
 
   function renderBody(day) {
-    for (const [boxId, health] of [['bodyFields', false], ['healthFields', true]]) {
-      const box = document.getElementById(boxId);
+    renderBodyTiles();
+    {
+      const box = document.getElementById('healthFields');
       if (!box.children.length) {
-        box.innerHTML = BODY_FIELDS.filter(f => !!f.health === health).map(f =>
+        box.innerHTML = HEALTH_FIELDS.map(f =>
           `<div><label for="body_${f.key}">${f.label}</label><input id="body_${f.key}" type="number" inputmode="decimal" step="any" min="0" onchange="saveBody('${f.key}', this.value)" /><div class="metric-sub" id="bodyLast_${f.key}"></div></div>`).join('');
       }
     }
-    BODY_FIELDS.forEach(f => {
+    HEALTH_FIELDS.forEach(f => {
       const input = document.getElementById('body_' + f.key);
       if (document.activeElement !== input) input.value = day.vitals[f.key] || '';
       const last = lastReading(f.key, currentDate);
       document.getElementById('bodyLast_' + f.key).textContent = last ? `${last.value} on ${shortDate(last.date)}` : '';
     });
-    const w = lastReading('weight'), h = state.targets.height;
-    document.getElementById('bmiText').textContent = w && h ? `BMI ${round1(w.value / (h / 100) ** 2)}` : '';
     const bp = lastReading('bpSys'), low = lastReading('bpDia');
     document.getElementById('readingsText').textContent = bp && low ? `BP ${bp.value}/${low.value}` : '';
     document.getElementById('bpWarning').textContent = day.vitals.bpSys >= 180 || day.vitals.bpDia >= 120
@@ -2908,6 +2934,173 @@
       <div class="list-item"><div><strong style="font-weight:600;">${esc(n.text)}</strong><div class="metric-sub">${shortDate(n.date)}, ${esc(n.level)}</div></div>
       <button class="round plain" aria-label="Delete this note" onclick="deleteNote('${n.date}', '${n.key}')">✕</button></div>`).join('')
       : '<div class="metric-sub">Nothing written in the last 30 days.</div>';
+  }
+
+  /* ---------- Body measurements: height once, the rest whenever they are taken ---------- */
+  const feetText = cm => { const inch = Math.round(cm / 2.54); return `${Math.floor(inch / 12)} ft ${inch % 12} in`; };
+  const bmiNow = () => { const w = lastReading('weight'), h = Number(state.targets.height); return w && h ? round1(w.value / (h / 100) ** 2) : 0; };
+  /* All days with a number for this part, oldest first, up to the day on screen. */
+  function bodyHistory(p) {
+    return Object.keys(state.days).filter(d => d <= currentDate && p.keys.some(k => Number(state.days[d].vitals[k]))).sort()
+      .map(date => ({ date, values: p.keys.map(k => Number(state.days[date].vitals[k]) || 0) }));
+  }
+  const bodyValue = (p, values) => `${values.map(v => v || '--').join(' / ')} ${p.unit}`;
+  function bodyChange(p, now, before) {
+    const diffs = now.values.map((v, i) => (v && before.values[i] ? round1(v - before.values[i]) : null)).filter(x => x !== null);
+    return diffs.length ? diffs.map(d => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : 'same')).filter((t, i, all) => !(all.length > 1 && all.every(x => x === 'same') && i)).join(' / ') : '';
+  }
+  function renderBodyTiles() {
+    const box = document.getElementById('bodyTiles'), height = Number(state.targets.height) || 0, bmi = bmiNow();
+    const got = BODY_PARTS.map((p, i) => ({ p, i, list: bodyHistory(p) })).filter(x => x.list.length);
+    const waist = got.find(x => x.p.name === 'Waist');
+    document.getElementById('bmiText').textContent = bmi ? `BMI ${bmi}` : waist ? `Waist ${bodyValue(waist.p, waist.list.at(-1).values)}` : got.length || height ? '' : 'Not added yet';
+    const tile = (id, name, value, note) => `<button class="body-tile" data-part="${id}"><span>${name}</span><b>${esc(value)}</b><small>${esc(note)}</small></button>`;
+    box.className = got.length || height ? 'body-grid' : '';
+    box.innerHTML = got.length || height
+      ? tile('height', 'Height', height ? `${height} cm` : 'Add', height ? feetText(height) : 'Once is enough') + got.map(({ p, i, list }) => {
+        const now = list.at(-1), before = list.at(-2), change = before && bodyChange(p, now, before);
+        return tile(i, p.keys.length > 1 ? `${p.name}, left / right` : p.name, bodyValue(p, now.values), change ? `${change} since ${shortDate(before.date)}` : shortDate(now.date));
+      }).join('')
+      : '<div class="metric-sub">Add your height, waist, arms and more. If they are already in Hevy, bring them from there.</div>';
+    box.querySelectorAll('[data-part]').forEach(b => { b.onclick = () => (b.dataset.part === 'height' ? openBodyForm() : openBodyHistory(BODY_PARTS[b.dataset.part])); });
+  }
+  function openBodyHistory(p) {
+    const list = bodyHistory(p).reverse();
+    openSheet(`<h2>${p.name}${p.keys.length > 1 ? ', left / right' : ''}</h2>${p.name === 'Weight' && bmiNow() ? `<div class="metric-sub" style="margin-bottom:8px;">BMI ${bmiNow()}</div>` : ''}
+      <div id="bhList">${list.slice(0, 30).map((x, i) => `<div class="food-row"><button class="food-main bh-row" data-date="${x.date}"><strong>${esc(niceDate(x.date))}</strong><b>${esc(bodyValue(p, x.values))}</b><span>${list[i + 1] ? esc(bodyChange(p, x, list[i + 1])) : ''}</span></button></div>`).join('')}</div>
+      <div class="metric-sub" style="margin-top:10px;">Tap a day to correct or remove a number.</div>`);
+    document.querySelectorAll('#bhList [data-date]').forEach(b => { b.onclick = () => openBodyForm(b.dataset.date, () => openBodyHistory(p)); });
+  }
+  function openBodyForm(date = currentDate, back) {
+    const v = (state.days[date] || createEmptyDay()).vitals;
+    const input = (p, i) => {
+      const key = p.keys[i], last = lastReading(key, date);
+      return `<div><label for="bf_${key}">${p.keys.length > 1 ? (i ? 'Right' : 'Left') : `${p.name} (${p.unit})`}</label><input id="bf_${key}" data-max="${p.max || 250}" type="number" inputmode="decimal" step="any" min="0" value="${v[key] || ''}" placeholder="${last ? `${last.value} before` : ''}" /></div>`;
+    };
+    const parts = BODY_PARTS.filter(p => !p.rare || p.keys.some(k => v[k]));
+    openSheet(`<h2>Body measurements</h2>
+      <div class="grid grid-2 entry"><div><label for="bfDate">Measured on</label><input id="bfDate" type="date" value="${date}" max="${getLocalDateStr()}" /></div>
+      <div><label for="bfHeight">Height (cm), once</label><input id="bfHeight" type="number" inputmode="decimal" step="any" min="0" value="${state.targets.height || ''}" placeholder="172" /><div class="metric-sub" id="bfFeet"></div></div></div>
+      <div class="metric-sub" style="margin:12px 0 10px;">Fill only what you measured. The rest can stay empty.</div>
+      <div class="grid grid-2 entry">${parts.filter(p => p.keys.length === 1).map(p => input(p, 0)).join('')}</div>
+      ${parts.filter(p => p.keys.length > 1).map(p => `<div class="bf-pair"><strong>${p.name} (${p.unit})</strong>${input(p, 0)}${input(p, 1)}</div>`).join('')}
+      <div class="sheet-actions"><button class="btn btn-primary" id="bfSave">Save</button></div>`, back);
+    const $ = id => document.getElementById(id), height = $('bfHeight');
+    // 5.8 in this box is five feet eight, not centimetres.
+    const fromFeet = () => { const m = height.value.match(/^([3-7])(?:\.(\d{1,2}))?$/); return m && Number(m[2] || 0) < 12 ? Math.round((m[1] * 12 + Number(m[2] || 0)) * 2.54) : 0; };
+    const feet = () => { const n = Number(height.value), cm = fromFeet(); $('bfFeet').textContent = cm ? `${feetText(cm)} is ${cm} cm. It is saved as ${cm}` : n >= 50 && n <= 250 ? feetText(n) : ''; };
+    height.oninput = feet;
+    feet();
+    $('bfDate').onchange = e => { if (e.target.value && e.target.value <= getLocalDateStr()) openBodyForm(e.target.value, back); };
+    $('bfSave').onclick = () => {
+      const boxes = [...document.querySelectorAll('#sheetBody [data-max]')];
+      const wrong = boxes.find(b => b.validity.badInput || Number(b.value) < 0 || Number(b.value) > Number(b.dataset.max));
+      const cm = fromFeet() || Number(height.value) || 0;
+      if (wrong || height.validity.badInput || (cm && (cm < 50 || cm > 250))) { (wrong || height).focus(); return showToast('Check the number'); }
+      const changed = boxes.filter(b => b.value !== b.defaultValue);
+      if (changed.length) { const now = getDay(date).vitals; changed.forEach(b => { now[b.id.slice(3)] = Math.round(Number(b.value) * 10) / 10 || 0; }); }
+      if (cm !== (Number(state.targets.height) || 0)) state.targets.height = cm;
+      persist();
+      closeSheet();
+      renderAll();
+      showToast('Saved');
+    };
+  }
+
+  /* ---------- Body measurements that are already in Hevy ---------- */
+  const HEVY_BODY = { weight: 'weight', fat: 'bodyFat', lean_mass: 'leanMass', neck: 'neck', shoulder: 'shoulder', shoulders: 'shoulder', chest: 'chest', abdomen: 'abdomen', waist: 'waist', hips: 'hips',
+    left_bicep: 'armL', right_bicep: 'armR', left_forearm: 'forearmL', right_forearm: 'forearmR', left_thigh: 'thighL', right_thigh: 'thighR', left_calf: 'calfL', right_calf: 'calfR' };
+  let hevyBody = { text: 'Not checked yet', ok: false };
+  /* "waist_in" becomes waist in cm, "weight_lbs" becomes weight in kg. */
+  function hevyBodyRow(row) {
+    const out = {};
+    for (const [name, raw] of Object.entries(row)) {
+      const m = name.trim().toLowerCase().match(/^(.+?)(?:_(kg|lbs?|cm|in|percent))?$/), key = m && HEVY_BODY[m[1]], n = Number(raw);
+      if (!key || raw === null || raw === '' || !(n > 0)) continue;
+      out[key] = Math.round(n * (/^lb/.test(m[2] || '') ? 0.45359237 : m[2] === 'in' ? 2.54 : 1) * 10) / 10;
+    }
+    return out;
+  }
+  /* A number typed here, or sent by the watch, always wins. A later correction in Hevy replaces only what came from Hevy. */
+  function importHevyBody(rows) {
+    let days = 0;
+    for (const row of rows) {
+      const date = String(row.date || '').slice(0, 10), values = hevyBodyRow(row);
+      if (!/^\d{4}-\d\d-\d\d$/.test(date) || date > getLocalDateStr() || !Object.keys(values).length) continue;
+      const known = (state.days[date] && state.days[date].vitals['hevy:body']) || {};
+      const fresh = Object.keys(values).filter(k => values[k] !== known[k]);
+      if (!fresh.length) continue;
+      const day = getDay(date), seen = Object.assign({}, known), start = new Date(date + 'T12:00').getTime();
+      if (!lastSaved.days[date]) lastSaved.days[date] = createEmptyDay();
+      // Stamped with the day of the measurement, not with now, so a correction made on any device stays the newer one.
+      const put = (k, value) => {
+        const at = 'v:' + k;
+        day.vitals[k] = value;
+        lastSaved.days[date].vitals[k] = clone(value);
+        day.ts = Object.assign({}, day.ts, { [at]: Math.max(start, ((day.ts || {})[at] || 0) + 1) });
+      };
+      let changed = false;
+      fresh.forEach(k => {
+        const now = Number(day.vitals[k]) || 0, touched = k in seen && now !== seen[k];
+        if (!touched && (!now || now === seen[k])) { put(k, values[k]); changed = true; }
+        seen[k] = values[k];
+      });
+      put('hevy:body', seen);
+      if (changed) days++;
+    }
+    return days;
+  }
+  /* The file that Hevy makes with "Export Measurements". */
+  function readHevyFile(text) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+    const sep = (lines[0] || '').split(';').length > (lines[0] || '').split(',').length ? ';' : ',';
+    const cells = l => { const out = []; let cur = '', q = false; for (const c of l) { if (c === '"') q = !q; else if (c === sep && !q) { out.push(cur); cur = ''; } else cur += c; } return [...out, cur].map(x => x.trim()); };
+    const head = cells(lines[0] || '').map(h => h.toLowerCase());
+    if (head.includes('exercise_title')) throw new Error('This is the workout file. In Hevy choose Export Measurements');
+    if (!head.includes('date') || !head.some(h => hevyBodyRow({ [h]: 1 }) && Object.keys(hevyBodyRow({ [h]: 1 })).length)) throw new Error('This is not a measurements file from Hevy');
+    const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], two = n => String(n).padStart(2, '0');
+    const dateOf = t => {
+      const iso = t.match(/^(\d{4})-(\d\d)-(\d\d)/), named = t.match(/^(\d{1,2})\s+([a-z]{3})[a-z]*\.?\s+(\d{4})/i);
+      if (iso) return iso[0];
+      const month = named && MONTHS.indexOf(named[2].toLowerCase()) + 1;
+      if (month) return `${named[3]}-${two(month)}-${two(named[1])}`;
+      const d = new Date(t);
+      return isNaN(d) ? '' : getLocalDateStr(d);
+    };
+    const byDay = {};
+    lines.slice(1).forEach(l => {
+      const row = Object.fromEntries(cells(l).map((c, i) => [head[i], sep === ';' ? c.replace(/^(\d+),(\d+)$/, '$1.$2') : c])), date = dateOf(row.date || '');
+      delete row.date;
+      const filled = Object.fromEntries(Object.entries(row).filter(([, x]) => x !== ''));
+      if (date) byDay[date] = Object.assign(byDay[date] || { date }, filled);
+    });
+    return Object.values(byDay);
+  }
+  function openHevyBody() {
+    openSheet(`<h2>From Hevy</h2>
+      <div id="hbText" style="font-size:0.92rem;">${esc(hevyBody.text)}</div>
+      <button class="btn btn-primary" id="hbNow" style="width:100%; margin-top:14px;">Get them now</button>
+      <details class="fold" style="margin-top:18px;" ${hevyBody.ok ? '' : 'open'}><summary>Or use a file from Hevy</summary>
+        <div class="metric-sub" style="margin-bottom:10px;">In Hevy: Profile, the settings wheel, Export &amp; Import Data, Export Data, Export Measurements. Save the file on the phone, then choose it here.</div>
+        <label class="btn" style="width:100%; margin:0; cursor:pointer;">Choose the file<input id="hbFile" type="file" style="display:none;" /></label></details>
+      <div class="metric-sub" style="margin-top:14px;">A number you typed here is never replaced.</div>`);
+    document.getElementById('hbNow').onclick = async e => {
+      e.target.disabled = true;
+      e.target.textContent = 'Asking Hevy...';
+      await syncFromHevy(false);
+      if (document.getElementById('hbNow') === e.target) openHevyBody();
+    };
+    document.getElementById('hbFile').onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const rows = readHevyFile(await file.text()), days = importHevyBody(rows);
+        if (days) persist();
+        closeSheet();
+        renderAll();
+        showToast(days ? `${days} ${days === 1 ? 'day' : 'days'} of measurements added` : rows.length ? 'Everything in this file is already here' : 'There are no measurements in this file', 5000);
+      } catch (err) { e.target.value = ''; showToast(err.message, 6000); }
+    };
   }
 
   function saveBody(key, value) {
@@ -2953,6 +3146,7 @@
       `Average steps: ${avg(d => d.vitals.steps)}`, `Average sleep, hours: ${avg(d => d.vitals.sleepHours)}`,
       `Average calories eaten: ${avg(d => getDayMacros(d).cal)}`, `Average protein, g: ${avg(d => getDayMacros(d).prot)}`,
       `Average water, L: ${avg(d => (d.vitals.waterMl || 0) / 1000)}`, ''];
+    if (state.targets.height) lines.push(`Height: ${state.targets.height} cm${bmiNow() ? `, BMI ${bmiNow()}` : ''}`);
     for (const f of [{ key: 'weight', label: 'Weight (kg)' }, ...BODY_FIELDS]) {
       const got = days.filter(([, d]) => d.vitals[f.key]);
       if (!got.length) continue;
@@ -3149,10 +3343,17 @@
       if (Array.isArray(json.workouts)) {
         if (Array.isArray(json.routines)) savePlan(json.routines);
         planNote = json.routines ? '' : json.routinesError ? `Your Hevy plan did not load: ${json.routinesError}` : 'To see your Hevy plan here, the Cloudflare Worker needs one small addition.';
+        const clock = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (Array.isArray(json.measurements)) {
+          const days = importHevyBody(json.measurements);
+          if (days) { persist(); renderQuietly(); showToast(`${days} ${days === 1 ? 'day' : 'days'} of body measurements came from Hevy`, 5000); }
+          hevyBody = { ok: true, text: json.measurements.length ? `They come by themselves. ${json.measurements.length} ${json.measurements.length === 1 ? 'day' : 'days'} in Hevy, last checked ${clock}.` : `Hevy answered, but it has no measurements yet. Last checked ${clock}.` };
+        } else hevyBody = { ok: false, text: json.measurementsError ? `Hevy did not send them: ${json.measurementsError}` : 'To get them by themselves, the Cloudflare Worker needs one small addition.' };
         return json.workouts;
       }
       problem = json.error || 'The Worker needs the new worker.js';
     } catch (e) { problem = 'Could not reach the Worker'; }
+    hevyBody = { ok: false, text: problem };
     if (!state.settings.hevyApiKey) throw new Error(problem);
     const res = await fetch('https://api.hevyapp.com/v1/workouts?page=1&pageSize=10', {
       headers: { 'api-key': state.settings.hevyApiKey, 'accept': 'application/json' }
@@ -3700,8 +3901,7 @@
     state.targets.steps = Number(document.getElementById('setSteps').value) || 10000;
     state.targets.fastHours = Number(document.getElementById('setFastHrs').value) || 14;
     state.targets.water = Number(document.getElementById('setWater').value) || 3.5;
-    state.targets.height = Number(document.getElementById('setHeight').value) || 0;
-    clearEdited('setHeight', 'setCal', 'setProt', 'setCarb', 'setFat', 'setSteps', 'setFastHrs', 'setWater');
+    clearEdited('setCal', 'setProt', 'setCarb', 'setFat', 'setSteps', 'setFastHrs', 'setWater');
     persist();
     renderAll();
     showToast('Daily targets updated');
@@ -4208,7 +4408,6 @@
     setField('setSteps', t.steps);
     setField('setFastHrs', t.fastHours);
     setField('setWater', t.water);
-    setField('setHeight', t.height || '');
 
     setField('setHevyKey', state.settings.hevyApiKey || '');
     setField('setSyncId', state.settings.syncId || 'omnihealth-main');
