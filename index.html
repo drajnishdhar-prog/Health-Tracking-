@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a0b0d" />
+  <meta name="theme-color" content="#090b10" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="color-scheme" content="dark" />
   <title>RD Health — Unified Fitness, Diet & Vitals</title>
 
@@ -407,6 +410,12 @@
     .trend-pick select { flex: 1; min-width: 0; }
     .timer-btns .btn { flex: 1; min-height: 46px; padding: 0 4px; border-radius: 23px; }
     .supp-more { flex: none; color: var(--muted); font-size: 1.3rem; padding: 0 4px; pointer-events: none; }
+    .focus-bar { margin: -4px 0 8px -4px; }
+    .focus-bar button { min-height: 44px; padding: 0 14px 0 4px; background: none; border: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+    .tab-panel.focus-path .focus-path > *:not(.focus-path):not(.focus-leaf), .tab-panel.focus-path > *:not(.focus-path):not(.focus-leaf) { display: none !important; }
+    .focus-leaf { animation: fadeIn 0.18s ease; }
+    .fold.sub.focus-leaf { padding: 0; border-bottom: none; }
+    .fold.focus-leaf > summary { font-size: 1.1rem; margin-bottom: 16px; }
     .sheet-top { position: sticky; top: 0; z-index: 3; margin: 0 -18px 6px; padding: 8px 10px 4px; background: var(--surface); }
     .sheet-top button { min-height: 44px; padding: 0 12px 0 8px; background: none; border: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
     .supp-edit { flex: none; background: none; border: none; color: var(--muted); font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 4px 0 12px; cursor: pointer; }
@@ -478,6 +487,31 @@
     .menu .btn { border-radius: 16px; }
     .btn-water { background: rgba(77, 163, 255, 0.14); border-color: rgba(77, 163, 255, 0.3); color: #a9d2ff; }
     .card { background: linear-gradient(180deg, #151a24, #11151d); }
+    .fresh { display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 11px 0; margin: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .fresh strong { display: block; font-size: 0.92rem; font-weight: 600; color: var(--text); }
+    .fresh small { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+    .folder-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+    .folder-row a.btn { margin: 0 !important; }
+    .adv-food { font-size: 0.85rem; color: var(--muted); }
+    #sheet h2.over, .adv-nums .over, .adv-nums .over b { color: var(--amber); }
+    .adv-food + h2 { font-size: 1.5rem; margin: 2px 0 0; }
+    .adv-nums { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+    .adv-nums b { font-size: 1.35rem; color: var(--text); font-variant-numeric: tabular-nums; }
+    .adv-bar { display: flex; height: 8px; margin-top: 10px; border-radius: 4px; overflow: hidden; background: var(--surface-2); }
+    .adv-bar i { display: block; background: var(--accent); }
+    .adv-bar i + i { background: var(--blue); }
+    .adv-bar i.over { background: var(--amber); }
+    .adv-note { margin-top: 14px; padding: 11px 14px; border-radius: 14px; background: var(--amber-dim); font-weight: 600; overflow-wrap: anywhere; }
+    .adv-why { margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.9rem; line-height: 1.45; }
+    .adv-why li { position: relative; padding: 5px 0 5px 18px; }
+    .adv-why li::before { content: ''; position: absolute; left: 2px; top: 0.85em; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+    .better-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 8px; }
+    .better-list { display: grid; gap: 8px; }
+    .btn.better { display: block; min-width: 0; padding: 10px 14px; border-radius: 16px; text-align: left; }
+    .better strong { display: block; font-size: 0.88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+    .better small { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+    .adv-ask { display: block; width: 100%; min-height: 46px; margin-top: 6px; background: none; border: none; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .tray-tip { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--amber-dim); font-size: 0.82rem; line-height: 1.4; }
     .body-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .body-tile { min-width: 0; padding: 11px 13px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
     .body-tile:active { filter: brightness(1.2); }
@@ -714,6 +748,7 @@
     <div class="w-title" id="wAmtName"></div>
     <div class="w-step" style="margin-top:0.5rem;"><button class="w-btn" id="wAmtLess" aria-label="Less">−</button><div class="w-big" id="wAmt" style="font-size:1.7rem;"></div><button class="w-btn" id="wAmtMore" aria-label="More">+</button></div>
     <div class="w-sub" id="wAmtSum"></div>
+    <div class="w-warn" id="wAmtWarn" style="text-align:center;"></div>
     <button class="w-btn go" id="wAmtAdd">Add</button>
   </div>
   <div class="w-pane" id="wPaneGym" hidden>
@@ -783,6 +818,7 @@
 </section>
 
 <main>
+  <div class="focus-bar" id="focusBar" hidden><button type="button" onclick="history.back()"><span aria-hidden="true">‹</span> Back</button></div>
   <button id="fullToWatch" class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="setWatchView(true)">Watch view</button>
   <!-- ==================== TAB 1: DASHBOARD ==================== -->
   <section id="tab-dashboard" class="tab-panel active">
@@ -833,7 +869,7 @@
     </div>
 
     <div class="card lines">
-      <button class="line" onclick="switchTab('vitals'); document.getElementById('foldSupp').open = true"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><path d="M10.500 20.500a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.500 8.500l7 7"/></svg>Supplements</span><span><b id="dashSuppCount">0/0</b><small id="dashSuppNext"></small></span></button>
+      <button class="line" onclick="goToSection('vitals', 'Supplements')"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><path d="M10.500 20.500a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.500 8.500l7 7"/></svg>Supplements</span><span><b id="dashSuppCount">0/0</b><small id="dashSuppNext"></small></span></button>
       <button class="line" onclick="switchTab('workouts')"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--purple)"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Workout</span><span><b id="dashWorkoutSource">Day 1</b><small id="dashWorkoutSummary"></small></span></button>
       <details class="line-fold" id="weightRow">
         <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#5eead4"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5 5 0 0 1 8 0M12 13l1.500-3"/></svg>Weight</span><span><b id="dashWeightAvg">--</b><small>7-day average</small></span></summary>
@@ -897,6 +933,7 @@
         <div><div class="metric-sub">Fat</div><b id="nutFat"></b><div class="progress-track"><div id="nutFatBar" class="progress-fill" style="background:var(--amber);"></div></div></div>
       </div>
       <div id="soyaCapBadge" class="pill" style="margin-top:12px;"></div>
+      <button class="btn" style="width:100%; margin-top:14px;" onclick="openWhatNow()">What can I eat now?</button>
     </div>
 
     <div class="card">
@@ -1032,6 +1069,7 @@
       <div id="hairSigns"></div>
       <div id="hairToday"></div>
       <div id="hairNote"></div>
+      <div id="hairFolder"></div>
       <details class="fold sub"><summary>Medicines and research</summary><div id="hairMeds"></div><button class="btn" style="width:100%; margin-top:10px;" onclick="openHairMed(null)">Add medicine or product</button></details>
       <details class="fold sub"><summary>Questions for the doctor</summary><div id="hairQs"></div><button class="btn" style="width:100%; margin-top:10px;" onclick="openHairQ(null)">Add question</button></details>
       <div id="hairAbout"></div>
@@ -1043,7 +1081,7 @@
       <summary>Doctor<span id="doctorText" class="metric-sub"></span></summary>
       <div id="healthInfo"></div>
       <details class="fold sub"><summary>Doctors</summary><div id="doctorList"></div><button class="btn" style="width:100%; margin-top:10px;" onclick="openDoctor(null)">Add doctor</button></details>
-      <details class="fold sub"><summary>Test results</summary><div id="testList"></div><button class="btn" style="width:100%; margin-top:10px;" onclick="openTest(null)">Add test</button></details>
+      <details class="fold sub"><summary>Test results</summary><div id="testList"></div><button class="btn" style="width:100%; margin-top:10px;" onclick="openTest(null)">Add test</button><div id="testFolder"></div></details>
       <details class="fold sub">
       <summary>Problems and symptoms<span id="notesText" class="metric-sub"></span></summary>
       <textarea id="noteText" rows="2" aria-label="What is the problem" placeholder="For example: shoulder pain after bench press"></textarea>
@@ -1113,6 +1151,11 @@
       <div><div id="fbStatus">Not connected</div><span id="settingsHcPill" class="pill amber">Auto-Sync Active</span></div>
       <button class="btn" onclick="pullFromWorker(true)">Sync now</button>
     </div>
+    <div class="card sync-card" id="installCard" hidden>
+      <span class="sync-ico"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M12 8v6M9.500 11.500L12 14l2.500-2.500"/></svg></span>
+      <div><strong style="font-size:0.92rem;">Use it as an app</strong><div class="metric-sub">Full screen, without the browser bars</div></div>
+      <button class="btn btn-primary" id="installNow">Install</button>
+    </div>
     <div class="card lines">
       <details class="line-fold">
         <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Daily targets</span><span><small id="targetsText"></small></span></summary>
@@ -1150,6 +1193,8 @@
         <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9fb0c8"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>Backup</span><span><small>Save or restore</small></span></summary>
         <div class="line-body">
         <div class="menu">
+          <button class="btn" onclick="openFresh()">Start fresh, remove test entries</button>
+          <button class="btn" id="freshUndo" hidden onclick="undoFresh()"></button>
           <button class="btn" onclick="exportBackup()">Save a backup file</button>
           <label class="btn" style="margin:0; cursor:pointer;">Restore from a file<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
           <button class="btn btn-danger" onclick="resetAllData()">Clear this device</button>
@@ -1479,13 +1524,81 @@
   /* ==================== NAVIGATION & DATE ==================== */
   /* Overview is the ground floor. From any other tab, Back returns to it, and only from Overview does Back leave. */
   const currentTab = () => document.querySelector('.tab-panel.active').id.slice(4);
+  let tabAfterBack = '';
   function switchTab(name) {
-    const inTab = !!(history.state && history.state.tab);
-    if (name === 'dashboard' && inTab) { showTab(name); return history.back(); }
-    if (name !== 'dashboard') history[inTab ? 'replaceState' : 'pushState']({ tab: name }, '');
+    const at = history.state || {}, inTab = !!at.tab, deep = at.n || 0;
     showTab(name);
+    if (tabAfterBack) { tabAfterBack = name; return; }
+    // Out of an opened section first, so that Back never leads into it again.
+    if (deep) { tabAfterBack = name; history.go(-deep); return; }
+    if (name === 'dashboard') { if (inTab) history.back(); return; }
+    history[inTab ? 'replaceState' : 'pushState']({ tab: name }, '');
   }
+
+  /* ---------- One section at a time ----------
+     On a phone, a tap on a closed section shows that section alone, with Back on top. On wide screens
+     it opens in place and closes its neighbours. A section that is open because something is due stays in the list. */
+  const FOCUS_TABS = '#tab-nutrition, #tab-vitals, #tab-settings';
+  const FOCUSABLE = '.card.fold, .fold.sub, .line-fold';
+  const oneAtATime = () => innerWidth < 760;
+  const focusName = d => { const line = d.querySelector(':scope > summary'); return (line.querySelector('.line-name') || line.firstChild).textContent.trim(); };
+  const canFocus = d => d.matches(FOCUSABLE) && !d.closest('#supplementsContainer') && !!d.closest(FOCUS_TABS);
+  let focusNow = [], focusScroll = [];
+  function applyFocus(names) {
+    if (names.join('|') === focusNow.join('|')) return;
+    const panel = document.querySelector('.tab-panel.active'), deeper = names.length > focusNow.length;
+    if (deeper) focusScroll[focusNow.length] = scrollY;
+    document.querySelectorAll('.focus-leaf, .focus-path').forEach(e => {
+      if (e.matches('details')) { e.open = false; if (e.dataset.fold && folds[e.dataset.fold]) folds[e.dataset.fold].open = false; }
+      e.classList.remove('focus-leaf', 'focus-path');
+    });
+    const chain = [];
+    for (const name of names) {
+      const d = [...(chain.at(-1) || panel).querySelectorAll('details')].find(x => canFocus(x) && focusName(x) === name);
+      if (!d) break;
+      chain.push(d);
+    }
+    focusNow = names;
+    document.getElementById('focusBar').hidden = !chain.length;
+    if (chain.length) {
+      const leaf = chain.at(-1);
+      chain.forEach(d => { d.open = true; if (d.dataset.fold && folds[d.dataset.fold]) folds[d.dataset.fold].open = true; });
+      leaf.classList.add('focus-leaf');
+      for (let e = leaf.parentElement; e; e = e.parentElement) { e.classList.add('focus-path'); if (e === panel) break; }
+    }
+    const top = deeper ? 0 : focusScroll[names.length] || 0;
+    scrollTo(0, top);
+    requestAnimationFrame(() => scrollTo(0, top));
+  }
+  function openSection(names, fromHere) {
+    const at = history.state || {};
+    history[fromHere ? 'pushState' : 'replaceState']({ tab: currentTab(), focus: names, n: (at.n || 0) + (fromHere ? 1 : 0) }, '');
+    applyFocus(names);
+  }
+  /* From Overview straight to one section: Back returns to Overview. */
+  function goToSection(tab, name) {
+    switchTab(tab);
+    if (oneAtATime()) openSection([name]);
+    else [...document.querySelectorAll('.tab-panel.active details')].find(d => canFocus(d) && focusName(d) === name).open = true;
+  }
+  document.addEventListener('click', e => {
+    const summary = e.target.closest('summary'), d = summary && summary.parentElement;
+    if (!d || !d.closest(FOCUS_TABS)) return;
+    if (d.classList.contains('focus-leaf')) { e.preventDefault(); history.back(); return; }
+    if (d.open) return;
+    if (oneAtATime() && canFocus(d)) {
+      e.preventDefault();
+      openSection([...focusNow, focusName(d)], true);
+      return;
+    }
+    [...d.parentElement.children].filter(x => x !== d && x.matches('details[open]')).forEach(x => {
+      if (x.dataset.fold && folds[x.dataset.fold]) folds[x.dataset.fold].open = false;
+      x.open = false;
+    });
+  });
   function showTab(name) {
+    applyFocus([]);
+    focusScroll = [];
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${name}`).classList.add('active');
@@ -1644,7 +1757,13 @@
     ['Potato / Aloo, boiled (100g)', 87, 1.9, 20, 0.1], ['Sweet potato, boiled (100g)', 76, 1.4, 18, 0.1],
     ['Brown bread (1 slice)', 80, 4, 14, 1.1], ['Idli (1)', 58, 1.6, 12, 0.4],
     ['Tofu (100g)', 76, 8, 1.9, 4.8], ['Chicken thigh, cooked (100g)', 209, 26, 0, 10.9],
-    ['Chia seeds, dry weight (10g)', 49, 1.7, 4.2, 3.1], ['Ghee (5g)', 45, 0, 0, 5], ['Cooking oil (5g)', 44, 0, 0, 5], ['Sugar (5g)', 19, 0, 5, 0]
+    ['Chia seeds, dry weight (10g)', 49, 1.7, 4.2, 3.1], ['Ghee (5g)', 45, 0, 0, 5], ['Cooking oil (5g)', 44, 0, 0, 5], ['Sugar (5g)', 19, 0, 5, 0],
+    // Typical values; a shop's portion can be bigger.
+    ['Tea / Chai with milk and sugar (1 cup)', 105, 2.5, 12.2, 3.7], ['Tea / Chai with milk, no sugar (1 cup)', 58, 2.7, 4, 3.5], ['Green tea (1 cup)', 2, 0, 0, 0], ['Black coffee (1 cup)', 5, 0.3, 0.5, 0],
+    ['Pani puri / Golgappa (1 plate of 6)', 306, 7.2, 44.4, 10.8], ['Samosa (1)', 262, 5, 38, 10], ['Kachori (1)', 280, 5, 30, 16], ['Onion pakora (1)', 83, 1.5, 8.3, 4.3],
+    ['Aloo tikki (1)', 180, 3.2, 23, 8], ['Chole bhature (1 plate)', 550, 15, 65, 25], ['Jalebi (1)', 115, 1, 20, 3.5], ['Gulab jamun (1)', 150, 2, 25, 5],
+    ['Rasgulla (1)', 106, 2, 22, 1], ['Besan laddu (1)', 180, 3, 20, 10], ['Namkeen / Bhujia (30g)', 170, 4, 12, 12], ['Potato chips (30g)', 160, 2, 15, 10],
+    ['Cold drink / Cola (250ml)', 105, 0, 26.5, 0], ['Ice cream, vanilla (100g)', 207, 3.5, 23.6, 11], ['Maggi noodles (1 pack)', 300, 5.8, 44, 11], ['Pizza (1 slice)', 285, 12, 36, 10]
   ].map(([name, cal, prot, carb, fat]) => ({ name, cal, prot, carb, fat, soya: 0 }));
 
   const NUTRIENTS = ['cal', 'prot', 'carb', 'fat', 'soya'];
@@ -1929,7 +2048,7 @@
       ${area('hnNote', 'How is it, and how do you feel?', v['hair:note'], 'How I feel, what people say')}
       ${area('hnSide', 'Side effect noticed (optional)', v['hair:side'], 'Leave empty if there is none', 2)}
       <label class="check" style="margin-top:10px;"><input id="hnPhoto" type="checkbox" ${v['hair:photo'] ? 'checked' : ''} />I took photos on this day</label>
-      <div class="metric-sub">Once a month: front, top and back, same place, same light. Keep them in one album in your gallery. The app saves only the date.</div>
+      <div class="metric-sub">Once a month: front, top and back, same place, same light. ${folderLink('hair') ? 'Put them in your Drive folder.' : 'Keep them in one folder.'} The app saves only the date.</div>${webLink(folderLink('hair'), 'Open photo folder')}
       <div class="sheet-actions"><button class="btn btn-primary" id="hnSave">Save</button></div>`);
     const $ = id => document.getElementById(id);
     $('hnSave').onclick = () => {
@@ -2120,7 +2239,50 @@
   }
 
   /* ---------- Doctors and tests ---------- */
-  const webLink = (url, label) => (/^https?:\/\//i.test(url || '') ? `<a class="btn" style="display:block; text-align:center; margin-top:8px; text-decoration:none;" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : '');
+  const webLink = (url, label) => (/^https?:\/\//i.test(url || '') ? `<a class="btn" style="width:100%; margin-top:8px; text-decoration:none;" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : '');
+  /* Google Drive folders. The links are kept with his private data, never in this file, because the file is public. */
+  const FOLDERS = { hair: { box: 'hairFolder', name: 'Hair photos', open: 'Open photo folder', add: 'Connect photo folder' }, tests: { box: 'testFolder', name: 'Test reports', open: 'Open report folder', add: 'Connect report folder' } };
+  const folderLink = kind => (state.targets.driveFolders || {})[kind] || '';
+  /* Takes the link out of whatever was copied. An empty answer means it is not a Google link. */
+  function driveLink(text) {
+    const found = (text.match(/https:\/\/[^\s"'<>]+/i) || [''])[0];
+    try {
+      const u = new URL(found);
+      if (!/^(drive\.google\.com|photos\.google\.com|photos\.app\.goo\.gl)$/i.test(u.hostname)) return '';
+      const folder = u.pathname.match(/\/folders\/([\w-]+)/);
+      return folder ? `https://drive.google.com/drive/folders/${folder[1]}` : u.href;
+    } catch { return ''; }
+  }
+  function renderFolders() {
+    for (const [kind, f] of Object.entries(FOLDERS)) {
+      const box = document.getElementById(f.box), link = folderLink(kind);
+      box.innerHTML = link ? `<div class="folder-row">${webLink(link, f.open)}<button class="btn">Change</button></div>` : `<button class="btn" style="width:100%; margin-top:8px;">${f.add}</button>`;
+      box.querySelector('button').onclick = () => openFolderForm(kind);
+    }
+  }
+  function openFolderForm(kind) {
+    const f = FOLDERS[kind], link = folderLink(kind);
+    openSheet(`<h2>${f.name} folder</h2>
+      <div class="metric-sub">In Google Drive, tap the three dots next to the folder and choose Copy link. Then paste it here once. Your other devices get it by themselves.</div>
+      <label for="gfLink" style="margin-top:14px;">Link to the folder</label><input id="gfLink" type="url" inputmode="url" autocomplete="off" value="${esc(link)}" placeholder="https://drive.google.com/..." />
+      <button class="btn" id="gfPaste" style="width:100%; margin-top:10px;">Paste link</button>
+      <div class="sheet-actions"><button class="btn btn-primary" id="gfSave">Save</button>${link ? '<button class="btn btn-danger" id="gfRemove">Remove</button>' : ''}</div>
+      <div class="metric-sub" style="margin-top:12px;">Keep the folder on Restricted in Google Drive. Then only you can open it, even if someone sees the link.</div>`);
+    const $ = id => document.getElementById(id);
+    const save = value => {
+      state.targets.driveFolders = Object.assign({}, state.targets.driveFolders, { [kind]: value });
+      persist();
+      closeSheet();
+      renderAll();
+      showToast(value ? 'Folder connected' : 'Link removed');
+    };
+    $('gfPaste').onclick = async () => {
+      try { $('gfLink').value = driveLink(await navigator.clipboard.readText()) || $('gfLink').value; if (!$('gfLink').value) showToast('Copy the folder link in Google Drive first'); }
+      catch { $('gfLink').focus(); showToast('Press long in the box and choose Paste'); }
+    };
+    $('gfSave').onclick = () => { const value = driveLink($('gfLink').value); if (value) save(value); else { $('gfLink').focus(); showToast('This is not a Google Drive link'); } };
+    if (link) $('gfRemove').onclick = () => save('');
+  }
   const DOCTOR_STATES = { call: 'To call', booked: 'Visit booked', met: 'Visited', no: 'Not right for me' };
   const doctors = () => state.targets.doctors || [];
   const tests = () => state.targets.tests || [];
@@ -2210,6 +2372,7 @@
       const late = d.state === 'booked' && d.date && d.date < today;
       return row(d.name, [[d.kind], [late ? `Visit was on ${niceDate(d.date)}. Write what the doctor said` : [DOCTOR_STATES[d.state], d.state === 'booked' && d.date && niceDate(d.date), d.state === 'booked' && timeText(d.time)].filter(Boolean).join(', '), late], [d.from && `From: ${d.from}`], [d.said]], () => openDoctor(d.id), d.state === 'no' ? '' : callLink(d.phone).replace('flex:1;', 'flex:none;'));
     }));
+    renderFolders();
     $('testList').replaceChildren(...testGroups().reverse().map(g => {
       const last = g[g.length - 1], before = g[g.length - 2];
       return row(`${last.name}: ${last.value} ${last.unit || ''}`, [[`${niceDate(last.date)}${last.range ? `. Normal on the report ${last.range}` : ''}`], [before && `Before: ${before.value} on ${niceDate(before.date)}`]], () => (g.length > 1 ? openTestHistory(last.name) : openTest(last.id)), spark(g.map(t => Number(t.value))));
@@ -2472,6 +2635,114 @@
     return state.foods.map((food, idx) => ({ food, idx })).sort((a, b) => at(a.food) - at(b.food) || (used[b.food.name] || 0) - (used[a.food.name] || 0) || a.idx - b.idx);
   }
 
+  /* ---------- Advice at the moment of choosing ----------
+     Fixed rules by name, and today's numbers. It says why, offers half or something better, and leaves the choice to him. */
+  const ADVICE = [
+    { re: /pani ?puri|gol ?gapp|puchka|sev ?puri|dahi ?puri/, why: 'Mostly starch: a fried shell with potato inside, and very little protein.' },
+    { re: /samosa|kachor|pakor|pakod|bhaji(y?a)?\b|\bpoori|\bpuri\b|bhatur|\bvada\b|\bfries\b|\bchips\b|namkeen|bhujia|tikki|jalebi|deep.?fried|समोसा|कचौड़ी|पकौड/, why: 'Deep fried. Even a small piece holds a lot of oil, and shops often use the same oil again.' },
+    { re: /samosa|kachor|bhatur|\bnaan\b|kulcha|pizza|burger|noodle|maggi|momo|jalebi|\bcake\b|pastry|\bpatties\b|biscuit|cookie/, why: 'Mostly refined flour, with little fibre. You get hungry again soon.' },
+    { re: /gulab jamun|rasgul|rosogol|jalebi|\blad+(u|oo)|barfi|burfi|halwa|\bkheer\b|mithai|\bpeda\b|rabri|\bsweets?\b(?! ?(potato|corn|lime))|chocolate|ice ?cream|\bcake\b|pastry|candy|biscuit|cookie|मिठाई|जलेबी|लड्डू/, why: 'A lot of sugar and almost no protein.' },
+    { re: /cold drink|soft drink|\bcola\b|\bcoke\b|pepsi|sprite|fanta|thums|limca|maaza|frooti|energy drink/, why: 'Sugar that you drink. It does not fill you, but all of it counts.' }
+  ];
+  const TEA = /\btea\b|\bchai\b|coffee|चाय|कॉफी|कॉफ़ी/;
+  const lowName = f => f.name.toLowerCase();
+  const highProtein = f => Number(f.prot) * 4 / (Number(f.cal) || 1) >= 0.3;
+  const reasonsFor = f => (highProtein(f) || /sugar.?free|unsweetened/.test(lowName(f)) ? [] : ADVICE.filter(a => a.re.test(lowName(f))).map(a => a.why));
+  const amountText = (food, amount) => { const p = portionOf(food.name); return p.unit === 'g' || p.unit === 'ml' ? `${amount} ${p.unit}` : `${amount} ${p.unit}`.trim(); };
+  /* The last meal of today that was not itself tea or coffee, if it was less than an hour ago. */
+  function mealJustNow() {
+    const day = state.days[getLocalDateStr()];
+    const at = Math.max(0, ...(day ? day.meals : []).filter(m => Number(m.id) > 1e12 && !TEA.test(String(m.name).toLowerCase())).map(m => Number(m.id)));
+    const minutes = Math.floor((Date.now() - at) / 6e4);
+    return at && minutes >= 0 && minutes < 60 ? { minutes, until: new Date(at + 36e5).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) } : null;
+  }
+  const TEA_WHY = 'Tea and coffee lower how much iron you take in from dal, greens and other plant food.';
+  /* What there is to say about this food now; null when there is nothing. */
+  function adviceFor(food, amount) {
+    const m = mealFrom(food, amount), eaten = getDayMacros(getDay()), other = getDayMacros({ meals: picked.filter(x => x.food.name !== food.name).map(x => mealFrom(x.food, x.amount)) });
+    const before = Math.round(state.targets.calories - eaten.cal - other.cal), after = Math.round(before - m.cal), need = Math.round(state.targets.protein - eaten.prot - other.prot);
+    const why = reasonsFor(food), wait = TEA.test(lowName(food)) && currentDate === getLocalDateStr() ? mealJustNow() : null;
+    if (!why.length && !food.note && !wait) return null;
+    const title = wait && !why.length && after >= 0 ? 'Wait a little' : after < 0 ? 'Better not today' : why.length && m.cal > before / 3 ? 'Think twice' : why.length ? 'Keep it small' : food.note ? 'Your reminder' : 'Wait a little';
+    const lines = [...(wait ? [`You ate ${wait.minutes < 1 ? 'just now' : `${wait.minutes} min ago`}. ${TEA_WHY} After ${wait.until} it is fine.`] : []), ...why.slice(0, 2)];
+    if (why.length && need > 5) lines.push(`You still need ${need} g protein today. This gives ${round1(m.prot)} g.`);
+    return { title, lines, before, after, cal: Math.round(m.cal), wait };
+  }
+  /* Own foods that fit in what is left, with the most protein for their calories. */
+  function betterFoods(count, left = state.targets.calories - getDayMacros(getDay()).cal) {
+    const day = getDayMacros(getDay()), need = Math.max(10, Math.min(35, state.targets.protein - day.prot));
+    return state.foods.filter(f => highProtein(f) && !reasonsFor(f).length && !picked.some(x => x.food.name === f.name) && !(f.soya && day.soya + f.soya > 50)).map(food => {
+      const p = portionOf(food.name), per = food.prot / p.base, room = Math.min(left, 350) / (food.cal / p.base);
+      const amount = Math.floor(Math.min(need / per, room, p.base * (p.unit === 'g' || p.unit === 'ml' ? 2 : p.unit ? 1 : 4)) / p.step) * p.step;
+      return { food, amount, m: amount > 0 ? mealFrom(food, amount) : null };
+    }).filter(x => x.m && x.m.prot >= 5).sort((a, b) => b.m.prot - a.m.prot || a.m.cal - b.m.cal).slice(0, count);
+  }
+  const betterHtml = list => list.map((x, i) => `<button class="btn better" data-i="${i}"><strong>${esc(plainName(x.food))}</strong><small>${esc(amountText(x.food, x.amount))}, ${Math.round(x.m.cal)} kcal, ${Math.round(x.m.prot)} g protein</small></button>`).join('');
+  const chooseBetter = (list, instead) => document.querySelectorAll('#sheetBody .better').forEach(b => {
+    b.onclick = () => {
+      const x = list[b.dataset.i];
+      picked = [...picked.filter(o => !instead || o.food.name !== instead.name), { food: x.food, amount: x.amount }];
+      closeSheet();
+      renderFoodList();
+    };
+  });
+  function showAdvice(food) {
+    const mine = picked.find(x => x.food.name === food.name), a = mine && adviceFor(food, mine.amount);
+    if (!a) return;
+    const goal = state.targets.calories || 1, used = Math.max(0, goal - a.before), better = a.wait && a.after >= 0 ? [] : betterFoods(2, a.before);
+    const half = mine.amount / 2;
+    openSheet(`<div class="adv-food">${esc(plainName(food))}, ${esc(amountText(food, mine.amount))}</div>
+      <h2 class="${a.after < 0 ? 'over' : ''}">${a.title}</h2>
+      <div class="adv-nums"><span><b>${a.cal}</b> kcal</span><span class="${a.after < 0 ? 'over' : ''}"><b>${Math.abs(a.after).toLocaleString()}</b> kcal ${a.after < 0 ? 'over today' : 'left after it'}</span></div>
+      <div class="adv-bar" aria-hidden="true"><i style="width:${Math.min(100, 100 * used / goal)}%"></i><i class="${a.after < 0 ? 'over' : ''}" style="width:${Math.max(0, Math.min(100 - Math.min(100, 100 * used / goal), 100 * a.cal / goal))}%"></i></div>
+      ${food.note ? `<div class="adv-note">${esc(food.note)}</div>` : ''}
+      ${a.lines.length ? `<ul class="adv-why">${a.lines.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${better.length ? `<div class="metric-sub" style="margin:14px 0 6px;">Better now</div><div class="better-row">${betterHtml(better)}</div>` : ''}
+      <button class="btn btn-primary" id="advSkip" style="width:100%; margin-top:16px;">${a.wait && a.after >= 0 ? `Wait until ${a.wait.until}` : 'Skip it'}</button>
+      <div class="tile-btns" style="margin-top:8px;">${a.wait && a.after >= 0 ? '' : '<button class="btn" id="advHalf">Take half</button>'}<button class="btn" id="advTake">Choose anyway</button></div>
+      <button class="adv-ask" id="advAsk">Ask an AI app why</button>`);
+    const $ = id => document.getElementById(id);
+    $('advSkip').onclick = () => {
+      picked = picked.filter(x => x.food.name !== food.name);
+      closeSheet();
+      renderFoodList();
+      showToast(a.before > 0 ? `Good choice. ${a.before.toLocaleString()} kcal still left today` : 'Good choice');
+    };
+    if ($('advHalf')) $('advHalf').onclick = () => { mine.amount = Math.round(half * 100) / 100; closeSheet(); renderFoodList(); };
+    $('advTake').onclick = closeSheet;
+    $('advAsk').onclick = () => askFoodAi(`${plainName(food)}, ${amountText(food, mine.amount)}`);
+    chooseBetter(better, food);
+  }
+
+  /* The day in numbers, as a question for the AI app he picks. No health notes or weight are in it. */
+  async function askFoodAi(wish) {
+    const t = state.targets, day = getDay(), m = getDayMacros(day), n = Math.round, plan = planItems().filter(p => !p.done);
+    const names = day.meals.map(x => x.name).slice(-12).join(', ');
+    const q = [wish ? `I want to eat this now: ${wish}. Should I?` : 'What should I eat now?',
+      `Time: ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`,
+      `Eaten today: ${n(m.cal)} of ${t.calories} kcal, protein ${n(m.prot)} of ${t.protein} g, carbs ${n(m.carb)} of ${t.carbs} g, fat ${n(m.fat)} of ${t.fats} g.`,
+      names ? `Foods today: ${names}.` : '', plan.length ? `Still planned: ${plan.map(p => p.name).join(', ')}.` : '',
+      `Steps today: ${n(day.vitals.steps || 0)}. ${day.workouts.length ? 'I trained today.' : 'I have not trained today.'}`,
+      wish ? 'Answer in simple Hindi, short. First line: Yes, Half, or No. Then the real reasons: what is in it (flour, oil, sugar) and what it does to my calories and protein today. Then one better choice that is easy to get in India.' : 'Answer in simple Hindi, short. Give 3 choices that fit what is left today and are easy to get in India, each with amount, calories and protein. Say which one is best and why.',
+      'Be firm and honest, but do not exaggerate or scare me.'].filter(Boolean).join('\n');
+    try { await navigator.clipboard.writeText(q); } catch { /* sharing below may still work */ }
+    if (navigator.share) {
+      try { await navigator.share({ text: q }); return; } catch (e) { if (e.name === 'AbortError') return showToast('The question is copied. You can paste it in any AI app'); }
+    }
+    showToast('Question copied. Paste it in your AI app', 5000);
+  }
+  function openWhatNow() {
+    const day = getDayMacros(getDay()), left = Math.round(state.targets.calories - day.cal), prot = Math.round(state.targets.protein - day.prot), better = betterFoods(3);
+    openSheet(`<h2>What can I eat now?</h2>
+      <div class="adv-nums"><span class="${left < 0 ? 'over' : ''}"><b>${Math.abs(left).toLocaleString()}</b> kcal ${left < 0 ? 'over today' : 'left'}</span><span><b>${Math.max(0, prot)}</b> g protein ${prot > 0 ? 'to go' : 'left, goal reached'}</span></div>
+      ${better.length ? `<div class="metric-sub" style="margin:14px 0 6px;">These fit best now</div><div class="better-list">${betterHtml(better)}</div>` : `<div style="margin-top:14px; font-size:0.92rem;">${left < 60 ? 'You have reached your calories for today. If you are really hungry, eat something light with protein, such as egg white or curd.' : 'None of your own foods fits well now. Ask an AI app below.'}</div>`}
+      <label for="wnWish" style="margin-top:18px;">Something on your mind?</label><input id="wnWish" placeholder="Pani puri, sweets, tea" autocomplete="off" />
+      <button class="btn btn-primary" id="wnAsk" style="width:100%; margin-top:10px;">Ask an AI app</button>
+      <div class="metric-sub" style="margin-top:8px;">It sends today's food, steps and targets as a question. You choose the app.</div>`);
+    document.getElementById('wnAsk').onclick = () => askFoodAi(document.getElementById('wnWish').value.trim());
+    chooseBetter(better);
+  }
+
   /* Foods tapped so far. They are logged together, with one button. */
   let picked = [];
   const isPicked = f => picked.some(x => x.food.name === f.name);
@@ -2480,6 +2751,7 @@
     picked = isPicked(food) ? picked.filter(x => x.food.name !== food.name) : [...picked, { food, amount: portionOf(food.name).base }];
     // The search text and its results stay, so more of them can be chosen. A tap in the box marks the text, and typing replaces it.
     renderFoodList();
+    if (isPicked(food)) showAdvice(food);
   }
   function renderTray() {
     const box = document.getElementById('foodTray'), slot = document.getElementById('quickMealSlot').value;
@@ -2501,7 +2773,7 @@
       box.appendChild(row);
     });
     const left = Math.round(state.targets.calories - getDayMacros(getDay()).cal - sum.cal);
-    box.insertAdjacentHTML('beforeend', `<div class="metric-sub">After this: ${left >= 0 ? `${left.toLocaleString()} kcal left` : `${(-left).toLocaleString()} kcal over`}</div>`);
+    box.insertAdjacentHTML('beforeend', `${picked.some(x => TEA.test(lowName(x.food))) ? `<div class="tray-tip">Keep an hour between tea or coffee and a meal or iron tablet. It lowers the iron you take in.</div>` : ''}<div class="metric-sub${left < 0 ? ' supp-due' : ''}">After this: ${left >= 0 ? `${left.toLocaleString()} kcal left` : `${(-left).toLocaleString()} kcal over`}</div>`);
     document.getElementById('trayAdd').textContent = `Add ${picked.length > 1 ? `${picked.length} foods ` : ''}to ${slot}, ${Math.round(sum.cal)} kcal`;
     const finish = act => {
       const list = picked;
@@ -2558,6 +2830,14 @@
       b.textContent = `Create "${query}"`;
       b.onclick = () => openFoodForm(null, { name: query });
       list.appendChild(b);
+      if (!rows.length) {
+        const ask = document.createElement('button');
+        ask.className = 'btn';
+        ask.style.cssText = 'width:100%; margin-bottom:8px;';
+        ask.textContent = `Should I eat "${query}"? Ask an AI app`;
+        ask.onclick = () => askFoodAi(query);
+        list.appendChild(ask);
+      }
     }
     const all = document.getElementById('foodAllBtn');
     all.hidden = !!query;
@@ -2603,6 +2883,8 @@
   function autoFold(el, id, due) {
     const f = folds[id];
     if (!f || (due && f.due !== due)) folds[id] = { open: !!due && closedFolds()[id] !== due, due };
+    el.dataset.fold = id;
+    if (el.matches('.focus-leaf, .focus-path')) folds[id].open = true;
     el.open = folds[id].open;
     el.ontoggle = () => {
       const now = folds[id];
@@ -2777,6 +3059,7 @@
         <label for="ffMicro" style="margin-top:12px;">Others</label>
         <textarea id="ffMicro" rows="2" placeholder="Phosphorus 90 mg, Folate 20 mcg">${esc(microText(readMicro(v.micro).filter(x => !isBoxed(x))))}</textarea>
       </details>
+      <label for="ffNote" style="margin-top:16px;">My reminder when I choose it (optional)</label><input id="ffNote" value="${esc(v.note || '')}" placeholder="Stay away from the shop" />
       <div class="w-warn" id="ffCheck" role="alert" style="font-size:0.88rem;"></div>
       <div class="sheet-actions">
         ${idx >= 0 ? '<button class="btn btn-danger" id="ffDelete">Delete</button>' : ''}
@@ -2835,6 +3118,7 @@
       const share = ['g', 'ml'].includes($('ffUnit').value) ? 1 : Number($('ffAmount').value) || 1;
       const num = id => Math.max(0, Number($(id).value) || 0);
       const item = { name: fullName(), cal: num('ffCal'), prot: num('ffProt'), carb: num('ffCarb'), fat: num('ffFat'), soya: num('ffSoya') };
+      if ($('ffNote').value.trim()) item.note = $('ffNote').value.trim();
       const others = readMicro($('ffMicro').value);
       if (!others.length && $('ffMicro').value.trim()) { showToast('Write others like this: Folate 20 mcg'); return null; }
       const micro = [...MICROS.map(([name, unit], i) => ({ name, unit, n: num('ffM' + i) })).filter(x => x.n), ...others];
@@ -4123,14 +4407,116 @@
     reader.readAsText(file);
   }
 
+  /* ---------- Start fresh: takes away what was typed while testing, and nothing else ----------
+     Numbers from the watch and from Hevy stay, and so do all lists (foods, supplements, doctors, tests, targets). */
+  const FRESH_KEY = 'rd_removed_entries';
+  const FRESH_PARTS = [
+    { id: 'food', name: 'Food, water and food plan' }, { id: 'supp', name: 'Supplement ticks' }, { id: 'care', name: 'Personal care and hair marks' },
+    { id: 'notes', name: 'Health notes, BP and sugar' }, { id: 'body', name: 'Weight and measurements typed by hand' },
+    { id: 'watch', name: 'Sleep, energy and scores typed by hand' }, { id: 'gym', name: 'Workouts typed by hand' }
+  ];
+  /* "watch" is what the Worker has per day; without it nothing can be said about sleep and weight. */
+  function findTestEntries(until, watch) {
+    const out = [];
+    for (const [date, day] of Object.entries(state.days)) {
+      if (date > until) continue;
+      const v = day.vitals, add = (part, where, key, value, old, text = '') => out.push({ part, date, where, key, value, old: clone(old), text });
+      day.meals.forEach(m => add('food', 'meals', m.id, null, m));
+      day.workouts.filter(w => w.source !== 'hevy').forEach(w => add('gym', 'workouts', w.id, null, w, w.name));
+      Object.keys(day.supplements).filter(k => day.supplements[k]).forEach(k => add('supp', 'supplements', k, false, true));
+      const fromHevy = v['hevy:body'] || {}, sent = (watch || {})[date] || {};
+      for (const [k, x] of Object.entries(v)) {
+        if (!x) continue;
+        const prefix = k.includes(':') ? k.split(':')[0] : '';
+        if (k === 'waterMl') add('food', 'vitals', k, 0, x);
+        else if (prefix === 'plan') add('food', 'vitals', k, null, x);
+        else if (prefix === 'skip') add('supp', 'vitals', k, null, x);
+        else if (['care', 'hair', 'med'].includes(prefix)) add('care', 'vitals', k, null, x);
+        else if (prefix === 'note') add('notes', 'vitals', k, null, x);
+        else if (HEALTH_FIELDS.some(f => f.key === k)) add('notes', 'vitals', k, 0, x);
+        else if (k === 'weight') { if (watch && !(k in fromHevy) && sent[k] !== x) add('body', 'vitals', k, sent[k] || 0, x, `Weight ${x} kg`); }
+        else if (BODY_FIELDS.some(f => f.key === k)) { if (!(k in fromHevy)) add('body', 'vitals', k, 0, x, `${BODY_FIELDS.find(f => f.key === k).label.replace(/ \(.*/, '')} ${x}`); }
+        else if (k === 'vascularLoad') { if (vascularOf(day)) add('watch', 'vitals', k, '', x, `Vascular ${x}`); }
+        else if (watch && ['sleepHours', 'sleepScore', 'energyScore'].includes(k) && sent[k] !== x) add('watch', 'vitals', k, sent[k] || 0, x, `${{ sleepHours: 'Sleep', sleepScore: 'Sleep score', energyScore: 'Energy' }[k]} ${k === 'sleepHours' ? hoursText(x) : x}`);
+      }
+    }
+    return out;
+  }
+  async function openFresh(until) {
+    // In the morning the new start is today, later in the day it is tomorrow.
+    const day = new Date();
+    if (day.getHours() < 12) day.setDate(day.getDate() - 1);
+    until = until || getLocalDateStr(day);
+    openSheet('<h2>Start fresh</h2><div class="metric-sub">Looking at what came from the watch...</div>');
+    let watch = null;
+    try {
+      const res = await fetch(savedHcEndpoint(), { cache: 'no-store', signal: AbortSignal.timeout(9000) }), json = await res.json();
+      if (json.ok && json.data) watch = json.data.days || {};
+    } catch { /* Said below. */ }
+    if (!document.getElementById('sheet').open) return;
+    const all = findTestEntries(until, watch);
+    const line = p => {
+      const own = all.filter(x => x.part === p.id);
+      if (!own.length) return '';
+      const days = new Set(own.map(x => x.date)).size, some = own.filter(x => x.text).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(x => `${x.text} on ${shortDate(x.date)}`);
+      return `<label class="check fresh"><input type="checkbox" data-part="${p.id}" checked /><span><strong>${p.name}</strong><small>${own.length} ${own.length === 1 ? 'entry' : 'entries'}, ${days} ${days === 1 ? 'day' : 'days'}${some.length ? `. ${esc(some.join(', '))}${own.length > some.length ? ' ...' : ''}` : ''}</small></span></label>`;
+    };
+    const next = new Date(until + 'T12:00');
+    next.setDate(next.getDate() + 1);
+    openSheet(`<h2>Start fresh</h2>
+      <div class="metric-sub">Steps and sleep from the watch, everything from Hevy, and all your lists stay: foods, supplements, groups, doctors, tests, height and targets.</div>
+      <label for="frUntil" style="margin-top:14px;">Remove entries up to and including</label><input id="frUntil" type="date" value="${until}" max="${getLocalDateStr()}" />
+      <div class="metric-sub" style="margin-top:6px;">The clean start is ${esc(niceDate(getLocalDateStr(next)))}.</div>
+      <div id="frList" style="margin-top:10px;">${FRESH_PARTS.map(line).join('') || '<div style="padding:12px 0;">There is nothing to remove up to this day.</div>'}</div>
+      ${watch ? '' : '<div class="w-warn" style="font-size:0.85rem;">The watch data could not be read now, so typed weight and sleep are not listed. Try again with internet.</div>'}
+      ${all.length ? '<div class="sheet-actions"><button class="btn btn-danger" id="frGo">Remove these entries</button></div><div class="metric-sub" style="margin-top:10px;">They are removed on all your devices. If it was a mistake, this device can bring them back: Settings, Backup.</div>' : ''}`);
+    const $ = id => document.getElementById(id);
+    $('frUntil').onchange = e => { if (e.target.value && e.target.value <= getLocalDateStr()) openFresh(e.target.value); };
+    if (all.length) $('frGo').onclick = () => {
+      const parts = [...document.querySelectorAll('#frList input:checked')].map(b => b.dataset.part);
+      if (!parts.length) return showToast('Choose what to remove');
+      // Looked up again, because another device may have changed something while this was open.
+      const gone = findTestEntries(until, watch).filter(x => parts.includes(x.part));
+      try { localStorage.setItem(FRESH_KEY, JSON.stringify({ at: Date.now(), gone })); } catch { /* The backup file is still there. */ }
+      gone.forEach(x => {
+        const d = state.days[x.date];
+        if (Array.isArray(d[x.where])) d[x.where] = d[x.where].filter(o => o.id !== x.key); else d[x.where][x.key] = x.value;
+      });
+      persist();
+      closeSheet();
+      renderAll();
+      showToast(`${gone.length} ${gone.length === 1 ? 'entry' : 'entries'} removed. Clean start on ${niceDate(getLocalDateStr(next))}`, 6000);
+    };
+  }
+  function removedBefore() {
+    try { const x = JSON.parse(localStorage.getItem(FRESH_KEY)); return x && x.gone.length ? x : null; } catch { return null; }
+  }
+  function undoFresh() {
+    const last = removedBefore();
+    if (!last || !confirm(`Bring back the ${last.gone.length} entries that were removed on ${niceDate(getLocalDateStr(new Date(last.at)))}?`)) return;
+    last.gone.forEach(x => {
+      const d = getDay(x.date);
+      if (Array.isArray(d[x.where])) { if (!d[x.where].some(o => o.id === x.key)) { delete x.old.u; d[x.where].push(x.old); } }
+      // Something entered since then is newer, so it stays.
+      else if (!d[x.where][x.key] || d[x.where][x.key] === x.value) d[x.where][x.key] = x.old;
+    });
+    localStorage.removeItem(FRESH_KEY);
+    persist();
+    renderAll();
+    showToast('Your old entries are back');
+  }
+
   function resetAllData() {
-    if (!confirm('Clear all local health data? Export a backup first if needed.')) return;
+    if (!confirm('This empties only this device, the password too. Your entries stay on the other devices and come back when you connect this one again. To remove test entries, press Cancel and use Start fresh.')) return;
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
   }
 
   /* ==================== RENDERING ==================== */
   function renderHcBadges() {
+    const removed = removedBefore(), undo = document.getElementById('freshUndo');
+    undo.hidden = !removed;
+    if (removed) undo.textContent = `Bring back removed entries (${shortDate(getLocalDateStr(new Date(removed.at)))})`;
     const ts = state.settings.hcLastSyncedAt;
     const dashBadge = document.getElementById('dashHcBadge');
     const dashTime = document.getElementById('dashHcTime');
@@ -4615,6 +5001,8 @@
       const m = mealFrom(food, amount);
       $('wAmt').textContent = p.unit === 'g' || p.unit === 'ml' ? `${amount} ${p.unit}` : amount;
       $('wAmtSum').textContent = `${Math.round(m.cal)} kcal, ${m.prot} g protein`;
+      const a = adviceFor(food, amount);
+      $('wAmtWarn').textContent = !a ? '' : food.note ? food.note : a.after < 0 ? `${a.title}: ${-a.after} kcal over` : a.wait ? `Tea is better after ${a.wait.until}` : a.title;
     };
     $('wAmtName').textContent = food.name.replace(/\s*\([^)]*\)\s*$/, '');
     $('wAmtLess').onclick = () => { if (amount - p.step > 0) amount = round1(amount - p.step); show(); };
@@ -4878,6 +5266,18 @@
     sheetBack = null;
     if (renderWaiting && !isTyping()) renderAll();
   }
+  /* Chrome tells us when the page can be installed. Then one button does it. */
+  let installOffer = null;
+  const showInstall = () => { document.getElementById('installCard').hidden = !installOffer || matchMedia('(display-mode: standalone)').matches; };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installOffer = e; showInstall(); });
+  window.addEventListener('appinstalled', () => { installOffer = null; showInstall(); showToast('Installed. Open RD Health from your home screen', 6000); });
+  document.getElementById('installNow').onclick = async () => {
+    if (!installOffer) return;
+    installOffer.prompt();
+    await installOffer.userChoice;
+    installOffer = null;
+    showInstall();
+  };
   /* A very short tap that you can feel, on phones that allow it. */
   document.addEventListener('click', e => {
     if (navigator.vibrate && e.isTrusted && !document.body.classList.contains('watch') && e.target.closest('.btn, .round, .supp-check, .nav-btn')) navigator.vibrate(8);
@@ -4889,8 +5289,16 @@
   });
   function followTab(at) {
     if (at && (at.sheet || at.pane)) return;
+    if (tabAfterBack) {
+      const next = tabAfterBack;
+      tabAfterBack = '';
+      if (next === 'dashboard') history.back(); else history.replaceState({ tab: next }, '');
+      if (next !== currentTab()) showTab(next);
+      return;
+    }
     const tab = (at && at.tab) || 'dashboard';
     if (tab !== currentTab()) showTab(tab);
+    applyFocus((at && at.focus) || []);
   }
   document.getElementById('sheet').addEventListener('cancel', e => { e.preventDefault(); history.back(); });
   document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') history.back(); });
@@ -4986,7 +5394,7 @@
     setTimeout(() => { if (renderWaiting && !isTyping()) renderAll(); }, 350);
   });
   renderAll();
-  if (history.state && history.state.tab && document.getElementById('tab-' + history.state.tab)) showTab(history.state.tab);
+  if (history.state && history.state.tab && document.getElementById('tab-' + history.state.tab)) { showTab(history.state.tab); applyFocus(history.state.focus || []); }
   initFirebase();
 
   /* Everything automatic: when the page opens, when you come back to it, and while it is open. */
@@ -5002,7 +5410,7 @@
       if (!(online > mine + 1000)) return;
       // Once per version, so a slow server can never cause a loop.
       if (sessionStorage.getItem('rd_version') === stamp) return;
-      const busy = () => isTyping() || document.hidden || [...document.querySelectorAll('.w-pane')].some(p => !p.hidden) || watchOrdering;
+      const busy = () => isTyping() || document.getElementById('sheet').open || document.hidden || [...document.querySelectorAll('.w-pane')].some(p => !p.hidden) || watchOrdering;
       if (busy()) { versionChecked = 0; return; }
       sessionStorage.setItem('rd_version', stamp);
       loadFresh();
