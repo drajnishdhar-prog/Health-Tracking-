@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <title>OmniHealth Hub — Unified Fitness, Diet & Vitals</title>
+  <title>RD Health — Unified Fitness, Diet & Vitals</title>
 
   <!-- Chart.js for Trends -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Firebase Compat SDKs for Single-File Real-Time Sync -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
   <style>
     :root {
@@ -343,6 +344,42 @@
       main { padding: 10px; }
       .metric-val { font-size: 1.35rem; }
     }
+
+    /* ===== Watch view: one centred column, big buttons, nothing in the round corners ===== */
+    #watchView { display: none; }
+    #fullToWatch { display: none; }
+    body.watch { padding: 0; overflow-x: hidden; }
+    body.watch header, body.watch main, body.watch .bottom-nav { display: none; }
+    body.watch #watchView { display: block; max-width: 300px; margin: 0 auto; padding: 22px 16px 64px; text-align: center; }
+    .w-top { font-size: 0.8rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .w-top small { color: var(--muted); font-weight: 500; font-size: 0.75rem; }
+    .w-steps { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 8px; color: var(--accent); }
+    .w-sub { font-size: 0.8rem; color: var(--muted); }
+    .w-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 10px; margin-top: 10px; }
+    .w-title { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .w-big { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .w-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .w-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .w-num { font-size: 1.15rem; font-weight: 700; }
+    .w-btn { width: 100%; min-height: 48px; border-radius: 24px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.95rem; font-weight: 700; padding: 6px 8px; margin-top: 8px; }
+    .w-two .w-btn, .w-three .w-btn { margin-top: 0; }
+    .w-step { display: grid; grid-template-columns: 48px 1fr 48px; gap: 6px; align-items: center; margin-top: 4px; }
+    .w-step .w-btn { margin: 0; padding: 0; font-size: 1.4rem; }
+    .w-step input { text-align: center; font-size: 1.15rem; font-weight: 700; padding: 10px 2px; }
+    .w-btn.go { background: var(--accent); color: #051b12; border-color: var(--accent); }
+    .w-btn.stop { background: var(--red-dim); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .w-btn.on { background: var(--accent-dim); border-color: var(--accent); }
+    .w-btn:active { transform: scale(0.97); }
+    .w-warn { color: #fca5a5; font-size: 0.8rem; margin-top: 8px; }
+    body.watch-screen #toast { top: 40%; width: 76%; text-align: center; border-radius: 16px; }
+    /* Full page opened on the watch (rarely needed) */
+    body.watch-screen #fullToWatch { display: block; }
+    body.watch-screen:not(.watch) header { position: static; justify-content: center; padding-top: 26px; }
+    body.watch-screen:not(.watch) .date-bar button:last-child { display: none; }
+    body.watch-screen:not(.watch) .date-bar input { width: 116px; padding: 6px 4px; }
+    body.watch-screen:not(.watch) .bottom-nav { position: static; }
+    body.watch-screen:not(.watch) .nav-btn span:not(.icon) { display: none; }
+    body.watch-screen:not(.watch) { padding-bottom: 50px; overflow-x: hidden; }
   </style>
 </head>
 <body>
@@ -350,7 +387,7 @@
 <header>
   <div class="brand">
     <span id="syncDot" class="sync-dot" title="Local Only"></span>
-    <span>OmniHealth Hub</span>
+    <span>RD Health</span>
   </div>
   <div class="date-bar">
     <button onclick="shiftDate(-1)" aria-label="Previous day">◀</button>
@@ -362,7 +399,71 @@
 
 <div id="toast"></div>
 
+<!-- Shown only on a watch-sized screen -->
+<section id="watchView">
+  <div class="w-top"><span>RD Health</span><small id="wDate"></small></div>
+  <div id="wSetup" class="w-box" style="display:none;">
+    <div class="w-title">Enter your password once</div>
+    <input id="wSecret" type="password" autocomplete="off" aria-label="Password" style="margin-top:8px; text-align:center;" />
+    <button class="w-btn go" onclick="watchConnect()">Connect</button>
+  </div>
+  <div id="wSteps" class="w-steps">0</div>
+  <div class="w-sub" id="wStepsSub"></div>
+  <div class="progress-track"><div id="wStepsBar" class="progress-fill" style="width:0%"></div></div>
+  <div id="wWarn" class="w-warn"></div>
+
+  <div class="w-box">
+    <div class="w-title">Water</div>
+    <div class="w-big" id="wWater"></div>
+    <div class="w-two">
+      <button class="w-btn" onclick="addWater(250)">+250 ml</button>
+      <button class="w-btn" onclick="addWater(500)">+500 ml</button>
+    </div>
+    <button class="w-btn" onclick="watchWaterBack()">Remove 250 ml</button>
+  </div>
+
+  <div class="w-box">
+    <div class="w-title" id="wFastLabel">Fast</div>
+    <div class="w-big" id="wFastTime"></div>
+    <button id="wFastBtn" class="w-btn" onclick="toggleFast()"></button>
+  </div>
+
+  <div class="w-box">
+    <div class="w-title">Rest timer</div>
+    <div class="w-big" id="wRest">Ready</div>
+    <div class="w-three">
+      <button class="w-btn" onclick="startRestTimer(60)">60s</button>
+      <button class="w-btn" onclick="startRestTimer(90)">90s</button>
+      <button class="w-btn" onclick="startRestTimer(120)">2m</button>
+    </div>
+    <button class="w-btn stop" onclick="stopRestTimer()">Stop</button>
+  </div>
+
+  <div class="w-box">
+    <div class="w-two" style="margin-top:0;">
+      <div><div class="w-title">Sleep</div><div class="w-num" id="wSleep"></div></div>
+      <div><div class="w-title">Energy</div><div class="w-num" id="wEnergy"></div></div>
+      <div><div class="w-title">Protein</div><div class="w-num" id="wProt"></div></div>
+      <div><div class="w-title">Calories</div><div class="w-num" id="wCal"></div></div>
+    </div>
+  </div>
+
+  <div class="w-box">
+    <div class="w-title">Workout</div>
+    <div id="wWorkout" style="font-size:0.9rem;"></div>
+  </div>
+
+  <button class="w-btn" id="wFoodBtn" aria-expanded="false" onclick="toggleWatchList('wFood', this)">Add food</button>
+  <div id="wFood" hidden></div>
+  <button class="w-btn" id="wNumBtn" aria-expanded="false" onclick="toggleWatchList('wNum', this)">Enter numbers</button>
+  <div id="wNum" hidden></div>
+  <button class="w-btn" id="wSuppBtn" aria-expanded="false" onclick="toggleWatchList('wSupp', this)">Supplements</button>
+  <div id="wSupp" hidden></div>
+  <button class="w-btn" onclick="setWatchView(false)">Full page</button>
+</section>
+
 <main>
+  <button id="fullToWatch" class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="setWatchView(true)">Watch view</button>
   <!-- ==================== TAB 1: DASHBOARD ==================== -->
   <section id="tab-dashboard" class="tab-panel active">
     <div class="grid grid-4" style="margin-bottom: 12px;">
@@ -454,15 +555,23 @@
     <!-- 7-Day Analytics Chart -->
     <div class="card">
       <div class="card-title">
-        <span>7-Day Trend Analytics</span>
+        <span>Trends</span>
+        <select id="chartRangeSelect" aria-label="Period" onchange="renderTrendChart()" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+          <option value="7">7 days</option>
+          <option value="30">30 days</option>
+          <option value="year">12 months</option>
+        </select>
         <select id="chartMetricSelect" onchange="renderTrendChart()" style="width:auto; padding:4px 8px; font-size:0.78rem;">
           <option value="steps">Steps</option>
           <option value="protein">Protein (g)</option>
           <option value="calories">Calories (kcal)</option>
           <option value="energyScore">Energy Score</option>
           <option value="sleepScore">Sleep Score</option>
+          <option value="sleepHours">Sleep (hours)</option>
+          <option value="weight">Weight (kg)</option>
         </select>
       </div>
+      <div id="chartNote" class="metric-sub" style="margin-bottom:6px;"></div>
       <div style="height: 210px; position: relative;">
         <canvas id="trendChart"></canvas>
       </div>
@@ -570,9 +679,9 @@
     <div class="card">
       <div class="card-title">
         <span>Hevy Cloud Sync</span>
-        <button class="btn btn-sm btn-blue" onclick="syncFromHevy()">Fetch Latest from Hevy API</button>
+        <button class="btn btn-sm btn-blue" onclick="syncFromHevy(true)">Sync Now</button>
       </div>
-      <div id="hevyStatus" class="metric-sub">Configure your Hevy API Key in the Sync tab to import logged workouts automatically.</div>
+      <div id="hevyStatus" class="metric-sub">Checking Hevy...</div>
     </div>
 
     <div id="workoutListContainer"></div>
@@ -650,14 +759,15 @@
 
     <!-- Firebase Cross-Device Cloud Sync -->
     <div class="card">
-      <div class="card-title"><span>Firebase Real-Time Cloud Sync (Phone + Tab + Watch)</span></div>
+      <div class="card-title"><span>Firebase Sync (Phone + Tab + Watch)</span></div>
+      <div id="fbStatus" class="metric-sub" style="margin-bottom:8px; color:var(--text);">Not connected</div>
       <div class="metric-sub" style="margin-bottom:8px;">
-        Paste your Firebase Web Config JSON (Firebase Console → Project Settings) and choose a Sync ID to sync all devices live via Firestore.
+        Needed on one device only. Save your password below first, then paste the firebaseConfig code from Firebase Console → Project settings. Your other devices get it by themselves.
       </div>
-      <label>Sync Profile ID</label>
+      <label>Sync Profile ID (do not change)</label>
       <input id="setSyncId" placeholder="omnihealth-main" style="margin-bottom:8px;" oninput="updateWebhookPreview()" />
-      <label>Firebase Config JSON</label>
-      <textarea id="setFirebaseJson" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      <label>Firebase Config</label>
+      <textarea id="setFirebaseJson" rows="5" placeholder="Paste the firebaseConfig code here"></textarea>
       <div class="row" style="margin-top:10px;">
         <button class="btn btn-primary" onclick="saveFirebaseConfig()">Connect & Sync Firebase</button>
         <button class="btn" onclick="forcePushCloud()">Force Push to Cloud</button>
@@ -671,12 +781,12 @@
         <span id="settingsHcPill" class="pill amber">Auto-Sync Active</span>
       </div>
       <div class="metric-sub" style="margin-bottom:8px;">
-        Pre-connected to your Cloudflare Worker. Copy the Full Endpoint below and paste it into your <strong>Health Connect to Webhook</strong> Android app. OmniHealth Hub checks it automatically every 60 seconds.
+        Pre-connected to your Cloudflare Worker. Copy the Full Endpoint below and paste it into your <strong>Health Connect to Webhook</strong> Android app. RD Health checks it automatically every 60 seconds.
       </div>
       <label>Cloudflare Worker Base URL</label>
       <input id="setHcWebhookUrl" placeholder="https://damp-bonus-8f58.drajnishdhar.workers.dev" style="margin-bottom:8px;" oninput="updateWebhookPreview()" />
-      <label>Webhook Secret Token (Optional)</label>
-      <input id="setHcWebhookSecret" type="password" placeholder="Leave blank unless WEBHOOK_SECRET is set in Cloudflare" style="margin-bottom:8px;" oninput="updateWebhookPreview()" />
+      <label>Password (Webhook Secret, same as in Cloudflare)</label>
+      <input id="setHcWebhookSecret" type="password" placeholder="Enter your secret" style="margin-bottom:8px;" oninput="updateWebhookPreview()" />
 
       <label>Full Endpoint to Paste in Android App</label>
       <div id="fullHcEndpointBox" class="code-box">https://damp-bonus-8f58.drajnishdhar.workers.dev?syncId=omnihealth-main</div>
@@ -700,12 +810,11 @@
 
     <!-- Hevy API Credentials -->
     <div class="card">
-      <div class="card-title"><span>Hevy API & Webhook Credentials</span></div>
-      <label>Hevy API Key</label>
+      <div class="card-title"><span>Hevy API Key</span></div>
+      <div class="metric-sub" style="margin-bottom:8px;">Best place for this key is Cloudflare (secret name <strong>HEVY_API_KEY</strong>). A key saved here stays on this device only.</div>
+      <label>Hevy API Key (only if it is not in Cloudflare)</label>
       <input id="setHevyKey" type="password" placeholder="Paste your Hevy API Key" style="margin-bottom:8px;" />
-      <label>Hevy Webhook URL (Optional)</label>
-      <input id="setHevyWebhook" placeholder="https://your-webhook-endpoint..." style="margin-bottom:10px;" />
-      <button class="btn btn-blue" onclick="saveHevyConfig()">Save Hevy Credentials</button>
+      <button class="btn btn-blue" onclick="saveHevyConfig()">Save Hevy Key</button>
     </div>
 
     <!-- Backup / Restore -->
@@ -781,7 +890,11 @@
   let state = loadState();
   let db = null;
   let unsubscribeSnap = null;
-  let unsubscribeHcSnap = null;
+  let cloudReady = false;
+  let lastSaved = null;
+  let renderWaiting = false;
+  let lastHevyPull = 0;
+  let todayStr = currentDate;
   let syncTimeout = null;
   let trendChartInstance = null;
   let restInterval = null;
@@ -804,6 +917,7 @@
       hevyWebhook: '',
       syncId: 'omnihealth-main',
       firebaseConfig: null,
+      firebaseSavedAt: 0,
       creatineCycleActive: true,
       hcWebhookUrl: DEFAULT_WORKER_URL,
       hcWebhookSecret: '',
@@ -817,7 +931,8 @@
         const mergedSettings = Object.assign(defaultSettings, parsed.settings);
         if (!mergedSettings.hcWebhookUrl) mergedSettings.hcWebhookUrl = DEFAULT_WORKER_URL;
         return {
-          lastUpdated: parsed.lastUpdated || Date.now(),
+          lastUpdated: parsed.lastUpdated || 0,
+          stamps: parsed.stamps || {},
           targets: Object.assign({ calories: 2200, protein: 140, carbs: 220, fats: 65, steps: 10000, water: 3.5, fastHours: 14 }, parsed.targets),
           settings: mergedSettings,
           foods: parsed.foods && parsed.foods.length ? parsed.foods : [...DEFAULT_FOODS],
@@ -828,8 +943,10 @@
       }
     } catch (e) { console.error(e); }
 
+    // A brand-new device is never "newer" than the cloud.
     return {
-      lastUpdated: Date.now(),
+      lastUpdated: 0,
+      stamps: {},
       targets: { calories: 2200, protein: 140, carbs: 220, fats: 65, steps: 10000, water: 3.5, fastHours: 14 },
       settings: defaultSettings,
       foods: [...DEFAULT_FOODS],
@@ -844,13 +961,128 @@
     return state.days[dateStr];
   }
 
-  function persist(pushCloud = true) {
-    state.lastUpdated = Date.now();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    if (pushCloud && db) {
-      clearTimeout(syncTimeout);
-      syncTimeout = setTimeout(() => pushToCloud(), 600);
+  /* Every change gets its own time stamp, so two devices can be merged piece by piece
+     instead of one device's whole copy replacing the other's. */
+  const SYNC_SECTIONS = ['targets', 'foods', 'supplementsList', 'fasting'];
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const same = (a, b) => canon(a) === canon(b);
+  function canon(x) {
+    if (Array.isArray(x)) return '[' + x.map(canon).join(',') + ']';
+    if (x && typeof x === 'object') return '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
+    return JSON.stringify(x === undefined ? null : x);
+  }
+  const withoutStamp = item => { const c = Object.assign({}, item); delete c.u; return c; };
+
+  function stampDay(day, prev, now) {
+    const ts = day.ts || (day.ts = {});
+    const del = day.del || (day.del = {});
+    for (const [part, prefix] of [['vitals', 'v:'], ['supplements', 's:']]) {
+      for (const k of Object.keys(day[part])) {
+        if (!same(day[part][k], prev[part][k]) && !(part === 'supplements' && !day[part][k] && !prev[part][k])) ts[prefix + k] = now;
+      }
     }
+    if (day.splitLabel !== prev.splitLabel) ts.split = now;
+    for (const part of ['meals', 'workouts']) {
+      const old = new Map((prev[part] || []).map(x => [String(x.id), x]));
+      day[part].forEach(x => {
+        const o = old.get(String(x.id));
+        if (!o || !same(withoutStamp(o), withoutStamp(x))) x.u = now;
+        old.delete(String(x.id));
+      });
+      old.forEach((_, id) => { del[id] = now; });
+    }
+  }
+
+  function stampChanges() {
+    const now = Date.now();
+    SYNC_SECTIONS.forEach(k => { if (!same(state[k], lastSaved[k])) state.stamps[k] = now; });
+    if (state.settings.creatineCycleActive !== lastSaved.settings.creatineCycleActive) state.stamps.creatine = now;
+    for (const [date, day] of Object.entries(state.days)) stampDay(day, lastSaved.days[date] || createEmptyDay(), now);
+  }
+
+  function saveLocal() {
+    lastSaved = clone(state);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function persist(pushCloud = true) {
+    stampChanges();
+    state.lastUpdated = Date.now();
+    saveLocal();
+    if (pushCloud) schedulePush();
+  }
+
+  function schedulePush() {
+    if (!db || !cloudReady) return;
+    clearTimeout(syncTimeout);
+    syncTimeout = setTimeout(() => pushToCloud(), 600);
+  }
+
+  /* On equal stamps (data from before this version): never let an empty value win. */
+  function pick(local, remote, localStamp, remoteStamp, isEmpty, localNewer) {
+    if (remote === undefined) return local;
+    if (local === undefined) return remote;
+    if (localStamp !== remoteStamp) return localStamp > remoteStamp ? local : remote;
+    if (isEmpty(local)) return remote;
+    if (isEmpty(remote)) return local;
+    return localNewer ? local : remote;
+  }
+
+  function mergeDay(l, r, localNewer) {
+    const empty = createEmptyDay();
+    const out = createEmptyDay();
+    const lts = l.ts || {}, rts = r.ts || {};
+    out.ts = {};
+    out.del = {};
+    for (const k of new Set([...Object.keys(lts), ...Object.keys(rts)])) out.ts[k] = Math.max(lts[k] || 0, rts[k] || 0);
+    for (const src of [l.del || {}, r.del || {}]) for (const k in src) out.del[k] = Math.max(out.del[k] || 0, src[k]);
+    for (const [part, prefix] of [['vitals', 'v:'], ['supplements', 's:']]) {
+      const a = l[part] || {}, b = r[part] || {};
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        out[part][k] = pick(a[k], b[k], lts[prefix + k] || 0, rts[prefix + k] || 0, v => !v || v === empty[part][k], localNewer);
+      }
+    }
+    out.splitLabel = pick(l.splitLabel, r.splitLabel, lts.split || 0, rts.split || 0, v => !v || v === empty.splitLabel, localNewer);
+    for (const part of ['meals', 'workouts']) {
+      const mine = new Map((l[part] || []).map(x => [String(x.id), x]));
+      const list = (r[part] || []).map(x => {
+        const m = mine.get(String(x.id));
+        mine.delete(String(x.id));
+        return m ? pick(m, x, m.u || 0, x.u || 0, () => false, localNewer) : x;
+      });
+      out[part] = [...list, ...mine.values()].filter(x => (out.del[String(x.id)] || -1) <= (x.u || 0) || out.del[String(x.id)] === undefined);
+    }
+    return out;
+  }
+
+  const DEFAULT_TARGETS = { calories: 2200, protein: 140, carbs: 220, fats: 65, steps: 10000, water: 3.5, fastHours: 14 };
+
+  function mergeRemote(remote) {
+    const localNewer = remote.schema !== 2 && state.lastUpdated > (remote.lastUpdated || 0);
+    const rs = remote.stamps || {};
+    const defaults = { targets: DEFAULT_TARGETS, foods: DEFAULT_FOODS, supplementsList: DEFAULT_SUPPLEMENTS, fasting: { active: false, startTime: null } };
+    SYNC_SECTIONS.forEach(k => {
+      state[k] = clone(pick(state[k], remote[k], state.stamps[k] || 0, rs[k] || 0, v => same(v, defaults[k]), localNewer));
+    });
+    const remoteCreatine = remote.creatineCycleActive !== undefined ? remote.creatineCycleActive : (remote.settings || {}).creatineCycleActive;
+    state.settings.creatineCycleActive = pick(state.settings.creatineCycleActive, remoteCreatine, state.stamps.creatine || 0, rs.creatine || 0, v => v === true, localNewer);
+    for (const k of new Set([...Object.keys(rs), ...Object.keys(state.stamps)])) state.stamps[k] = Math.max(state.stamps[k] || 0, rs[k] || 0);
+    for (const [date, r] of Object.entries(remote.days || {})) {
+      state.days[date] = clone(state.days[date] ? mergeDay(state.days[date], r, localNewer) : Object.assign(createEmptyDay(), r));
+    }
+  }
+
+  /* What goes to Firebase. API keys and secrets stay on this device. */
+  function cloudCopy() {
+    const out = { schema: 2, lastUpdated: state.lastUpdated, stamps: state.stamps, days: state.days, creatineCycleActive: state.settings.creatineCycleActive };
+    SYNC_SECTIONS.forEach(k => { out[k] = state[k]; });
+    return clone(out);
+  }
+
+  function cloudNeedsPush(remote) {
+    if (remote.schema !== 2 || remote.settings) return true;
+    const mine = cloudCopy();
+    return ['stamps', 'days', 'creatineCycleActive', ...SYNC_SECTIONS].some(k => !same(mine[k], remote[k]));
   }
 
   function showToast(msg) {
@@ -885,9 +1117,22 @@
   }
 
   function goToday() {
-    currentDate = getLocalDateStr();
+    todayStr = getLocalDateStr();
+    currentDate = todayStr;
     document.getElementById('datePicker').value = currentDate;
     renderAll();
+  }
+
+  /* After midnight, move on to the new day if the old "today" was open. */
+  function checkNewDay() {
+    const now = getLocalDateStr();
+    if (now === todayStr) return;
+    const wasOnToday = currentDate === todayStr;
+    todayStr = now;
+    if (!wasOnToday) return;
+    if (isTyping()) document.activeElement.blur();
+    goToday();
+    showToast('New day started');
   }
 
   /* ==================== DASHBOARD & VITALS ==================== */
@@ -935,6 +1180,7 @@
   }
 
   function updateFastClock() {
+    updateWatchFast();
     const goalHrs = Number(state.targets.fastHours) || 14;
     const goalMs = goalHrs * 3600 * 1000;
     const pill = document.getElementById('fastStatusPill');
@@ -1098,17 +1344,21 @@
   function startRestTimer(sec) {
     stopRestTimer();
     restSecondsLeft = sec;
+    keepAwake(sec + 10);
     const badge = document.getElementById('restTimerDisplay');
     const tick = () => {
       const m = Math.floor(restSecondsLeft / 60);
       const s = restSecondsLeft % 60;
       badge.textContent = `Rest ${m}:${String(s).padStart(2, '0')}`;
       badge.className = 'pill amber';
+      document.getElementById('wRest').textContent = `${m}:${String(s).padStart(2, '0')}`;
       if (restSecondsLeft <= 0) {
         stopRestTimer();
         badge.textContent = 'Go!';
         badge.className = 'pill green';
+        document.getElementById('wRest').textContent = 'Go!';
         beep();
+        if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
         showToast('Rest complete — next set!');
       }
       restSecondsLeft--;
@@ -1120,55 +1370,75 @@
   function stopRestTimer() {
     clearInterval(restInterval);
     document.getElementById('restTimerDisplay').textContent = 'Ready';
+    document.getElementById('wRest').textContent = 'Ready';
     document.getElementById('restTimerDisplay').className = 'pill green';
   }
 
-  async function syncFromHevy() {
-    const key = state.settings.hevyApiKey;
-    const statusEl = document.getElementById('hevyStatus');
-    if (!key) {
-      showToast('Add your Hevy API Key in Sync tab first');
-      return switchTab('settings');
-    }
-    statusEl.textContent = 'Contacting Hevy API...';
+  /* Runs by itself. Uses the Worker (HEVY_API_KEY in Cloudflare); if that key is not there,
+     tries the key saved on this device. */
+  async function fetchHevyWorkouts() {
+    let problem = '';
     try {
-      const res = await fetch('https://api.hevyapp.com/v1/workouts?page=1&pageSize=5', {
-        headers: { 'api-key': key, 'accept': 'application/json' }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const workouts = data.workouts || [];
-      let imported = 0;
+      const res = await fetch(savedHcEndpoint() + '&source=hevy', { cache: 'no-store' });
+      const json = await res.json();
+      if (Array.isArray(json.workouts)) return json.workouts;
+      problem = json.error || 'The Worker needs the new worker.js';
+    } catch (e) { problem = 'Could not reach the Worker'; }
+    if (!state.settings.hevyApiKey) throw new Error(problem);
+    const res = await fetch('https://api.hevyapp.com/v1/workouts?page=1&pageSize=10', {
+      headers: { 'api-key': state.settings.hevyApiKey, 'accept': 'application/json' }
+    });
+    if (!res.ok) throw new Error(`Hevy HTTP ${res.status}`);
+    return (await res.json()).workouts || [];
+  }
 
-      workouts.forEach(w => {
-        const wDate = getLocalDateStr(new Date(w.start_time || Date.now()));
-        const day = getDay(wDate);
-        if (w.title) day.splitLabel = w.title;
-        const existingNames = new Set(day.workouts.map(x => x.name + '_' + x.source));
-        (w.exercises || []).forEach(ex => {
-          const sig = ex.title + '_hevy';
-          if (!existingNames.has(sig)) {
-            day.workouts.push({
-              id: Date.now() + Math.random(),
-              name: ex.title,
-              source: 'hevy',
-              sets: (ex.sets || []).map(s => ({
-                weight: s.weight_kg || 0,
-                reps: s.reps || 0,
-                done: true
-              }))
-            });
-            imported++;
-          }
-        });
-      });
+  function importHevyWorkout(w) {
+    const day = getDay(getLocalDateStr(new Date(w.start_time || Date.now())));
+    const version = String(w.updated_at || '');
+    const prefix = `hevy:${w.id}:`;
+    const exercises = w.exercises || [];
+    let count = 0;
+    exercises.forEach((ex, i) => {
+      const id = prefix + i;
+      const item = {
+        id, hv: version, name: ex.title, source: 'hevy',
+        sets: (ex.sets || []).map(s => ({ weight: s.weight_kg || 0, reps: s.reps || 0, done: true }))
+      };
+      const at = day.workouts.findIndex(x => x.id === id);
+      if (at >= 0) {
+        if (day.workouts[at].hv === version) return;
+        day.workouts[at] = item;
+      } else {
+        if (day.del && day.del[id]) return; // deleted here on purpose
+        const legacy = day.workouts.findIndex(x => x.source === 'hevy' && !x.hv && x.name === ex.title);
+        if (legacy >= 0) day.workouts[legacy] = item;
+        else day.workouts.push(item);
+      }
+      count++;
+    });
+    const before = day.workouts.length;
+    day.workouts = day.workouts.filter(x => !(String(x.id).startsWith(prefix) && Number(String(x.id).slice(prefix.length)) >= exercises.length));
+    if (count && w.title) day.splitLabel = w.title;
+    return count + before - day.workouts.length;
+  }
 
-      persist();
-      renderAll();
-      statusEl.textContent = `Synced ${workouts.length} recent Hevy sessions (${imported} new exercises added).`;
-      showToast('Hevy sync complete');
+  async function syncFromHevy(manual = true) {
+    const statusEl = document.getElementById('hevyStatus');
+    lastHevyPull = Date.now();
+    if (manual) statusEl.textContent = 'Contacting Hevy...';
+    try {
+      const workouts = await fetchHevyWorkouts();
+      const changes = workouts.reduce((n, w) => n + importHevyWorkout(w), 0);
+      if (changes) {
+        persist();
+        renderQuietly();
+      }
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      statusEl.textContent = `Hevy auto-sync is on. Last checked ${time}, ${changes} updates.`;
+      if (manual) showToast('Hevy sync complete');
     } catch (err) {
-      statusEl.innerHTML = `<span style="color:var(--amber);">Direct browser fetch blocked or failed (${err.message}).</span> Use the built-in logger above, or route your Hevy Webhook through your Cloudflare Worker.`;
+      statusEl.textContent = `Hevy is not syncing: ${err.message}`;
+      if (manual) showToast('Hevy sync failed');
     }
   }
 
@@ -1215,6 +1485,21 @@
     return url;
   }
 
+  function savedHcEndpoint() {
+    const base = (state.settings.hcWebhookUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+    let url = `${base}${base.includes('?') ? '&' : '?'}syncId=${encodeURIComponent(state.settings.syncId || 'omnihealth-main')}`;
+    if (state.settings.hcWebhookSecret) url += `&secret=${encodeURIComponent(state.settings.hcWebhookSecret)}`;
+    return url;
+  }
+
+  let hcProblem = '';
+  function setHcProblem(text) {
+    if (hcProblem === text) return;
+    hcProblem = text;
+    renderHcBadges();
+    renderWatch();
+  }
+
   function updateWebhookPreview() {
     const box = document.getElementById('fullHcEndpointBox');
     if (box) box.textContent = buildFullHcEndpoint();
@@ -1225,8 +1510,13 @@
     state.settings.hcWebhookSecret = document.getElementById('setHcWebhookSecret').value.trim();
     state.settings.syncId = document.getElementById('setSyncId').value.trim() || 'omnihealth-main';
     persist();
+    clearEdited('setHcWebhookUrl', 'setHcWebhookSecret', 'setSyncId');
     updateWebhookPreview();
     pullFromWorker(true);
+    syncFromHevy(false);
+    setupAt = 0;
+    shareSetup();
+    initFirebase();
   }
 
   function copyHcEndpoint() {
@@ -1236,7 +1526,7 @@
 
   async function pullFromWorker(manual = false) {
     if (workerSyncing) return;
-    const url = buildFullHcEndpoint();
+    const url = savedHcEndpoint();
     if (!url.startsWith('http')) return;
 
     workerSyncing = true;
@@ -1251,21 +1541,21 @@
 
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        if (manual) showToast(`Worker error: ${json.error || res.status}`);
+        setHcProblem(json.error || `HTTP ${res.status}`);
+        if (manual) showToast(`Worker: ${json.error || res.status}`);
         return;
       }
 
+      setHcProblem(json.storage === 'memory' ? 'Worker is not saving data — install the new worker.js' : '');
       if (json.data && json.data.lastSyncedAt) {
-        const isNew = json.data.lastSyncedAt !== state.settings.hcLastSyncedAt;
-        if (isNew || manual) {
-          mergeHealthConnectDays(json.data.days, json.data.lastSyncedAt, json.data.lastPayloadPreview);
-          if (isNew || manual) showToast('Health Connect synced from Worker!');
-        }
+        mergeHealthConnectDays(json.data.days, json.data.lastSyncedAt, json.data.lastPayloadPreview);
+        if (manual) showToast('Health Connect synced from Worker!');
       } else if (manual) {
         showToast('Worker connected — waiting for first Health Connect push');
       }
     } catch (err) {
-      if (manual) showToast('Could not reach Worker — check deployment & CORS');
+      if (navigator.onLine) setHcProblem('Could not reach the Worker');
+      if (manual) showToast('Could not reach the Worker');
     } finally {
       workerSyncing = false;
     }
@@ -1279,7 +1569,7 @@
       return showToast('Invalid JSON format');
     }
     try {
-      const res = await fetch(buildFullHcEndpoint(), {
+      const res = await fetch(savedHcEndpoint(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: raw
@@ -1298,36 +1588,36 @@
       for (const [dateKey, metrics] of Object.entries(hcDays)) {
         if (!metrics || typeof metrics !== 'object') continue;
         const day = getDay(dateKey);
-        if (typeof metrics.steps === 'number' && metrics.steps > 0 && metrics.steps !== day.vitals.steps) {
-          day.vitals.steps = Math.max(day.vitals.steps || 0, metrics.steps);
-          changed = true;
-        }
-        if (typeof metrics.sleepHours === 'number' && metrics.sleepHours > 0 && metrics.sleepHours !== day.vitals.sleepHours) {
-          day.vitals.sleepHours = metrics.sleepHours;
-          changed = true;
-        }
-        if (typeof metrics.weight === 'number' && metrics.weight > 0 && metrics.weight !== day.vitals.weight) {
-          day.vitals.weight = metrics.weight;
-          changed = true;
-        }
-        if (typeof metrics.energyScore === 'number' && metrics.energyScore > 0) {
-          day.vitals.energyScore = metrics.energyScore;
-          changed = true;
-        }
-        if (typeof metrics.sleepScore === 'number' && metrics.sleepScore > 0) {
-          day.vitals.sleepScore = metrics.sleepScore;
+        const ts = day.ts || {};
+        for (const k of ['steps', 'sleepHours', 'weight', 'energyScore', 'sleepScore']) {
+          const value = metrics[k];
+          if (typeof value !== 'number' || value <= 0 || value === day.vitals[k]) continue;
+          if (k === 'steps') {
+            // The watch count is the correct one, even when it is lower than what was added by hand.
+            if (metrics.partial && value < (day.vitals.steps || 0)) continue;
+          } else {
+            // Keep a manual correction made after the watch last changed this number.
+            const changedAt = (metrics.at && metrics.at[k]) || lastSyncedAt || 0;
+            if (day.vitals[k] && (ts['v:' + k] || 0) > changedAt) continue;
+          }
+          day.vitals[k] = value;
+          if (k !== 'steps') {
+            // Stamp it with the watch's own time, so a later manual correction on another device wins.
+            if (!lastSaved.days[dateKey]) lastSaved.days[dateKey] = createEmptyDay();
+            lastSaved.days[dateKey].vitals[k] = value;
+            (day.ts || (day.ts = {}))['v:' + k] = (metrics.at && metrics.at[k]) || lastSyncedAt || Date.now();
+          }
           changed = true;
         }
       }
     }
+    const isNew = lastSyncedAt && lastSyncedAt !== state.settings.hcLastSyncedAt;
     if (lastSyncedAt) state.settings.hcLastSyncedAt = lastSyncedAt;
     if (lastPayloadPreview) state.settings.hcLastPayloadPreview = lastPayloadPreview;
-    if (changed) {
-      persist(true);
-    } else {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-    renderAll();
+    if (changed) persist(true);
+    else if (isNew) saveLocal();
+    if (changed || isNew) renderQuietly();
+    else renderHcBadges();
   }
 
   function testHealthConnectPayload() {
@@ -1343,6 +1633,7 @@
       if (typeof data.energyScore === 'number') hcDay.energyScore = data.energyScore;
       if (typeof data.sleepScore === 'number') hcDay.sleepScore = data.sleepScore;
       mergeHealthConnectDays({ [dateKey]: hcDay }, Date.now(), raw.slice(0, 600));
+      renderAll();
       showToast(`Applied test payload to ${dateKey}`);
     } catch (e) {
       showToast('Invalid JSON format');
@@ -1358,6 +1649,7 @@
     state.targets.steps = Number(document.getElementById('setSteps').value) || 10000;
     state.targets.fastHours = Number(document.getElementById('setFastHrs').value) || 14;
     state.targets.water = Number(document.getElementById('setWater').value) || 3.5;
+    clearEdited('setCal', 'setProt', 'setCarb', 'setFat', 'setSteps', 'setFastHrs', 'setWater');
     persist();
     renderAll();
     showToast('Daily targets updated');
@@ -1365,97 +1657,182 @@
 
   function saveHevyConfig() {
     state.settings.hevyApiKey = document.getElementById('setHevyKey').value.trim();
-    state.settings.hevyWebhook = document.getElementById('setHevyWebhook').value.trim();
     persist();
-    showToast('Hevy credentials saved');
+    clearEdited('setHevyKey');
+    showToast('Hevy key saved on this device');
+    syncFromHevy(false);
+  }
+
+  /* The page signs in to Firebase by itself, as this one user, with the saved password.
+     The Firestore rules let only this user read or write. */
+  const LOGIN_EMAIL = 'owner@rdhealth.example';
+
+  /* Accepts the code exactly as Firebase shows it, or plain JSON. */
+  function readFirebaseConfig(text) {
+    const cfg = {};
+    for (const k of ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId']) {
+      const m = text.match(new RegExp('["\']?\\b' + k + '["\']?\\s*:\\s*["\']([^"\']+)["\']'));
+      if (m) cfg[k] = m[1];
+    }
+    return cfg.apiKey && cfg.projectId ? cfg : null;
   }
 
   function saveFirebaseConfig() {
-    const syncId = document.getElementById('setSyncId').value.trim() || 'omnihealth-main';
-    const rawJson = document.getElementById('setFirebaseJson').value.trim();
-    try {
-      const cfg = JSON.parse(rawJson);
-      if (!cfg.apiKey || !cfg.projectId) throw new Error('Missing apiKey or projectId');
-      state.settings.syncId = syncId;
-      state.settings.firebaseConfig = cfg;
-      persist(false);
-      initFirebase();
-      updateWebhookPreview();
-      showToast('Firebase connected!');
-    } catch (e) {
-      showToast('Invalid Firebase JSON config');
-    }
+    const cfg = readFirebaseConfig(document.getElementById('setFirebaseJson').value);
+    if (!cfg) return showToast('That is not the firebaseConfig code');
+    if (!state.settings.hcWebhookSecret) return showToast('Save your password first');
+    if (!same(cfg, state.settings.firebaseConfig) || !state.settings.firebaseSavedAt) state.settings.firebaseSavedAt = Date.now();
+    state.settings.syncId = document.getElementById('setSyncId').value.trim() || 'omnihealth-main';
+    state.settings.firebaseConfig = cfg;
+    saveLocal();
+    clearEdited('setSyncId', 'setFirebaseJson');
+    updateWebhookPreview();
+    initFirebase();
+    setupAt = 0;
+    shareSetup();
+    showToast('Connecting to Firebase...');
   }
 
-  function initFirebase() {
+  let fbRun = 0, fbBusy = false, fbRetry = false, remoteDocs = {};
+  function setFbStatus(text, dotClass) {
     const dot = document.getElementById('syncDot');
+    dot.className = 'sync-dot' + (dotClass ? ' ' + dotClass : '');
+    dot.title = text;
+    document.getElementById('fbStatus').textContent = text;
+  }
+
+  // Set up before the login existed: one open document. Kept only until the new project is connected.
+  const isOldFirebase = () => !state.settings.firebaseSavedAt;
+
+  function loginProblem(e) {
+    const code = e.code || '';
+    if (/network|timeout|too-many/.test(code)) { fbRetry = true; return 'Offline. Sync starts when the internet is back'; }
+    if (/wrong-password|invalid-credential|invalid-login|user-not-found/.test(code)) return 'Login failed: password does not match the Firebase user ' + LOGIN_EMAIL;
+    if (/operation-not-allowed|configuration-not-found/.test(code)) return 'Turn on Email/Password sign-in in Firebase';
+    if (/api-key/.test(code)) return 'The Firebase config code is not correct';
+    return 'Login failed: ' + (code || e.message);
+  }
+
+  async function initFirebase() {
+    const run = ++fbRun;
     const cfg = state.settings.firebaseConfig;
-    if (!cfg || !cfg.apiKey) {
-      dot.className = 'sync-dot';
-      dot.title = 'Local + Worker Sync';
-      return;
-    }
+    if (unsubscribeSnap) unsubscribeSnap();
+    unsubscribeSnap = null;
+    db = null;
+    cloudReady = false;
+    remoteDocs = {};
+    fbRetry = false;
+    if (!cfg || !cfg.apiKey) return setFbStatus('Not connected');
+    if (typeof firebase === 'undefined') return setFbStatus('Offline. Open the page again when you have internet', 'error');
+    fbBusy = true;
     try {
-      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      await Promise.all(firebase.apps.map(a => a.delete()));
+      if (run !== fbRun) return;
+      firebase.initializeApp(cfg);
+      if (!isOldFirebase()) {
+        if (!state.settings.hcWebhookSecret) return setFbStatus('Enter your password to start sync', 'error');
+        setFbStatus('Signing in...');
+        const auth = firebase.auth();
+        const user = await new Promise(done => { const stop = auth.onAuthStateChanged(u => { setTimeout(() => stop()); done(u); }); });
+        if (run !== fbRun) return;
+        if (!user || user.email !== LOGIN_EMAIL) {
+          try {
+            await auth.signInWithEmailAndPassword(LOGIN_EMAIL, state.settings.hcWebhookSecret);
+          } catch (e) {
+            if (run === fbRun) setFbStatus(loginProblem(e), 'error');
+            return;
+          }
+          if (run !== fbRun) return;
+        }
+      }
       db = firebase.firestore();
       const syncId = state.settings.syncId || 'omnihealth-main';
-      const docRef = db.collection('omnihealth_hub').doc(syncId);
-
-      if (unsubscribeSnap) unsubscribeSnap();
-      unsubscribeSnap = docRef.onSnapshot(snap => {
-        dot.className = 'sync-dot online';
-        dot.title = 'Cloud Sync Active';
-        if (snap.exists) {
-          const remote = snap.data();
-          if (remote && remote.lastUpdated && remote.lastUpdated > state.lastUpdated) {
-            const localCfg = state.settings.firebaseConfig;
-            state = Object.assign(state, remote);
-            state.settings.firebaseConfig = localCfg;
-            if (!state.settings.hcWebhookUrl) state.settings.hcWebhookUrl = DEFAULT_WORKER_URL;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-          }
-        } else {
-          pushToCloud();
-        }
-      }, err => {
+      const col = db.collection('omnihealth_hub');
+      const failed = err => {
+        if (run !== fbRun) return;
         console.error('Firestore listener error:', err);
-        dot.className = 'sync-dot error';
-        dot.title = 'Sync Error';
-      });
-
-      if (unsubscribeHcSnap) unsubscribeHcSnap();
-      const hcRef = db.collection('healthconnect_sync').doc(syncId);
-      unsubscribeHcSnap = hcRef.onSnapshot(snap => {
-        if (!snap.exists) return;
-        const hcData = snap.data();
-        if (hcData && hcData.lastSyncedAt && hcData.lastSyncedAt !== state.settings.hcLastSyncedAt) {
-          mergeHealthConnectDays(hcData.days, hcData.lastSyncedAt, hcData.lastPayloadPreview);
-          showToast('Samsung Health synced via Firebase!');
-        }
-      }, err => {
-        console.error('Health Connect sync listener error:', err);
-      });
-
+        cloudReady = false;
+        setFbStatus(err.code === 'permission-denied' ? 'Firebase refused: check the Firestore rules' : 'Firebase error: ' + (err.code || err.message), 'error');
+      };
+      const opts = { includeMetadataChanges: true };
+      setFbStatus('Connecting...');
+      if (isOldFirebase()) {
+        unsubscribeSnap = col.doc(syncId).onSnapshot(opts, snap => {
+          if (run !== fbRun || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+          receiveCloud(snap.exists ? snap.data() : null, 'Synced with the old Firebase project (no login yet)');
+        }, failed);
+      } else {
+        unsubscribeSnap = col.where('sync', '==', syncId).onSnapshot(opts, snap => {
+          // Only trust real answers from the server, not the empty offline cache.
+          if (run !== fbRun || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+          remoteDocs = {};
+          snap.docs.forEach(d => { remoteDocs[d.id] = d.data(); });
+          const all = Object.values(remoteDocs);
+          const remote = Object.assign({ schema: 2 }, all.find(d => d.kind === 'main'));
+          remote.days = Object.assign({}, ...all.filter(d => d.kind === 'month').map(d => d.days));
+          receiveCloud(all.length ? remote : null, 'Private sync is on');
+        }, failed);
+      }
     } catch (e) {
       console.error(e);
-      dot.className = 'sync-dot error';
+      if (run === fbRun) setFbStatus('Firebase error: ' + (e.code || e.message), 'error');
+    } finally {
+      if (run === fbRun) fbBusy = false;
     }
   }
 
+  function receiveCloud(remote, statusText) {
+    const first = !cloudReady;
+    cloudReady = true;
+    setFbStatus(statusText, 'online');
+    if (!remote) return schedulePush();
+    stampChanges();
+    const before = canon(cloudCopy());
+    mergeRemote(remote);
+    if (before !== canon(cloudCopy())) {
+      saveLocal();
+      renderQuietly();
+      updateFastClock();
+    }
+    if (isOldFirebase() ? cloudNeedsPush(remote) : changedDocs().length) schedulePush();
+    if (first) pullFromWorker(false);
+  }
+
+  /* One document for settings and one per month, so years of data fit (a Firestore document holds 1 MB). */
+  function cloudDocs() {
+    const sync = state.settings.syncId || 'omnihealth-main';
+    const { days, schema, lastUpdated, ...main } = cloudCopy();
+    const docs = { [sync]: { sync, kind: 'main', schema: 2, ...main } };
+    const blank = canon(createEmptyDay());
+    for (const [date, day] of Object.entries(days)) {
+      const { ts, del, ...rest } = day;
+      if (canon(rest) === blank && !Object.keys(ts || {}).length && !Object.keys(del || {}).length) continue;
+      const month = date.slice(0, 7);
+      const id = `${sync}_${month}`;
+      if (!docs[id]) docs[id] = { sync, kind: 'month', month, days: {} };
+      docs[id].days[date] = day;
+    }
+    return docs;
+  }
+  const changedDocs = () => Object.entries(cloudDocs()).filter(([id, d]) => !same(d, remoteDocs[id]));
+
   async function pushToCloud() {
-    if (!db) return;
+    if (!db || !cloudReady) return false;
     try {
-      const docRef = db.collection('omnihealth_hub').doc(state.settings.syncId || 'omnihealth-main');
-      await docRef.set(JSON.parse(JSON.stringify(state)), { merge: true });
+      const col = db.collection('omnihealth_hub');
+      if (isOldFirebase()) await col.doc(state.settings.syncId || 'omnihealth-main').set(cloudCopy());
+      else await Promise.all(changedDocs().map(([id, d]) => col.doc(id).set(d)));
+      return true;
     } catch (e) {
       console.error('Cloud push failed:', e);
+      setFbStatus(e.code === 'permission-denied' ? 'Firebase refused: check the Firestore rules' : 'Could not save to Firebase', 'error');
+      return false;
     }
   }
 
   function forcePushCloud() {
     if (!db) return showToast('Connect Firebase first');
-    pushToCloud().then(() => showToast('Pushed latest state to Firebase'));
+    pushToCloud().then(ok => showToast(ok ? 'Pushed latest state to Firebase' : 'Firebase push failed — check connection'));
   }
 
   function exportBackup() {
@@ -1463,7 +1840,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `omnihealth-backup-${getLocalDateStr()}.json`;
+    a.download = `rdhealth-backup-${getLocalDateStr()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -1476,7 +1853,10 @@
       try {
         const imported = JSON.parse(e.target.result);
         if (!imported.days) throw new Error('Invalid format');
-        state = imported;
+        const settings = Object.assign({}, state.settings, imported.settings);
+        for (const k of ['firebaseConfig', 'firebaseSavedAt', 'hcWebhookSecret', 'syncId']) if (state.settings[k]) settings[k] = state.settings[k];
+        state = Object.assign({}, state, imported, { settings, stamps: clone(state.stamps) });
+        for (const d in state.days) state.days[d] = Object.assign(createEmptyDay(), state.days[d]);
         if (!state.settings.hcWebhookUrl) state.settings.hcWebhookUrl = DEFAULT_WORKER_URL;
         persist();
         renderAll();
@@ -1522,6 +1902,15 @@
       settingsPill.className = 'pill amber';
     }
 
+    const staleHrs = ts ? (Date.now() - ts) / 3600000 : 0;
+    const warning = hcProblem || (staleHrs > 24 ? `No new data from the phone for ${Math.floor(staleHrs)} hours` : '');
+    if (warning) {
+      dashBadge.textContent = 'Auto-sync needs attention';
+      vitalsBadge.textContent = settingsPill.textContent = 'Needs attention';
+      dashBadge.className = vitalsBadge.className = settingsPill.className = 'pill red';
+      dashTime.textContent = warning;
+    }
+
     if (payloadBox) {
       payloadBox.textContent = state.settings.hcLastPayloadPreview || 'No payload received yet.';
     }
@@ -1565,6 +1954,7 @@
 
     renderHcBadges();
     updateFastClock();
+    renderWatch();
   }
 
   function renderNutrition() {
@@ -1608,7 +1998,10 @@
 
   function renderWorkouts() {
     const day = getDay();
-    document.getElementById('splitSelect').value = day.splitLabel || 'Day 1 — Chest & Triceps';
+    const split = document.getElementById('splitSelect');
+    const label = day.splitLabel || 'Day 1 — Chest & Triceps';
+    if (![...split.options].some(o => o.value === label)) split.add(new Option(label, label));
+    split.value = label;
 
     const container = document.getElementById('workoutListContainer');
     if (!day.workouts.length) {
@@ -1676,49 +2069,73 @@
     }).join('');
   }
 
+  /* A field that was edited but not saved is left alone. */
+  function setField(id, value) {
+    const el = document.getElementById(id);
+    if (!el.dataset.edited) el.value = value;
+  }
+  function clearEdited(...ids) {
+    ids.forEach(id => { delete document.getElementById(id).dataset.edited; });
+  }
+
   function renderSettings() {
     const t = state.targets;
-    document.getElementById('setCal').value = t.calories;
-    document.getElementById('setProt').value = t.protein;
-    document.getElementById('setCarb').value = t.carbs;
-    document.getElementById('setFat').value = t.fats;
-    document.getElementById('setSteps').value = t.steps;
-    document.getElementById('setFastHrs').value = t.fastHours;
-    document.getElementById('setWater').value = t.water;
+    setField('setCal', t.calories);
+    setField('setProt', t.protein);
+    setField('setCarb', t.carbs);
+    setField('setFat', t.fats);
+    setField('setSteps', t.steps);
+    setField('setFastHrs', t.fastHours);
+    setField('setWater', t.water);
 
-    document.getElementById('setHevyKey').value = state.settings.hevyApiKey || '';
-    document.getElementById('setHevyWebhook').value = state.settings.hevyWebhook || '';
-    document.getElementById('setSyncId').value = state.settings.syncId || 'omnihealth-main';
-    document.getElementById('setHcWebhookUrl').value = state.settings.hcWebhookUrl || DEFAULT_WORKER_URL;
-    document.getElementById('setHcWebhookSecret').value = state.settings.hcWebhookSecret || '';
+    setField('setHevyKey', state.settings.hevyApiKey || '');
+    setField('setSyncId', state.settings.syncId || 'omnihealth-main');
+    setField('setHcWebhookUrl', state.settings.hcWebhookUrl || DEFAULT_WORKER_URL);
+    setField('setHcWebhookSecret', state.settings.hcWebhookSecret || '');
     if (state.settings.firebaseConfig) {
-      document.getElementById('setFirebaseJson').value = JSON.stringify(state.settings.firebaseConfig, null, 2);
+      setField('setFirebaseJson', JSON.stringify(state.settings.firebaseConfig, null, 2));
     }
     updateWebhookPreview();
     renderHcBadges();
   }
 
   function renderTrendChart() {
+    if (typeof Chart === 'undefined') return; // offline: the rest of the page still works
     const metric = document.getElementById('chartMetricSelect').value;
+    const range = document.getElementById('chartRangeSelect').value;
     const labels = [];
     const values = [];
+    // A day with nothing entered is a gap, not a zero.
+    const valueOf = day => {
+      if (!day) return null;
+      if (metric === 'protein' || metric === 'calories') return Math.round(getDayMacros(day)[metric === 'protein' ? 'prot' : 'cal']) || null;
+      return Number(day.vitals[metric]) || null;
+    };
+    const average = list => {
+      const got = list.filter(v => v !== null);
+      return got.length ? Math.round(got.reduce((a, v) => a + v, 0) / got.length * 10) / 10 : null;
+    };
+    const base = new Date(currentDate + 'T12:00:00');
 
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(currentDate + 'T12:00:00');
-      d.setDate(d.getDate() - i);
-      const key = getLocalDateStr(d);
-      labels.push(key.slice(5));
-      const day = state.days[key];
-      if (!day) {
-        values.push(0);
-      } else if (metric === 'protein') {
-        values.push(Math.round(getDayMacros(day).prot));
-      } else if (metric === 'calories') {
-        values.push(Math.round(getDayMacros(day).cal));
-      } else {
-        values.push(Number(day.vitals[metric]) || 0);
+    if (range === 'year') {
+      const byMonth = {};
+      for (const [date, day] of Object.entries(state.days)) (byMonth[date.slice(0, 7)] = byMonth[date.slice(0, 7)] || []).push(valueOf(day));
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(base.getFullYear(), base.getMonth() - i, 1, 12);
+        labels.push(d.toLocaleDateString([], { month: 'short', year: '2-digit' }));
+        values.push(average(byMonth[getLocalDateStr(d).slice(0, 7)] || []));
+      }
+    } else {
+      for (let i = Number(range) - 1; i >= 0; i--) {
+        const d = new Date(base);
+        d.setDate(d.getDate() - i);
+        labels.push(d.toLocaleDateString([], { day: 'numeric', month: 'short' }));
+        values.push(valueOf(state.days[getLocalDateStr(d)]));
       }
     }
+    const avg = average(values);
+    document.getElementById('chartNote').textContent = avg === null ? 'No data for this period yet'
+      : range === 'year' ? 'Daily average for each month' : `Average on days with data: ${avg.toLocaleString()}`;
 
     const ctx = document.getElementById('trendChart').getContext('2d');
     if (trendChartInstance) trendChartInstance.destroy();
@@ -1733,7 +2150,8 @@
           backgroundColor: 'rgba(0, 229, 160, 0.14)',
           fill: true,
           tension: 0.35,
-          pointRadius: 4
+          spanGaps: true,
+          pointRadius: range === '30' ? 2 : 4
         }]
       },
       options: {
@@ -1742,13 +2160,25 @@
         plugins: { legend: { display: false } },
         scales: {
           x: { grid: { color: '#272733' }, ticks: { color: '#9494a8' } },
-          y: { beginAtZero: true, grid: { color: '#272733' }, ticks: { color: '#9494a8' } }
+          y: { beginAtZero: metric !== 'weight', grid: { color: '#272733' }, ticks: { color: '#9494a8' } }
         }
       }
     });
   }
 
+  function isTyping() {
+    const el = document.activeElement;
+    return !!el && el.matches('input:not([type="checkbox"]):not([type="file"]), textarea, select');
+  }
+
+  /* For automatic updates: wait until the person has finished typing. */
+  function renderQuietly() {
+    if (isTyping()) renderWaiting = true;
+    else renderAll();
+  }
+
   function renderAll() {
+    renderWaiting = false;
     renderDashboard();
     renderNutrition();
     renderWorkouts();
@@ -1757,16 +2187,230 @@
     renderTrendChart();
   }
 
+  /* ==================== WATCH ==================== */
+  // Watch screens are small and nearly square. Phones are tall, even with the keyboard open.
+  const isWatchScreen = () => Math.min(screen.width, innerWidth) <= 300 || (screen.width <= 420 && screen.height / screen.width < 1.25);
+
+  function setWatchView(on) {
+    document.body.classList.toggle('watch', on);
+    window.scrollTo(0, 0);
+    renderAll();
+  }
+
+  function renderWatch() {
+    if (!document.body.classList.contains('watch')) return;
+    const day = getDay();
+    const macros = getDayMacros(day);
+    const t = state.targets;
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    const pct = Math.min(100, Math.round(((day.vitals.steps || 0) / t.steps) * 100));
+
+    set('wDate', new Date(currentDate + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }));
+    set('wSteps', (day.vitals.steps || 0).toLocaleString());
+    set('wStepsSub', `steps, ${pct}% of ${t.steps.toLocaleString()}`);
+    document.getElementById('wStepsBar').style.width = `${pct}%`;
+    set('wWater', `${((day.vitals.waterMl || 0) / 1000).toFixed(2)} / ${t.water} L`);
+    set('wSleep', day.vitals.sleepHours ? `${day.vitals.sleepHours} h` : '--');
+    set('wEnergy', day.vitals.energyScore || '--');
+    set('wProt', `${Math.round(macros.prot)} / ${t.protein}g`);
+    set('wCal', Math.round(macros.cal));
+
+    const box = document.getElementById('wWorkout');
+    box.replaceChildren(...(day.workouts.length
+      ? day.workouts.map(ex => `${ex.name}: ${ex.sets.length} sets`)
+      : [day.splitLabel || 'Nothing logged yet']).map(text => {
+        const row = document.createElement('div');
+        row.textContent = text;
+        return row;
+      }));
+
+    const buttons = (id, items) => document.getElementById(id).replaceChildren(...items.map(([label, on, action]) => {
+      const b = document.createElement('button');
+      b.className = 'w-btn' + (on ? ' on' : '');
+      b.textContent = label;
+      b.onclick = action;
+      return b;
+    }));
+    const lastMeal = day.meals[day.meals.length - 1];
+    buttons('wFood', [
+      ...(lastMeal ? [[`Undo: ${lastMeal.name}`, false, () => { deleteMeal(getDay().meals.length - 1); showToast('Food removed'); }]] : []),
+      ...state.foods.map((f, i) => [f.name, false, () => logPresetFood(i)])
+    ]);
+    renderWatchNumbers(day);
+    buttons('wSupp', state.supplementsList.map(n => [(day.supplements[n] ? '✓ ' : '') + n, day.supplements[n], () => toggleSupplement(n)]));
+    set('wSuppBtn', `Supplements ${state.supplementsList.filter(n => day.supplements[n]).length}/${state.supplementsList.length}`);
+
+    document.getElementById('wSetup').style.display = state.settings.hcWebhookSecret ? 'none' : 'block';
+    set('wWarn', state.settings.hcWebhookSecret && hcProblem ? hcProblem : '');
+  }
+
+  function watchWaterBack() {
+    const v = getDay().vitals;
+    if (!v.waterMl) return;
+    v.waterMl = Math.max(0, v.waterMl - 250);
+    persist();
+    renderAll();
+    showToast('250 ml removed');
+  }
+
+  /* Numbers entered on the watch: tap - / +, or tap the number to type it. */
+  const WATCH_NUMBERS = [
+    { key: 'weight', label: 'Weight (kg)', step: 0.1, start: 70, max: 300 },
+    { key: 'energyScore', label: 'Energy score', step: 1, start: 80, max: 100 },
+    { key: 'sleepScore', label: 'Sleep score', step: 1, start: 80, max: 100 },
+    { key: 'sleepHours', label: 'Sleep (hours)', step: 0.1, start: 7, max: 24 }
+  ];
+
+  function lastKnown(field) {
+    const dates = Object.keys(state.days).filter(d => d <= currentDate && state.days[d].vitals[field.key]).sort();
+    return dates.length ? Number(state.days[dates[dates.length - 1]].vitals[field.key]) : field.start;
+  }
+
+  function saveWatchNumber(field, value) {
+    if (!Number.isFinite(value) || value < 0 || value > field.max) {
+      document.getElementById('wNum_' + field.key).value = getDay().vitals[field.key] || '';
+      return showToast('Check the number');
+    }
+    getDay().vitals[field.key] = Math.round(value * 10) / 10;
+    persist();
+    renderAll();
+  }
+
+  function renderWatchNumbers(day) {
+    const box = document.getElementById('wNum');
+    if (!box.children.length) {
+      WATCH_NUMBERS.forEach(field => {
+        const wrap = document.createElement('div');
+        wrap.className = 'w-box';
+        wrap.innerHTML = `<div class="w-title">${field.label}</div><div class="w-step">
+          <button class="w-btn" aria-label="${field.label}: less">−</button>
+          <input type="number" inputmode="decimal" step="${field.step}" aria-label="${field.label}" />
+          <button class="w-btn" aria-label="${field.label}: more">+</button></div>`;
+        const [less, more] = wrap.querySelectorAll('button');
+        const input = wrap.querySelector('input');
+        input.id = 'wNum_' + field.key;
+        // The first tap brings up the last known number, the next ones change it.
+        const nudge = d => saveWatchNumber(field, getDay().vitals[field.key] ? Number(getDay().vitals[field.key]) + d : lastKnown(field));
+        less.onclick = () => nudge(-field.step);
+        more.onclick = () => nudge(field.step);
+        input.onchange = () => saveWatchNumber(field, Number(input.value));
+        box.appendChild(wrap);
+      });
+    }
+    WATCH_NUMBERS.forEach(field => {
+      const input = document.getElementById('wNum_' + field.key);
+      if (document.activeElement === input) return;
+      input.value = day.vitals[field.key] || '';
+      input.placeholder = '--';
+    });
+  }
+
+  function updateWatchFast() {
+    if (!document.body.classList.contains('watch')) return;
+    const f = state.fasting;
+    const goal = Number(state.targets.fastHours) || 14;
+    const btn = document.getElementById('wFastBtn');
+    const on = f.active && f.startTime;
+    const mins = on ? Math.max(0, Math.floor((Date.now() - f.startTime) / 60000)) : 0;
+    document.getElementById('wFastLabel').textContent = on ? (mins >= goal * 60 ? `${goal}h fast complete` : `Fasting, goal ${goal}h`) : `Fast, goal ${goal}h`;
+    document.getElementById('wFastTime').textContent = on ? `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m` : 'Not started';
+    btn.textContent = on ? 'End fast' : 'Start fast';
+    btn.className = on ? 'w-btn stop' : 'w-btn go';
+  }
+
+  function toggleWatchList(id, btn) {
+    const box = document.getElementById(id);
+    box.hidden = !box.hidden;
+    btn.setAttribute('aria-expanded', String(!box.hidden));
+  }
+
+  function watchConnect() {
+    const el = document.getElementById('wSecret');
+    const secret = el.value.trim();
+    if (!secret) return showToast('Enter the password');
+    state.settings.hcWebhookSecret = secret;
+    saveLocal();
+    el.value = '';
+    el.blur();
+    renderAll();
+    pullFromWorker(true);
+    syncFromHevy(false);
+    setupAt = 0;
+    shareSetup();
+    initFirebase();
+  }
+
+  /* Keep the screen on for a while (rest timer; one minute after a tap on the watch). */
+  let wakeLock = null, wakeTimer = null, wakeUntil = 0;
+  async function keepAwake(seconds) {
+    if (!('wakeLock' in navigator)) return;
+    wakeUntil = Math.max(wakeUntil, Date.now() + seconds * 1000);
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(() => { if (wakeLock) wakeLock.release().catch(() => {}); wakeLock = null; }, wakeUntil - Date.now());
+    if (wakeLock && !wakeLock.released) return;
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { wakeLock = null; }
+  }
+
+  /* The Firebase settings travel through the Worker (behind the password), so a new
+     device only needs the password. The Worker keeps the last text sent to a sync ID. */
+  let setupBusy = false, setupAt = 0;
+  async function shareSetup() {
+    if (setupBusy || Date.now() - setupAt < 10 * 60000 || !state.settings.hcWebhookSecret) return;
+    setupBusy = true;
+    try {
+      const base = (state.settings.hcWebhookUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      const url = `${base}${base.includes('?') ? '&' : '?'}syncId=${encodeURIComponent((state.settings.syncId || 'omnihealth-main') + '~setup')}&secret=${encodeURIComponent(state.settings.hcWebhookSecret)}`;
+      const json = await (await fetch(url, { cache: 'no-store' })).json();
+      if (!json.ok || json.storage !== 'd1') return;
+      let shared = null;
+      try { shared = JSON.parse(json.data.lastPayloadPreview); } catch (e) {}
+      const mineAt = state.settings.firebaseSavedAt || 0;
+      if (shared && shared.firebaseConfig && shared.at > mineAt) {
+        state.settings.firebaseConfig = shared.firebaseConfig;
+        state.settings.firebaseSavedAt = shared.at;
+        saveLocal();
+        initFirebase();
+        renderSettings();
+      } else if (mineAt && (!shared || !(shared.at >= mineAt))) {
+        await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firebaseConfig: state.settings.firebaseConfig, at: mineAt }) });
+      }
+      setupAt = Date.now();
+    } catch (e) {
+      console.error('Setup sharing failed:', e);
+    } finally {
+      setupBusy = false;
+    }
+  }
+
   /* ==================== BOOT ==================== */
+  if (isWatchScreen()) {
+    document.body.classList.add('watch-screen', 'watch');
+    document.addEventListener('pointerdown', () => keepAwake(60));
+  }
   document.getElementById('datePicker').value = currentDate;
+  lastSaved = clone(state);
+  document.getElementById('tab-settings').addEventListener('input', e => { e.target.dataset.edited = '1'; });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => { if (renderWaiting && !isTyping()) renderAll(); }, 350);
+  });
   renderAll();
   initFirebase();
-  pullFromWorker(false);
+
+  /* Everything automatic: when the page opens, when you come back to it, and while it is open. */
+  function autoSync() {
+    if (document.hidden) return;
+    checkNewDay();
+    pullFromWorker(false);
+    shareSetup();
+    if (fbRetry && !fbBusy) initFirebase();
+    if (Date.now() - lastHevyPull > 15 * 60000) syncFromHevy(false);
+  }
+  autoSync();
   setInterval(updateFastClock, 1000);
-  setInterval(() => pullFromWorker(false), 60000);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) pullFromWorker(false);
-  });
+  setInterval(autoSync, 60000);
+  document.addEventListener('visibilitychange', autoSync);
+  window.addEventListener('focus', autoSync);
+  window.addEventListener('online', autoSync);
 </script>
 </body>
 </html>
