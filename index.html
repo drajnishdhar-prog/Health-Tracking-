@@ -586,6 +586,7 @@
     <div id="wHomeMove" hidden></div>
     <button class="w-btn" id="wHomeOrder" style="margin-top:0.9rem;" onclick="watchOrder('home')"></button>
     <button class="w-btn" onclick="setWatchView(false)">Full page</button>
+    <button class="w-btn" id="wRefresh" onclick="refreshPage(this)">Refresh</button>
     <div class="w-sub" id="wAwake" style="margin-top:0.6rem;"></div>
   </div>
 
@@ -880,7 +881,7 @@
     <div class="card" id="planCard" hidden>
       <div class="card-title"><span id="planTitle"></span><span id="planState" class="metric-sub"></span></div>
       <div id="planList"></div>
-      <div class="tile-btns" id="planButtons"><a class="btn btn-primary" style="text-align:center; text-decoration:none;" href="https://hevy.com/" target="_blank" rel="noopener noreferrer">Open Hevy</a><button class="btn" onclick="openOrder('plan')">Change order</button></div>
+      <div class="tile-btns" id="planButtons"><a id="openHevy" class="btn btn-primary" style="text-align:center; text-decoration:none;" href="https://hevy.com/" target="_blank" rel="noopener noreferrer">Open Hevy</a><button class="btn" onclick="openOrder('plan')">Change order</button></div>
     </div>
     <div id="workoutListContainer"></div>
     </div>
@@ -4323,6 +4324,12 @@
   }
 
   /* ==================== BOOT ==================== */
+  // On Android this address asks for the Hevy app itself instead of its website.
+  if (/Android/i.test(navigator.userAgent)) {
+    const link = document.getElementById('openHevy');
+    link.href = 'intent://hevyapp.app.link/#Intent;scheme=https;package=com.hevy;end';
+    link.removeAttribute('target');
+  }
   if (isWatchScreen()) {
     document.body.classList.add('watch-screen', 'watch');
     document.documentElement.classList.add('watch');
@@ -4343,8 +4350,34 @@
   initFirebase();
 
   /* Everything automatic: when the page opens, when you come back to it, and while it is open. */
+  /* Browsers keep an old copy of the page for a while. Compare its date with the one on the server and load the new one. */
+  let versionChecked = 0;
+  async function checkNewVersion() {
+    if (Date.now() - versionChecked < 5 * 60000 || !location.protocol.startsWith('http')) return;
+    versionChecked = Date.now();
+    try {
+      const res = await fetch(location.pathname + '?check=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      const stamp = res.ok && res.headers.get('last-modified');
+      const online = Date.parse(stamp || ''), mine = Date.parse(document.lastModified);
+      if (!(online > mine + 1000)) return;
+      // Once per version, so a slow server can never cause a loop.
+      if (sessionStorage.getItem('rd_version') === stamp) return;
+      const busy = () => isTyping() || document.hidden || [...document.querySelectorAll('.w-pane')].some(p => !p.hidden) || watchOrdering;
+      if (busy()) { versionChecked = 0; return; }
+      sessionStorage.setItem('rd_version', stamp);
+      loadFresh();
+    } catch (e) { /* offline: try again later */ }
+  }
+  /* A new address skips every old copy. */
+  const loadFresh = () => location.replace(location.pathname + '?v=' + Date.now());
+  function refreshPage(button) {
+    button.textContent = 'Refreshing...';
+    loadFresh();
+  }
+
   function autoSync() {
     if (document.hidden) return;
+    checkNewVersion();
     checkNewDay();
     renderAfterMeal();
     if (!isTyping()) { renderDashboard(); renderSupplements(getDay()); }
