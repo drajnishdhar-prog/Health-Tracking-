@@ -462,7 +462,8 @@
     /* ===== Watch view: one centred column, big buttons, nothing in the round corners ===== */
     #watchView { display: none; }
     #fullToWatch { display: none; }
-    html.watch, body.watch { overflow-x: hidden; overflow-x: clip; overscroll-behavior: none; touch-action: pan-y; width: 100%; }
+    html.watch { overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; }
+    #watchView { max-width: 100vw; overflow-wrap: anywhere; }
     .w-pane { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
     .w-pane *, .w-face *, .w-body * { touch-action: pan-y; }
     body.watch { padding: 0; }
@@ -478,19 +479,24 @@
     .w-sub { font-size: 0.8rem; color: var(--muted); }
     .w-mini { display: flex; gap: 1.1rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--muted); }
     .w-mini b { display: block; font-size: 1.05rem; color: var(--text); }
+    .w-face .w-steps { font-size: 2.1rem; }
+    .w-face .w-mini { margin-top: 0.3rem; }
+    .w-face .w-mini b { font-size: 1.3rem; line-height: 1.15; }
+    .w-face .w-mini > span:first-child b { color: var(--accent); }
+    .w-small { font-size: 0.72rem; margin-top: 0.25rem; }
     .w-face .w-two { width: 8.6rem; margin-top: 0.45rem; gap: 0.4rem; }
     .w-face .w-btn { min-height: 2.6rem; }
     .w-body { padding: 0 1.1rem 4.5rem; }
     .w-title { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
     .w-big { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; font-variant-numeric: tabular-nums; }
-    .w-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; }
-    .w-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 0.5rem; }
+    .w-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+    .w-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.5rem; }
     .w-btn { width: 100%; min-height: 3rem; border-radius: 1.5rem; border: none; background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.95rem; font-weight: 700; line-height: 1.2; padding: 0.4rem 0.5rem; margin-top: 0.5rem; }
     .w-two .w-btn, .w-three .w-btn { margin-top: 0; }
     .w-tile { min-height: 4.4rem; border-radius: 1.3rem; }
     .w-tile small { display: block; font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-top: 0.15rem; }
     #wSupp[hidden], #wNum[hidden], #wHome[hidden], .w-pane [hidden] { display: none !important; }
-    .w-five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem; margin-top: 0.3rem; }
+    .w-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; margin-top: 0.3rem; }
     .w-five .w-btn { margin: 0; padding: 0; min-height: 2.5rem; border-radius: 1.2rem; }
     .w-step { display: grid; grid-template-columns: 3rem 1fr 3rem; gap: 0.4rem; align-items: center; margin: 0.2rem 0 0.9rem; }
     .w-step .w-btn { margin: 0; padding: 0; font-size: 1.4rem; }
@@ -501,7 +507,8 @@
     .w-btn:active { transform: scale(0.97); }
     .w-warn { color: #fca5a5; font-size: 0.8rem; margin-top: 0.5rem; }
     #wHome { grid-auto-flow: dense; }
-    #wHome .w-line { grid-column: 1 / -1; background: none; border: none; font-family: inherit; }
+    #wHome .w-line { justify-content: center; gap: 0.8rem; grid-column: 1 / -1; background: none; border: none; font-family: inherit; }
+    #wHome .w-tile { min-width: 0; overflow: hidden; }
     #wHome .w-tile small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .w-ex { padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
     .w-ex b, .w-ex span { display: block; }
@@ -548,7 +555,8 @@
     <div class="w-date" id="wDate"></div>
     <div id="wSteps" class="w-steps">0</div>
     <div class="w-sub" id="wStepsSub"></div>
-    <div class="w-mini"><span><b id="wProtMini"></b>protein</span><span><b id="wBurnMini"></b>kcal burn</span></div>
+    <div class="w-mini"><span><b id="wEatenMini"></b>kcal eaten</span><span><b id="wLeftMini"></b><span id="wLeftWord">left</span></span></div>
+    <div class="w-sub w-small"><span id="wProtMini"></span> protein, <span id="wBurnMini"></span> kcal burned</div>
     <div class="w-two">
       <button class="w-btn" onclick="openPane('wPaneWater')">Water</button>
       <button class="w-btn go" onclick="openPane('wPaneFood')">Food</button>
@@ -564,14 +572,14 @@
     <div id="wWarn" class="w-warn"></div>
     <div class="w-sub" id="wHomeHint" hidden>Tap one to move it up</div>
     <div class="w-two" id="wHome">
-      <button class="w-line" data-home="eaten" onclick="openPane('wPaneFood')"><span>Eaten</span><b id="wCal"></b></button>
+      <button class="w-line" data-home="eaten" onclick="openPane('wPaneFood')"><span>Protein</span><b id="wCal"></b></button>
       <button class="w-btn w-tile" data-home="gym" onclick="openPane('wPaneGym')">Workout<small id="wGymTile"></small></button>
       <button class="w-btn w-tile" data-home="rest" onclick="openPane('wPaneRest')">Rest timer<small id="wRestTile">Ready</small></button>
       <button class="w-btn w-tile" data-home="supp" id="wSuppBtn" onclick="openPane('wPaneSupp')">Pills<small id="wSuppTile"></small></button>
       <button class="w-btn w-tile" data-home="care" id="wCareBtn" onclick="openPane('wPaneCare')">Care<small id="wCareTile"></small></button>
       <button class="w-btn w-tile" data-home="hair" id="wHairBtn" onclick="openPane('wPaneHair')">Hair<small id="wHairTile"></small></button>
       <button class="w-btn w-tile" data-home="fast" onclick="openPane('wPaneFast')">Fast<small id="wFastTile"></small></button>
-      <button class="w-btn w-tile" data-home="num" id="wNumBtn" onclick="openPane('wPaneNum')">Numbers<small>Weight, scores</small></button>
+      <button class="w-btn w-tile" data-home="num" id="wNumBtn" onclick="openPane('wPaneNum')">Numbers<small>Weight, sleep</small></button>
       <button class="w-line" data-home="sleep" onclick="openPane('wPaneNum')"><span>Sleep</span><b id="wSleep"></b></button>
       <button class="w-line" data-home="energy" onclick="openPane('wPaneNum')"><span>Energy</span><b id="wEnergy"></b></button>
     </div>
@@ -2742,6 +2750,12 @@
     }
     return { routine: plan[0], done: false };
   }
+  /* "Friday Push Day 2 : The Shoulder Caps" becomes "Push Day 2" where space is small. */
+  const titleHead = t => String(t).split(/\s*[:|—–(]\s*|\s+-\s+/)[0].trim() || String(t);
+  function shortTitle(t) {
+    const rest = titleHead(t).replace(/^(mon|tues|wednes|thurs|fri|satur|sun)day\b[\s,.-]*/i, '').trim();
+    return rest ? rest[0].toUpperCase() + rest.slice(1) : titleHead(t);
+  }
   const planLine = e => [e.s && `${e.s} ${e.s === 1 ? 'set' : 'sets'}`, e.r && `${e.r} reps`, e.w && `${round1(e.w)} kg`].filter(Boolean).join(', ');
   function chooseRoutine(title) {
     const day = getDay();
@@ -3668,8 +3682,9 @@
 
     const totalSets = day.workouts.reduce((sum, ex) => sum + ex.sets.filter(s => s.done).length, 0);
     const totalVol = day.workouts.reduce((sum, ex) => sum + ex.sets.reduce((sv, s) => sv + (s.done ? s.weight * s.reps : 0), 0), 0);
-    const todayPlan = planFor(currentDate), resting = todayPlan && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery';
-    document.getElementById('dashWorkoutSource').textContent = todayPlan && !day.workouts.length ? (resting ? 'Rest day' : todayPlan.routine.title) : day.splitLabel.split('—')[0].trim();
+    const todayPlan = planFor(currentDate), longName = todayPlan && !day.workouts.length && shortTitle(todayPlan.routine.title).length > 12, resting = todayPlan && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery';
+    document.getElementById('dashWorkoutSource').style.fontSize = longName || day.splitLabel.length > 16 ? '1rem' : '';
+    document.getElementById('dashWorkoutSource').textContent = todayPlan && !day.workouts.length ? (resting ? 'Rest day' : shortTitle(todayPlan.routine.title)) : day.splitLabel.split('—')[0].trim();
     document.getElementById('dashWorkoutSummary').textContent = day.workouts.length
       ? `${day.workouts.length} exercises, ${totalSets} sets, ${Math.round(totalVol).toLocaleString()} kg`
       : todayPlan ? (resting ? '' : `${todayPlan.routine.ex.length} exercises to do`) : (day.splitLabel.split('—')[1] || 'Nothing logged yet').trim();
@@ -3944,6 +3959,11 @@
     set('wSteps', (day.vitals.steps || 0).toLocaleString());
     set('wStepsSub', `of ${t.steps.toLocaleString()} steps`);
     setRing('wStepsRing', percent(day.vitals.steps, t.steps));
+    const left = Math.round(t.calories) - Math.round(macros.cal);
+    set('wEatenMini', Math.round(macros.cal).toLocaleString());
+    set('wLeftMini', Math.abs(left).toLocaleString());
+    set('wLeftWord', left >= 0 ? 'left' : 'over');
+    document.getElementById('wLeftMini').style.color = left >= 0 ? '' : 'var(--red)';
     set('wProtMini', `${Math.round(macros.prot)} g`);
     set('wBurnMini', day.vitals.activeCal ? Math.round(day.vitals.activeCal) : '--');
     set('wWater', `${((day.vitals.waterMl || 0) / 1000).toFixed(2)} L`);
@@ -3951,7 +3971,7 @@
     set('wSleep', hoursText(day.vitals.sleepHours));
     set('wEnergy', day.vitals.energyScore || '--');
     set('wProt', `${Math.round(macros.prot)} / ${t.protein} g`);
-    set('wCal', `${Math.round(macros.cal).toLocaleString()} / ${t.calories.toLocaleString()} kcal`);
+    set('wCal', `${Math.round(macros.prot)} / ${t.protein} g`);
 
     const buttons = (id, items) => document.getElementById(id).replaceChildren(...items.map(([label, on, action]) => {
       const b = document.createElement('button');
@@ -3970,11 +3990,11 @@
     const todo = gym ? gym.routine.ex.map(e => [e.n, planLine(e)]) : [];
     const restDay = gym && !did.length && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery';
     set('wGymTitle', restDay ? 'Rest day' : gym && !did.length ? gym.routine.title : day.splitLabel || 'Workout');
-    set('wGymTile', restDay ? 'Rest day' : did.length ? `${did.length} done` : gym ? gym.routine.title : 'Nothing yet');
+    set('wGymTile', restDay ? 'Rest day' : did.length ? `${did.length} done` : gym ? shortTitle(gym.routine.title) : 'Nothing yet');
     set('wGymState', did.length ? 'Done today' : gym ? (restDay ? '' : 'Your Hevy plan') : planNote);
     box.innerHTML = (did.length ? did : restDay ? [] : todo).map(([a, b]) => `<div class="w-ex"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
     document.getElementById('wGymOther').hidden = !gym;
-    buttons('wGymList', gym ? [...planList().map(r => r.title), 'Rest / Active Recovery'].map(t => [t, false, () => { chooseRoutine(t); document.getElementById('wPaneGym').scrollTop = 0; }]) : []);
+    buttons('wGymList', gym ? [...planList().map(r => r.title), 'Rest / Active Recovery'].map((t, i, all) => [all.filter(x => titleHead(x) === titleHead(t)).length > 1 ? t : titleHead(t), false, () => { chooseRoutine(t); document.getElementById('wPaneGym').scrollTop = 0; }]) : []);
     renderWatchNumbers(day);
     renderWatchOrder();
     const plan = supplementPlan();
@@ -4094,7 +4114,7 @@
       save: list => { state.targets.homeOrder = list; }
     }
   };
-  const HOME_ITEMS = { eaten: 'Eaten', gym: 'Workout', rest: 'Rest timer', supp: 'Pills', care: 'Care', hair: 'Hair', fast: 'Fast', num: 'Numbers', sleep: 'Sleep', energy: 'Energy' };
+  const HOME_ITEMS = { eaten: 'Protein', gym: 'Workout', rest: 'Rest timer', supp: 'Pills', care: 'Care', hair: 'Hair', fast: 'Fast', num: 'Numbers', sleep: 'Sleep', energy: 'Energy' };
   function homeOrder() {
     const saved = (state.targets.homeOrder || []).filter(k => HOME_ITEMS[k]);
     return [...saved, ...Object.keys(HOME_ITEMS).filter(k => !saved.includes(k))];
