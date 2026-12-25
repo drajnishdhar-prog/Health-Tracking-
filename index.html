@@ -615,6 +615,26 @@
       #tab-dashboard .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .bottom-nav { padding-left: calc(50% - 280px) !important; padding-right: calc(50% - 280px) !important; }
     }
+    .st-row .supp-main { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: start; padding-top: 11px; padding-bottom: 11px; }
+    .st-time { min-width: 48px; font-size: 1.02rem; font-weight: 700; line-height: 1.35; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .st-row.checked .st-time { color: var(--muted); font-weight: 500; }
+    .st-row .st-tip { color: var(--muted); }
+    #planNext { margin: 14px 0 6px; padding: 14px 16px 16px; border-radius: 20px; background: linear-gradient(160deg, rgba(46, 230, 168, 0.16), rgba(46, 230, 168, 0.05)); border: 1px solid rgba(46, 230, 168, 0.28); }
+    #planNext[hidden] { display: none; }
+    .nx-top { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--muted); } .nx-top b { color: var(--text); font-weight: 600; } .nx-top b.on { color: var(--accent); }
+    .nx-main { display: block; width: 100%; margin: 6px 0 12px; padding: 0; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .nx-main strong { display: block; font-size: 1.2rem; line-height: 1.3; } .nx-main span { display: block; margin-top: 3px; font-size: 0.88rem; color: var(--muted); }
+    #nxDone { width: 100%; }
+    .or-mine { display: flex; gap: 8px; margin: 8px -20px 0; padding: 0 20px 4px; overflow-x: auto; scrollbar-width: none; }
+    .or-mine::-webkit-scrollbar { display: none; }
+    .or-mine button { flex: none; min-height: 38px; padding: 0 13px; border: 1px solid var(--border); border-radius: 19px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.84rem; cursor: pointer; }
+    .supp-main > div > span { display: block; }
+    .ml-move { margin-top: 14px; padding: 4px 14px 12px; border: 1px solid var(--border); border-radius: 18px; }
+    .ml-move:not([open]) { padding-bottom: 4px; }
+    .fa-line { margin-top: 14px; font-size: 0.95rem; line-height: 1.5; } .fa-line span { display: block; margin-bottom: 2px; font-size: 0.8rem; color: var(--muted); }
+    #sheetBody h2.over { color: var(--red); }
+    .better .fa-why { display: block; margin-top: 3px; white-space: normal; color: var(--text); opacity: 0.8; }
+    a.adv-ask { display: block; text-align: center; text-decoration: none; }
     .nut { display: grid; grid-template-columns: 126px minmax(0, 1fr); gap: 20px; align-items: center; }
     .nut-ring circle.on { stroke: url(#nutGrad); }
     .nut-ring strong { font-size: 1.55rem; }
@@ -1086,6 +1106,7 @@
     <details class="card fold" id="planFood">
       <summary>Plan for the day<span id="planFoodText" class="metric-sub"></span></summary>
       <div class="metric-sub" id="planFoodSum"></div>
+      <div id="planNext" hidden></div>
       <div id="planFoodList"></div>
       <button class="btn" id="planYesterday" style="width:100%; margin-top:10px;" onclick="planLikeYesterday()">Same as yesterday</button>
       <button class="btn" id="planOrder" style="width:100%; margin-top:10px;" onclick="openOrderAsk()"></button>
@@ -2033,9 +2054,15 @@
   }
 
   /* ---------- Meals of the day: your own names, each with a start time ---------- */
-  const DEFAULT_SLOTS = [['Breakfast', '06:00'], ['Morning snack', '10:30'], ['Lunch', '12:30'], ['Evening snack', '16:00'], ['Dinner', '19:00'], ['Tea or coffee', '']].map(([name, from]) => ({ name, from }));
+  const DEFAULT_SLOTS = [['Morning snack', '05:00'], ['Breakfast', '08:00'], ['Lunch', '12:30'], ['Evening snack', '16:00'], ['Dinner', '19:00']].map(([name, from]) => ({ name, from }));
   const EDIT_MEALS = '__edit';
-  const mealSlots = () => (state.targets.mealSlots && state.targets.mealSlots.length ? state.targets.mealSlots : DEFAULT_SLOTS);
+  /* "Tea or coffee" was once a meal of its own. A saved list from then goes on without it, and in the new order if nothing else was changed. */
+  const NO_MEAL = 'Tea or coffee';
+  const mealSlots = () => {
+    const own = state.targets.mealSlots || [], real = own.filter(m => m.name !== NO_MEAL);
+    if (!real.length) return DEFAULT_SLOTS;
+    return own.length > real.length && real.length === DEFAULT_SLOTS.length && real.every(m => DEFAULT_SLOTS.some(d => d.name === m.name)) ? DEFAULT_SLOTS : real;
+  };
   let slotChosen = 0;
 
   function slotNow(now = new Date().toTimeString().slice(0, 5)) {
@@ -3000,8 +3027,8 @@
     const before = steps[i - 1], free = before && before.wait && before.at && stepDone(before, day, items) ? before.at + before.wait * 6e4 : 0;
     const had = steps[i].avoid && currentDate === getLocalDateStr() ? day.meals.filter(m => Number(m.id) > 1e12 && avoids(steps[i], m.name)).sort((a, b) => b.id - a.id)[0] : null, clear = had ? Number(had.id) + steps[i].avoid.min * 6e4 : 0;
     const start = Math.max(free, clear), own = steps[i].t ? new Date(`${currentDate}T${steps[i].t}`).getTime() : 0;
-    if (clear > Date.now() && clear === start && clear > own) return { text: `after ${clockOf(clear)}`, note: `you had ${had.name}`, wait: true };
-    return free > Date.now() ? { text: `after ${clockOf(free)}`, wait: true } : { text: steps[i].t ? clockText(steps[i].t) : '', wait: false };
+    if (clear > Date.now() && clear === start && clear > own) return { text: `after ${clockOf(clear)}`, note: `you had ${had.name}`, wait: true, at: clear };
+    return free > Date.now() ? { text: `after ${clockOf(free)}`, wait: true, at: free } : { text: steps[i].t ? clockText(steps[i].t) : '', wait: false };
   }
   function nextStep(day = getDay()) {
     const order = eatOrder(day), items = planItems(day);
@@ -3019,7 +3046,7 @@
     persist();
     renderAll();
   }
-  function tickStep(i) {
+  function tickStep(i, quiet) {
     const day = getDay(), order = clone(eatOrder(day)), step = order.steps[i], on = !stepDone(step, day);
     // An order saved before foods without a code were counted. What he entered himself in the last hour is not counted twice.
     if (on && !step.looked && !step.items.length) {
@@ -3032,6 +3059,7 @@
     step.done = on;
     step.at = on ? Date.now() : 0;
     day.vitals[ORDER] = order;
+    if (quiet) return;
     persist();
     renderAll();
     const next = on && nextStep();
@@ -3039,12 +3067,17 @@
   }
   function openStep(i) {
     const step = eatOrder().steps[i], done = stepDone(step), line = (name, text) => (text ? `<div class="st-line"><span>${name}</span><div>${esc(text)}</div></div>` : '');
-    openSheet(`<h2>${esc(step.what)}</h2>${line('How', step.how)}${line('Avoid', step.avoid ? `${step.avoid.what}${step.avoid.min ? `, ${spanText(step.avoid.min)} before and after` : ''}` : '')}${line('Why', step.why)}${line('Sure?', step.sure ? `${SURE_TEXT[step.sure]} (the AI says so)` : '')}${line('Then', step.wait ? `Wait ${spanText(step.wait)}` : '')}
+    const items = linkedItems(step, planItems(getDay())), fresh = items.filter(p => p.food && !state.foods.some(f => f.name === p.food.name));
+    openSheet(`<h2>${esc(stepName(step))}</h2>${isReady(step) ? line('What', stepName(step, true)) : ''}${items.map(p => line('Food', `${p.name}: ${Math.round(p.cal)} kcal, ${Math.round(p.prot)} g protein`)).join('')}${line('How', step.how)}${line('Avoid', step.avoid ? `${step.avoid.what}${step.avoid.min ? `, ${spanText(step.avoid.min)} before and after` : ''}` : '')}${line('Why', step.why)}${line('Sure?', step.sure ? `${SURE_TEXT[step.sure]} (the AI says so)` : '')}${line('Then', step.wait ? `Wait ${spanText(step.wait)}` : '')}
       <label for="stTime" style="margin-top:16px;">Time</label><input id="stTime" type="time" value="${esc(step.t)}" />
       <button class="btn btn-primary" id="stTick" style="width:100%; margin-top:14px;">${done ? 'Not done, remove tick' : 'Done'}</button>
-      <div class="tile-btns" style="margin-top:8px;"><button class="btn" id="stDrop">Remove this step</button><button class="btn" id="stClear">Move the meal</button></div>
+      <div class="tile-btns" style="margin-top:8px;"><button class="btn" id="stDrop">Remove this step</button><button class="btn" id="stClear">Whole ${esc(step.slot || 'meal')}</button></div>
       <div class="metric-sub" style="margin-top:12px;">This is advice from an AI app. Ask your doctor before you change a medicine or start a new supplement.</div>`);
     const $ = id => document.getElementById(id);
+    if (fresh.length) {
+      $('stTick').parentElement.insertAdjacentHTML('beforeend', `<button class="adv-ask" id="stKeep">Save ${esc(fresh.map(p => plainName(p.food)).join(' and '))} to my foods</button>`);
+      $('stKeep').onclick = () => { fresh.forEach(p => { const { name, cal, prot, carb, fat, soya } = p.food; if (!state.foods.some(f => f.name === name)) state.foods.push({ name, cal, prot, carb, fat, soya: soya || 0 }); }); persist(); renderAll(); $('stKeep').remove(); showToast('Saved. Next time your own numbers are used'); };
+    }
     $('stTime').onchange = e => changeOrder(steps => { steps[i].t = e.target.value; });
     $('stTick').onclick = () => { closeSheet(); tickStep(i); };
     $('stDrop').onclick = () => { closeSheet(); changeOrder(steps => steps.splice(i, 1)); };
@@ -3106,37 +3139,34 @@
     $('chatSave').onclick = () => { const x = chatLink($('chatUrl').value); if (!x.url) { showToast(x.error, 6000); return; } state.targets.geminiChat = x.url; done('Saved. Gemini now opens in this chat'); };
     if ($('chatDrop')) $('chatDrop').onclick = () => { state.targets.geminiChat = ''; done('Removed'); };
   }
-  /* The question goes into his own chat, so the AI app keeps knowing him. That needs copy and paste, not a new chat. */
-  async function openAsk(q, back) {
-    const copied = await copyText(q);
-    openSheet(`<h2>${copied ? 'Question copied' : 'Copy this question'}</h2>
-      <ol class="ask-steps"><li>Open Gemini and your own chat there.</li><li>Press long in its box, tap Paste, and send.</li></ol>
-      ${copied ? '' : `<textarea id="askText" rows="6" readonly>${esc(q)}</textarea>`}
-      <a class="btn btn-primary" style="width:100%; margin-top:14px; text-decoration:none;" href="${esc(geminiUrl())}" target="_blank" rel="noopener noreferrer">Open Gemini</a>
-      ${navigator.share ? '<button class="adv-ask" id="askShare">Use another AI app</button>' : ''}
-      <div class="metric-sub" style="margin-top:8px;">It has what you want to eat, what you ate today and what is left.</div>`, back);
-    if (!copied) document.getElementById('askText').select();
-    const share = document.getElementById('askShare');
-    if (share) share.onclick = async () => { try { await navigator.share({ text: q }); } catch { /* He closed it. */ } };
-  }
-
   const ORDER_CODES = 'rd_order_codes';
   const mealDay = to => to.split('|')[0], mealNames = to => to.split('|').slice(1), mealName = to => mealNames(to)[0], anyMeal = to => mealNames(to).length > 1;
   const mealLabel = to => mealNames(to).join(', ');
   /* Today's meals from now on, then tomorrow's. On another day only the meals of that day. */
-  function mealChoices() {
-    const today = getLocalDateStr(), next = new Date(today + 'T12:00'), all = mealSlots(), now = all.findIndex(m => m.name === slotNow());
-    if (currentDate !== today) return all.map(m => ({ to: `${currentDate}|${m.name}`, label: m.name }));
+  /* Today and tomorrow, and the open day if it is another one. */
+  function pickDays() {
+    const today = getLocalDateStr(), next = new Date(today + 'T12:00');
     next.setDate(next.getDate() + 1);
-    return [...all.filter((m, i) => i >= now || !m.from).map(m => ({ to: `${today}|${m.name}`, label: m.name })), ...all.map(m => ({ to: `${getLocalDateStr(next)}|${m.name}`, label: `${m.name}, tomorrow` }))];
+    const days = [[today, 'Today'], [getLocalDateStr(next), 'Tomorrow']];
+    return days.some(d => d[0] === currentDate) ? days : [[currentDate, shortDate(currentDate)], ...days];
   }
+  const dayWord = d => (pickDays().find(x => x[0] === d) || [0, shortDate(d)])[1];
+  const forDay = d => (d === getLocalDateStr() ? '' : `, ${dayWord(d) === 'Tomorrow' ? 'tomorrow' : dayWord(d)}`);
+  const pickChip = (text, on, press) => { const b = document.createElement('button'); b.type = 'button'; b.className = `btn btn-sm${on ? ' btn-primary' : ''}`; b.textContent = text; b.setAttribute('aria-pressed', String(on)); b.onclick = press; return b; };
   function mealTime(to) {
     const from = (mealSlots().find(m => m.name === mealName(to)) || {}).from || '', soon = new Date(Math.ceil(Date.now() / 3e5) * 3e5).toTimeString().slice(0, 5);
     return mealDay(to) !== getLocalDateStr() ? from || '08:00' : from > soon ? from : soon;
   }
-  const mealPick = (to, time) => `<div class="or-pair"><div><label for="orMeal">Meal</label><select id="orMeal">${mealChoices().map(c => `<option value="${esc(c.to)}"${c.to === to ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div><div><label for="orTime">Time</label><input id="orTime" type="time" value="${esc(time)}" /></div></div>`;
+  const mealPick = (to, time) => `<input id="orMeal" type="hidden" value="${esc(to)}" /><div class="or-chips" id="mpDays"></div><div class="or-chips" id="mpMeals"></div><div class="or-time"><label for="orTime">About what time?</label><input id="orTime" type="time" value="${esc(time)}" /></div>`;
+  function drawMealPick() {
+    const box = document.getElementById('orMeal'), day = mealDay(box.value), name = mealName(box.value), names = mealSlots().map(m => m.name);
+    const set = to => { box.value = to; box.dispatchEvent(new Event('change')); drawMealPick(); };
+    document.getElementById('mpDays').replaceChildren(...pickDays().map(([d, text]) => pickChip(text, d === day, () => set(`${d}|${name}`))));
+    document.getElementById('mpMeals').replaceChildren(...[...names, ...(names.includes(name) ? [] : [name])].map(n => pickChip(n, n === name, () => set(`${day}|${n}`))));
+  }
   const wordsOnly = t => { const x = t.replace(/\([^)]*\)/g, ' ').replace(/\d+(?:[.,/]\d+)?\s*(?:kg|gm?|grams?|ml|pcs?|pieces?|ग्राम)?(?![\p{L}\p{M}])/giu, ' ').replace(/\s+/g, ' ').trim() || t.trim(); return x[0].toUpperCase() + x.slice(1); };
   /* His list, one code each: what he typed, and what he already planned for this meal himself. Nothing else. */
+  const ORDER_MARK = 'Use only the items on my list', isOrderQuestion = t => t.includes(ORDER_MARK) || t.includes('सिर्फ़ यही चीज़ें लो');
   function orderQuestion(text, to, time) {
     const codes = {}, lines = [], day = state.days[mealDay(to)] || createEmptyDay();
     let rest = ` ${oneLine(String(text).replace(/[\n;।]+/g, ' , '))} `, f = 0, pill = 0;
@@ -3148,22 +3178,28 @@
       rest = `${rest.slice(0, at)} , ${rest.slice(at + len)}`;
       const c = `S${++pill}`; codes[c] = { pill: name }; lines.push(`${c} = ${name}`);
     });
-    rest.split(/,|\band\b|(?<![\p{L}\p{M}])और(?![\p{L}\p{M}])/iu).map(x => x.trim()).filter(x => /[\p{L}]/u.test(x)).slice(0, 20).forEach(x => { const c = `F${++f}`; codes[c] = { typed: x.slice(0, 80) }; lines.push(`${c} = ${x.slice(0, 80)}`); });
+    rest.split(/,|\band\b|(?<![\p{L}\p{M}])और(?![\p{L}\p{M}])/iu).map(x => x.trim()).filter(x => /[\p{L}]/u.test(x)).slice(0, 20).forEach(x => {
+      // ZMA is zinc with magnesium. If he takes that, the same tick counts under Supplements.
+      const zma = /^\W*(\d+\s*)?zma\b/i.test(x) && state.supplementsList.find(n => /zinc/i.test(n) && /magnes/i.test(n) && !Object.values(codes).some(c => c.pill === n));
+      const c = zma ? `S${++pill}` : `F${++f}`;
+      codes[c] = zma ? { pill: zma } : { typed: x.slice(0, 80) };
+      lines.push(`${c} = ${x.slice(0, 80)}`);
+    });
     const today = mealDay(to) === getLocalDateStr(), c1 = Object.keys(codes)[0] || 'F1', at = anyMeal(to) ? '08:30' : time, names = mealLabel(to);
-    const q = `${anyMeal(to) ? `${names} में मैं ये खाऊँगा` : `${mealName(to)} में, ${clockText(time)} के आसपास, मैं ये खाऊँगा`}:
+    const q = `${anyMeal(to) ? `For ${names} I will eat` : `For ${mealName(to)}, around ${clockText(time)}, I will eat`}:
 ${lines.join('\n')}
 
-${anyMeal(to) ? `तय करो: कौन सी चीज़ किस मील में (${names}), हर मील कितने बजे, दो मील के बीच कितने घंटे का फ़ासला, और मील के अंदर` : 'तय करो: सही समय कितने बजे,'} किस क्रम में, कितनी मात्रा में, कैसे और कितने मिनट के फ़ासले पर खाऊँ।${anyMeal(to) && today ? ` अभी ${clockText(new Date().toTimeString().slice(0, 5))} है, प्लान इसके बाद का दो।` : ''}
-मेरा लक्ष्य: अच्छा पाचन और अवशोषण, पेट न फूले, दिन भर ऊर्जा, मसल hypertrophy, अच्छी रिकवरी, फैट कम और मज़बूत, सुडौल शरीर।
-मेरे निजी, सबसे अनुभवी sports dietitian और nutritionist की तरह, human physiology और इंसानों पर हुए शोध के आधार पर सीधा और सटीक जवाब दो। जहाँ शोध कमज़ोर हो, साफ़ लिखो।
-सिर्फ़ यही चीज़ें लो। अपनी तरफ़ से कोई खाना, सप्लीमेंट या दवा मत जोड़ो। जो मात्रा मैंने लिखी है, वही रखो।
-इनमें जो चीज़ें एक-दूसरे का अवशोषण रोकती हैं (जैसे कैल्शियम या पनीर और मिनरल की गोली, चाय और आयरन), उन्हें साथ लेने से साफ़ मना करो और बताओ कितने घंटे दूर रखूँ।
+${anyMeal(to) ? `Decide which item belongs to which meal (${names}), at what time each meal starts, how many hours to leave between two meals, and inside each meal` : 'Decide the exact time to start, and'} in what order, how much, in what way and with how many minutes in between I should eat them.${anyMeal(to) && today ? ` It is ${clockText(new Date().toTimeString().slice(0, 5))} now, so plan from here on.` : ''}
+My goal: good digestion and absorption, no bloating, steady energy all day, muscle hypertrophy, good recovery, less fat and a solid, well-shaped body.
+Answer as my personal, most experienced sports dietitian and nutritionist, based on human physiology and studies with people. Direct and exact, in simple English. Where the evidence is weak, say so.
+${ORDER_MARK}. Do not add any other food, supplement or medicine, even if we spoke about it before in this chat. Keep the amounts I wrote.
+If two of them block each other's absorption (for example calcium or paneer with a mineral tablet, tea with iron), clearly tell me not to take them together, and how many hours apart.
 
-जवाब एक code block में, कदम-दर-कदम, इसी रूप में दो:
-${anyMeal(to) ? `MEAL | ${mealName(to)} | कितने बजे\n` : ''}PREP | कितने बजे | क्या तैयार रखना है
-STEP | ${at} | ${c1} | चीज़ और मात्रा | कैसे खाऊँ | कितने मिनट रुकूँ | किससे दूर रखूँ (English में): मिनट, या - | छोटी वैज्ञानिक वजह | proven, likely या not sure
-FOOD | ${c1} | मात्रा | kcal | protein g | carbs g | fat g
-${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू करो, फिर उसके कदम। ' : ''}हर कदम की एक STEP लाइन और हर F की एक FOOD लाइन दो। कोई बड़ी कमी हो, तो code block के बाद एक लाइन में बताओ।`;
+Give the answer in one code block, step by step, exactly in this form:
+${anyMeal(to) ? `MEAL | ${mealName(to)} | start time\n` : ''}PREP | time | what to get ready
+STEP | ${at} | ${c1} | item and amount | how to eat it | minutes to wait after it | keep away from: minutes, or - | short scientific reason | proven, likely or not sure
+FOOD | ${c1} | amount | kcal | protein g | carbs g | fat g
+${anyMeal(to) ? 'Begin every meal with a MEAL line, then its steps. ' : ''}One STEP line for each step and one FOOD line for each F. Write codes such as ${c1} only in the second column, everywhere else the name. If something important is missing, say it in one line after the code block.`;
     return { q, codes, count: lines.length, planned: Object.values(codes).filter(c => c.id).length };
   }
   function toClock(text) {
@@ -3200,6 +3236,18 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
       return best ? { food: best.food, amount: count } : null;
     }).filter(Boolean);
   }
+  /* A food he saved himself, when the words are the same. "Raw chicken" is not the cooked one of his list, and "paneer bhurji" is not paneer. */
+  const PLAIN_WORDS = new Set(['boiled', 'whole', 'fresh', 'plain', 'grilled', 'steamed', 'roasted', 'cooked', 'peeled', 'small', 'medium', 'large', 'big', 'half', 'full', 'piece', 'bowl', 'cup', 'plate', 'glass', 'gram', 'slice', 'scoop'].flatMap(foodWords));
+  const RAW_WORDS = /\b(raw|uncooked|dry|dried)\b|कच्च|सूख/i;
+  function savedFood(raw, told) {
+    const words = foodWords(raw).filter(w => !PLAIN_WORDS.has(w)).sort().join(' ');
+    if (!words) return null;
+    const food = state.foods.find(f => plainName(f).split('/').some(n => foodWords(n).filter(w => !PLAIN_WORDS.has(w)).sort().join(' ') === words) && RAW_WORDS.test(f.name) === RAW_WORDS.test(`${raw} ${told ? told.amount : ''}`));
+    if (!food) return null;
+    const u = portionOf(food.name).unit, weighed = u === 'g' || u === 'ml', at = t => { const m = String(t || '').match(weighed ? /(\d+(?:\.\d+)?)\s*(kg|gm?|grams?|ml|ग्राम)(?![\p{L}\p{M}])/iu : /(\d+(?:\.\d+)?|½|\bhalf\b)(?!\s*(?:kg|gm?|grams?|ml|ग्राम)(?![\p{L}\p{M}]))/iu); return !m ? 0 : (/^\d/.test(m[1]) ? Number(m[1]) : 0.5) * (/^kg$/i.test(m[2] || '') ? 1000 : 1); };
+    const amount = at(raw) || (told && at(told.amount)) || 0;
+    return amount ? { food, amount } : null;
+  }
   let planCount = 0; // Keeps the foods of one step in the order in which they were named.
   const newPlanItem = (day, x, t, slot) => { const id = String(Date.now() + (planCount++ % 90) / 100 + Math.random() / 200); day.vitals[planKey(id)] = Object.assign({ slot: slot || slotNow(t || undefined), eaten: 0, auto: 1 }, mealFrom(x.food, x.amount)); return id; };
   /* Reads the STEP lines. A table, or a plain numbered list, works too.
@@ -3207,6 +3255,19 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
   function readOrder(text, codes, day = getDay(), free = null) {
     const clean = t => String(t || '').replace(/[*`_#]+/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
     const items = planItems(day), all = [], foodOf = {}, info = c => (typeof c === 'string' ? (state.supplementsList.includes(c) ? { pill: c } : { id: c }) : c || {});
+    /* F1 and S1 are only marks between the app and Gemini. On the screen stands the name. */
+    const nameOf = code => { const c = info(codes[code]), p = c.id && items.find(i => i.id === c.id); return c.pill ? c.pill.replace(/\s*\([^)]*\)\s*$/, '') : c.typed ? wordsOnly(c.typed) : p ? plainName(p.food || p) : ''; };
+    const named = t => clean(t).replace(/\b([FS])(\d{1,2})\s*(?:-|–|to)\s*\1(\d{1,2})\b/g, (m, k, a, z) => (Number(z) > Number(a) && z - a < 20 ? Array.from({ length: z - a + 1 }, (_, i) => `${k}${Number(a) + i}`).join(', ') : m))
+      .replace(/\(\s*((?:[FS]\d{1,2}\s*(?:[,+&/]|and)?\s*)+)\)/g, (m, list, at, all) => (/^[\s]*$/.test(all.slice(0, at)) ? list : '')) // "eggs (F2)": the name stands there already
+      .replace(/\b([FS]\d{1,2})\b\s*(?:\(([^)]*)\)|([=:])\s*)?/g, (m, code, inside, sign, at, all) => {
+        const name = nameOf(code), rest = all.slice(at + m.length), gap = /\s$/.test(m) ? ' ' : '';
+        if (inside !== undefined) return `${!name || foodWords(inside).some(w => foodWords(name).includes(w)) ? inside : `${name} (${inside})`}`;
+        const next = foodWords(rest.split(/[,;+&.]|\band\b/)[0]);
+        return name && foodWords(name).some(w => next.includes(w)) ? '' : `${name}${sign && name ? ': ' : gap}`; })
+      .replace(/\s+([,.;])/g, '$1').replace(/\s+/g, ' ').trim();
+    /* His own chat remembers his supplements. One that is not on this list stays out, unless it is named to keep it away. */
+    const listed = foodWords(Object.keys(codes).map(nameOf).join(' ')), others = [...new Set([...foodWords(state.supplementsList.join(' ')), 'zma', 'multivitamin'])].filter(w => !listed.includes(w) && !['vitamin', 'plus', 'from', 'calcium', 'zinc', 'magnesium', 'amla', 'tulsi', 'omega'].includes(w) || (w === 'zma' && !listed.includes('zinc')));
+    const only = t => t.split(/(?<=[.;,])\s+/).filter(p => !foodWords(p).some(w => others.includes(w)) || /\b(away|apart|avoid|not|never|gap|hours?|separate)\b/i.test(p)).join(' ').replace(/[,;]\s*$/, '');
     const link = (codePart, words) => {
       const got = { foods: [], pills: [], typed: [] };
       const put = (code, amount) => { const c = info(codes[code]); if (c.pill && state.supplementsList.includes(c.pill)) got.pills.push(c.pill); else if (c.typed) { if (!got.typed.includes(code)) got.typed.push(code); } else if (c.id && items.some(p => p.id === c.id)) got.foods.push({ id: c.id, amount }); };
@@ -3219,12 +3280,15 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
       return got;
     };
     const add = (t, codePart, what, how, wait, rest) => {
+      const raw = what;
+      if (/[\p{L}\p{M}]{3}/u.test(what.replace(/\b[FS]\d{1,2}\b/g, ''))) what = named(what); else what = named(codePart) || what;
+      how = only(named(how)); rest = rest.map(named);
       if (!what || all.length >= 25) return;
       const end = rest.filter(Boolean), sure = (SURE.find(([, re]) => re.test(end.at(-1) || '')) || [])[0];
       if (sure) end.pop();
       // An answer in the older form has no "keep away" part.
       const avoid = end.length > 1 && (sure || /^-+$|:\s*\d/.test(end[0])) ? readAvoid(end.shift()) : null;
-      all.push(Object.assign({ t: toClock(t), what: what.slice(0, 160), how: how.slice(0, 240), wait: toMinutes(wait), why: end.filter(x => !/^-+$/.test(x)).join(' ').slice(0, 500) }, avoid && { avoid }, sure && { sure }, link(codePart, what)));
+      all.push(Object.assign({ t: toClock(t), what: what.slice(0, 160), how: how.slice(0, 240), wait: toMinutes(wait), why: end.filter(x => !/^-+$/.test(x)).join(' ').slice(0, 500) }, avoid && { avoid }, sure && { sure }, link(codePart, raw)));
     };
     const cells = l => l.split('|').map(clean);
     text.split('\n').forEach(l => { const m = l.match(/^[\s`*|]*FOOD\s*\|\s*(F\d{1,2})\s*\|(.+)/i); if (m) { const c = cells(m[2]), n = i => Math.max(0, parseFloat(c[i]) || 0); foodOf[m[1].toUpperCase()] = { amount: c[0], cal: Math.min(3000, n(1)), prot: Math.min(300, n(2)), carb: Math.min(500, n(3)), fat: Math.min(300, n(4)) }; } });
@@ -3235,7 +3299,7 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
     if (parts.some(p => /^STEP/i.test(p))) parts.forEach(p => {
       const kind = p.slice(0, 4).toUpperCase(), c = cells(p.split('\n')[0]).slice(1), before = all.length;
       if (kind === 'MEAL') { const n = (c[0] || '').toLowerCase(), hit = slots.find(m => m.toLowerCase() === n) || slots.find(m => n.includes(m.toLowerCase()) || (n.length > 3 && m.toLowerCase().includes(n))); meal = hit || slotOf(toClock(c[1] || '')); }
-      else if (kind === 'PREP') { const said = (c.length > 1 ? c.slice(1) : c).filter(x => x && !/^-+$/.test(x)).join('. ').slice(0, 300); if (said) preps.push({ t: c.length > 1 ? toClock(c[0]) : '', text: said, slot: meal }); }
+      else if (kind === 'PREP') { const said = (c.length > 1 ? c.slice(1) : c).filter(x => x && !/^-+$/.test(x)).join('. ').slice(0, 300); const ready = only(named(said)); if (ready) preps.push({ t: c.length > 1 ? toClock(c[0]) : '', text: ready, slot: meal }); }
       else if (kind === 'STEP' && c.length >= 3) { add(c[0], c[1], c[2], c[3] || '', c[4] || '', c.slice(5)); if (all.length > before && meal) all.at(-1).slot = meal; }
     });
     else {
@@ -3250,6 +3314,8 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
       x.uncounted = [];
       x.extras = some ? x.typed.map(code => {
         const raw = codes[code].typed, name = wordsOnly(raw), told = foodOf[code], part = 1 / uses(code), near = inText.find(f => foodWords(f.food.name).some(w => foodWords(raw).includes(w)));
+        const mine = part === 1 && savedFood(raw, told);
+        if (mine) return mine;
         const own = (part === 1 && foodsInText(raw)[0]) || near || (told && foodsInText(`${told.amount} ${raw}`)[0]), ownCal = own && mealFrom(own.food, own.amount).cal;
         // The AI's number, unless his own food list says nearly the same.
         if (told && told.cal && !(own && Math.abs(ownCal - told.cal * part) <= told.cal * part * 0.15)) {
@@ -3312,14 +3378,18 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
     persist();
     renderAll();
   }
-  /* A saved meal can move to another meal or day, or be used there again. */
-  function openMealOrder(slot) {
-    const steps = eatOrder().steps.filter(x => (x.slot || '') === slot), first = (steps.find(x => x.t && !x.prep) || steps.find(x => x.t) || { t: '08:00' }).t, any = steps.some(x => stepDone(x)), choices = mealChoices(), here = `${currentDate}|${slot}`;
+  /* A saved meal: tick all of it, move it, use it again, or delete it. */
+  function openMealOrder(slot, moving) {
+    const steps = eatOrder().steps.filter(x => (x.slot || '') === slot), first = (steps.find(x => x.t && !x.prep) || steps.find(x => x.t) || { t: '08:00' }).t, any = steps.some(x => stepDone(x)), all = steps.every(x => stepDone(x)), here = `${currentDate}|${slot || slotNow()}`;
     openSheet(`<h2>${esc(slot || 'Order of the day')}</h2><div class="metric-sub">${steps.length} ${steps.length === 1 ? 'step' : 'steps'}${first ? `, from ${clockText(first)}` : ''}</div>
-      ${mealPick(choices.some(c => c.to === here) ? here : choices[0].to, first)}
-      <button class="btn btn-primary" id="mlMove" style="width:100%; margin-top:14px;" ${any ? 'hidden' : ''}>Move it there</button>
-      <button class="btn" id="mlCopy" style="width:100%; margin-top:8px;">Use it there too</button>
-      <button class="btn" id="mlDrop" style="width:100%; margin-top:8px;">Remove this order</button>`);
+      ${all ? '' : `<button class="btn btn-primary" id="mlAll" style="width:100%; margin-top:14px;">${any ? 'The rest is eaten too' : 'I ate all of it'}</button>`}
+      <details class="fold ml-move" id="mlFold" ${moving ? 'open' : ''}><summary>Move it, or use it again<small></small></summary>
+        ${mealPick(here, first)}
+        <div class="tile-btns" style="margin-top:14px;"><button class="btn" id="mlMove" ${any ? 'hidden' : ''}>Move it there</button><button class="btn" id="mlCopy">Use it there too</button></div>
+      </details>
+      <button class="btn btn-danger" id="mlDrop" style="width:100%; margin-top:14px;">Delete this plan</button>
+      ${any ? '<div class="metric-sub" style="margin-top:8px;">What you have ticked stays under Eaten. Remove it there with ✕.</div>' : ''}`);
+    drawMealPick();
     const $ = id => document.getElementById(id), place = move => {
       const to = $('orMeal').value, target = mealName(to), from = getDay(), day = getDay(mealDay(to)), by = $('orTime').value ? minutesOf($('orTime').value) - minutesOf(first) : 0, same = to === here;
       if (same) changeOrder(list => list.forEach(x => { if ((x.slot || '') === slot) x.t = shiftClock(x.t, by); }));
@@ -3331,12 +3401,13 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
         renderAll();
       }
       closeSheet();
-      showToast(`${same ? 'Changed' : move ? 'Moved' : 'Saved'}: ${target}${mealDay(to) !== currentDate ? ', tomorrow' : ''}, ${clockText($('orTime').value || first)}`, 5000);
+      showToast(`${same ? 'Changed' : move ? 'Moved' : 'Saved'}: ${target}${forDay(mealDay(to))}, ${clockText($('orTime').value || first)}`, 5000);
     };
     $('orMeal').onchange = () => { $('orTime').value = mealTime($('orMeal').value); };
     $('mlMove').onclick = () => place(true);
     $('mlCopy').onclick = () => place(false);
-    $('mlDrop').onclick = () => { closeSheet(); dropMeal(getDay(), slot); persist(); renderAll(); showToast('The order is removed'); };
+    $('mlDrop').onclick = () => { closeSheet(); dropMeal(getDay(), slot); persist(); renderAll(); showToast(`${slot || 'The plan'} is deleted from the plan`); };
+    if ($('mlAll')) $('mlAll').onclick = () => { closeSheet(); steps.forEach(x => { const i = eatOrder().steps.findIndex(y => y.what === x.what && y.t === x.t && (y.slot || '') === slot && !stepDone(y)); if (i >= 0) tickStep(i, true); }); persist(); renderAll(); showToast(`${slot || 'All'}: everything is ticked`); };
   }
   /* Two screens, one thing to do on each: write the list and go to Gemini, then paste the answer and save it to a meal.
      The draft stays on the phone, because the page may be reloaded while the other app is open. */
@@ -3346,14 +3417,13 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
     const draft = readDraft();
     if (draft && draft.asked && edit !== true) { openOrderAnswer(); return; }
     // One meal, unless he asks for several. The day is today or tomorrow, or the day that is open.
-    const today = getLocalDateStr(), next = new Date(today + 'T12:00'), names = mealSlots().map(m => m.name);
-    next.setDate(next.getDate() + 1);
-    const days = currentDate === today ? [[today, 'Today'], [getLocalDateStr(next), 'Tomorrow']] : [[currentDate, shortDate(currentDate)]];
-    let day = draft && days.some(d => d[0] === mealDay(draft.to)) ? mealDay(draft.to) : days[0][0], chosen = draft ? mealNames(draft.to).filter(n => names.includes(n)) : [], several = chosen.length > 1;
+    const today = getLocalDateStr(), names = mealSlots().map(m => m.name), days = pickDays();
+    let day = draft && days.some(d => d[0] === mealDay(draft.to)) ? mealDay(draft.to) : currentDate, chosen = draft ? mealNames(draft.to).filter(n => names.includes(n)) : [], several = chosen.length > 1;
     if (!chosen.length) chosen = [currentDate === today ? slotNow() : names[0]];
     const to = () => [day, ...names.filter(n => chosen.includes(n))].join('|');
     openSheet(`<h2>Best order to eat</h2>
       <label for="orList">What will you eat?</label><textarea id="orList" rows="3" placeholder="Amla, cucumber, 2 boiled eggs, chicken breast">${esc(draft ? draft.text : '')}</textarea>
+      <div class="or-mine" id="orMine"></div>
       <div class="metric-sub" id="orPlanned"></div>
       <label style="margin-top:14px;">For which meal?</label>
       <div class="or-chips" id="orDays"></div>
@@ -3363,7 +3433,7 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
       <div class="metric-sub" style="margin-top:10px; text-align:center;">Only your list goes into the question.</div>
       <button class="adv-ask" id="orChat">${state.targets.geminiChat ? 'Change the chat that opens' : 'Open my own chat directly'}</button>`);
     const $ = id => document.getElementById(id), time = () => $('orTime').value || mealTime(to());
-    const chip = (text, on, press) => { const b = document.createElement('button'); b.className = `btn btn-sm${on ? ' btn-primary' : ''}`; b.textContent = text; b.setAttribute('aria-pressed', String(on)); b.onclick = press; return b; };
+    const chip = pickChip;
     const draw = moved => {
       $('orDays').replaceChildren(...(days.length > 1 ? days.map(([d, name]) => chip(name, d === day, () => { day = d; draw(true); })) : []));
       $('orMeals').replaceChildren(...names.map(n => chip(n, chosen.includes(n), () => { chosen = !several ? [n] : chosen.includes(n) ? (chosen.length > 1 ? chosen.filter(x => x !== n) : chosen) : [...chosen, n]; draw(true); })),
@@ -3376,6 +3446,13 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
     };
     const keep = asked => { const made = orderQuestion($('orList').value, to(), time()); keepDraft({ at: Date.now(), text: $('orList').value.trim(), to: to(), time: time(), codes: made.codes, q: made.q, asked }); return made; };
     $('orChat').onclick = () => { keep(false); openChatForm(() => openOrderAsk(true)); };
+    $('orMine').replaceChildren(...foodsByUse().slice(0, 14).map(({ food }) => {
+      const b = document.createElement('button'), u = portionOf(food.name), text = `${plainName(food).split('/')[0].trim()} ${u.unit === 'g' || u.unit === 'ml' ? `${u.base} ${u.unit}` : ''}`.trim();
+      b.type = 'button';
+      b.textContent = `+ ${plainName(food)}`;
+      b.onclick = () => { const v = $('orList').value.replace(/[\s,]+$/, ''); $('orList').value = `${v ? `${v}, ` : ''}${u.unit === 'g' || u.unit === 'ml' ? text : `1 ${text}`}`; $('orList').scrollTop = 9999; };
+      return b;
+    }));
     draw(false);
     goGemini($('orGo'), () => {
       if (!keep(false).count) { showToast('First write what you will eat'); $('orList').focus(); return ''; }
@@ -3397,7 +3474,7 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
     const show = text => {
       if (!text.trim()) { $('orPreview').innerHTML = ''; return; }
       const day = getDay(mealDay(draft.to)), warn = t => { $('orPreview').innerHTML = `<div class="w-warn" style="font-size:0.9rem; margin-top:12px;">${t}</div>`; };
-      if (text.includes('सिर्फ़ यही चीज़ें लो')) { warn('This is still the question. Send it in Gemini first, then copy the answer.'); return; }
+      if (isOrderQuestion(text)) { warn('This is still the question. Send it in Gemini first, then copy the answer.'); return; }
       const free = anyMeal(draft.to), steps = readOrder(text, draft.codes, day, free ? mealNames(draft.to) : null);
       if (!steps.length) { warn('No steps found in this text. Copy the whole answer of Gemini.'); return; }
       const items = planItems(day), mealsOf = x => [...x.extras.map(f => mealFrom(f.food, f.amount)), ...x.foods.map(f => { const p = items.find(i => i.id === f.id); return f.amount && p.food ? mealFrom(p.food, f.amount) : p; })], sum = (list, k) => Math.round(list.reduce((a, m) => a + (Number(m[k]) || 0), 0));
@@ -3416,11 +3493,12 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
         <button class="btn btn-primary ask-big" id="orSave">Save</button>`;
       const rows = () => {
         const line = (t, what, small) => `<div><b>${t ? esc(clockText(shiftClock(t, by()))) : ''}</b><span>${esc(what)}${small}</span></div>`;
-        const ready = slot => steps.preps.filter(x => !free || x.slot === slot).map(x => line(x.t, `Get ready: ${x.text}`, '')).join('');
-        $('orRows').innerHTML = steps.map((x, i) => { const m = mealsOf(x), head = !i || steps[i - 1].slot !== x.slot; return (free && head ? `<div class="or-meal"><strong>${esc(x.slot)}</strong></div>` : '') + (head ? ready(x.slot) : '') + line(x.t, x.what, `${x.how ? `<small>${esc(x.how)}</small>` : ''}${m.length ? `<small style="color:var(--accent)">${sum(m, 'cal')} kcal, ${sum(m, 'prot')} g protein</small>` : ''}${x.wait ? `<small>then wait ${x.wait} min</small>` : ''}`); }).join('');
-        $('orSave').textContent = free ? `Save ${[...new Set(steps.map(x => x.slot))].length === 1 ? 'this meal' : 'these meals'}${mealDay(draft.to) !== currentDate ? ', tomorrow' : ''}` : `Save for ${mealName($('orMeal').value)}${mealDay($('orMeal').value) !== currentDate ? ', tomorrow' : ''}`;
+        const ready = slot => steps.preps.filter(x => !free || x.slot === slot).map(x => line(x.t, 'Get ready', `<small>${esc(x.text)}</small>`)).join('');
+        $('orRows').innerHTML = steps.map((x, i) => { const m = mealsOf(x), head = !i || steps[i - 1].slot !== x.slot; return (free && head ? `<div class="or-meal"><strong>${esc(x.slot)}</strong></div>` : '') + (head ? ready(x.slot) : '') + line(x.t, x.what, `${shortTip(x.how) ? `<small>${esc(shortTip(x.how))}</small>` : ''}${m.length ? `<small style="color:var(--accent)">${sum(m, 'cal')} kcal, ${sum(m, 'prot')} g protein</small>` : ''}${x.wait ? `<small>then wait ${x.wait} min</small>` : ''}`); }).join('');
+        $('orSave').textContent = free ? `Save ${[...new Set(steps.map(x => x.slot))].length === 1 ? 'this meal' : 'these meals'}${forDay(mealDay(draft.to))}` : `Save for ${mealName($('orMeal').value)}${forDay(mealDay($('orMeal').value))}`;
       };
       if (!free) {
+        drawMealPick();
         $('orMeal').onchange = () => { $('orTime').value = $('orMeal').value === draft.to ? first : mealTime($('orMeal').value); rows(); };
         $('orTime').oninput = rows;
       }
@@ -3432,7 +3510,7 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
         saveOrder(steps, to, by());
         keepDraft(null);
         closeSheet();
-        showToast(mealDay(to) !== currentDate ? `Saved for tomorrow${free ? '' : `, ${mealName(to)}`}. The arrow at the top shows tomorrow` : `Saved for ${mealLabel(to)}. Tick each step when you have eaten it`, 6000);
+        showToast(mealDay(to) !== currentDate ? `Saved for ${dayWord(mealDay(to)).toLowerCase()}${free ? '' : `, ${mealName(to)}`}. The arrows at the top show that day` : `Saved for ${mealLabel(to)}. Tick each step when you have eaten it`, 6000);
       };
       $('sheetBody').parentElement.scrollTop = 0;
     };
@@ -3449,12 +3527,35 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
       try {
         if ((await navigator.permissions.query({ name: 'clipboard-read' })).state !== 'granted') return;
         const text = await navigator.clipboard.readText();
-        if (/\bSTEP\s*\|/i.test(text) && !text.includes('सिर्फ़ यही चीज़ें लो')) show(text);
+        if (/\bSTEP\s*\|/i.test(text) && !isOrderQuestion(text)) show(text);
       } catch { /* The button does it. */ }
     };
   }
   let readBack = null;
   window.addEventListener('focus', () => { if (readBack) setTimeout(() => readBack(), 250); });
+  const isReady = x => x.prep && x.what.startsWith('Get ready: ');
+  const stepName = (x, text) => (isReady(x) ? (text ? x.what.slice(11) : 'Get ready') : x.what);
+  const stepSum = (x, items) => { const own = linkedItems(x, items), sum = k => Math.round(own.reduce((a, p) => a + (Number(p[k]) || 0), 0)); return { cal: sum('cal'), prot: sum('prot') }; };
+  /* The first instruction, short enough for one look. All of it stands behind the tap. */
+  function shortTip(text) {
+    const t = String(text || '').replace(/\s*\([^)]*\)/g, '').split(/[.;।]\s*/)[0].trim();
+    if (t.length <= 64) return t;
+    return `${t.slice(0, 62).replace(/\s+\S*$/, '').replace(/[,\s]+$/, '')}…`;
+  }
+  /* What comes next, with the time that is left. It moves on with every tick. */
+  function renderNextStep() {
+    const box = document.getElementById('planNext'), day = getDay(), order = eatOrder(day), items = planItems(day), steps = order ? order.steps : [], i = steps.findIndex(x => !stepDone(x, day, items));
+    box.hidden = i < 0 || currentDate !== getLocalDateStr();
+    if (box.hidden) return;
+    const x = steps[i], start = stepStart(steps, i, day, items), at = start.at || (x.t ? new Date(`${currentDate}T${x.t}`).getTime() : 0), min = at ? Math.round((at - Date.now()) / 6e4) : null, m = stepSum(x, items);
+    const when = min === null ? '' : min > 0 ? `in ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`}` : 'now';
+    box.innerHTML = `<div class="nx-top"><span>Next${x.slot ? `, ${esc(x.slot)}` : ''}</span><b class="${min !== null && min <= 0 ? 'on' : ''}">${when}</b></div>
+      <button class="nx-main" aria-label="Show this step"><strong>${esc(stepName(x))}</strong><span>${esc([start.at ? clockOf(start.at) : x.t ? clockText(x.t) : '', m.cal ? `${m.cal} kcal, ${m.prot} g protein` : ''].filter(Boolean).join(', '))}</span></button>
+      <button class="btn btn-primary" id="nxDone">Done, next one</button>`;
+    box.querySelector('.nx-main').onclick = () => openStep(i);
+    document.getElementById('nxDone').onclick = () => tickStep(i);
+  }
+  setInterval(() => { if (!document.hidden && !document.getElementById('planNext').hidden) renderNextStep(); }, 20000);
   function renderFoodPlan() {
     const day = getDay(), items = planItems(day), left = items.filter(p => !p.done), box = document.getElementById('planFoodList');
     const steps = (eatOrder(day) || { steps: [] }).steps, done = steps.map(x => stepDone(x, day, items)), inSteps = new Set(steps.flatMap(x => x.items)), rest = items.filter(p => !inSteps.has(p.id));
@@ -3468,14 +3569,18 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
     ask.className = `btn${steps.length ? '' : ' btn-primary'}`;
     box.replaceChildren();
     const now = done.indexOf(false);
+    renderNextStep();
     steps.forEach((x, i) => {
       const start = stepStart(steps, i, day, items);
-      const row = tickRow(done[i], x.what, `<span>${[[start.text, !done[i] && start.note].filter(Boolean).join(', '), x.how].filter(Boolean).map(esc).join('. ')}</span>`, () => tickStep(i), () => openStep(i), '<span class="supp-more" aria-hidden="true">›</span>');
+      const m = stepSum(x, items), tip = shortTip(isReady(x) ? stepName(x, true) : x.how);
+      const row = tickRow(done[i], stepName(x), `${m.cal ? `<span>${m.cal} kcal, ${m.prot} g protein</span>` : ''}${!done[i] && start.note ? `<span class="supp-due">${esc(`${start.text}, ${start.note}`)}</span>` : ''}${tip ? `<span class="st-tip">${esc(tip)}</span>` : ''}`, () => tickStep(i), () => openStep(i), '<span class="supp-more" aria-hidden="true">›</span>');
+      row.classList.add('st-row');
+      row.children[1].insertAdjacentHTML('afterbegin', `<b class="st-time">${x.t ? esc(clockText(x.t)) : ''}</b>`);
       if (i === now) row.classList.add('now');
       if (x.slot && (!i || steps[i - 1].slot !== x.slot)) {
         const head = document.createElement('button');
         head.className = 'slot-head meal-head';
-        head.innerHTML = `<span>${esc(x.slot)}</span><small>Move or copy ›</small>`;
+        head.innerHTML = `<span>${esc(x.slot)}</span><small>Change or delete ›</small>`;
         head.onclick = () => openMealOrder(x.slot);
         box.appendChild(head);
       }
@@ -3584,7 +3689,7 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
       ${better.length ? `<div class="metric-sub" style="margin:14px 0 6px;">Better now</div><div class="better-row">${betterHtml(better)}</div>` : ''}
       <button class="btn btn-primary" id="advSkip" style="width:100%; margin-top:16px;">${a.wait && a.after >= 0 ? `Wait until ${a.wait.until}` : 'Skip it'}</button>
       <div class="tile-btns" style="margin-top:8px;">${a.wait && a.after >= 0 ? '' : '<button class="btn" id="advHalf">Take half</button>'}<button class="btn" id="advTake">Choose anyway</button></div>
-      <button class="adv-ask" id="advAsk">Ask my AI chat why</button>`);
+      <a class="adv-ask" id="advAsk">Ask Gemini about it</a>`);
     const $ = id => document.getElementById(id);
     $('advSkip').onclick = () => {
       picked = picked.filter(x => x.food.name !== food.name);
@@ -3594,25 +3699,144 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
     };
     if ($('advHalf')) $('advHalf').onclick = () => { mine.amount = Math.round(half * 100) / 100; closeSheet(); renderFoodList(); };
     $('advTake').onclick = closeSheet;
-    $('advAsk').onclick = () => askFoodAi(`${plainName(food)}, ${amountText(food, mine.amount)}`, () => showAdvice(food));
+    askLink($('advAsk'), () => `${plainName(food)}, ${amountText(food, mine.amount)}`);
     chooseBetter(better, food);
   }
 
-  function askFoodAi(wish, back) {
-    const t = state.targets, m = getDayMacros(getDay()), eaten = getDay().meals.slice(-8).map(x => x.name), left = n => Math.max(0, Math.round(n));
-    openAsk([wish ? `मैं अभी (${clockOf(Date.now())}) ${wish} खाना चाहता हूँ। खाऊँ या नहीं?` : `अभी (${clockOf(Date.now())}) मैं क्या खाऊँ?`,
-      `मेरा लक्ष्य: ${t.goalText || DEFAULT_GOAL}. आज बचा है: ${left(t.calories - m.cal)} kcal, protein ${left(t.protein - m.prot)} g.`, eaten.length ? `आज खाया: ${eaten.join('; ')}.` : '', '',
-      wish ? 'छोटा जवाब दो, आसान हिन्दी में। पहली लाइन: हाँ, आधा या नहीं। फिर असली वजह। फिर भारत में आसानी से मिलने वाला एक बेहतर विकल्प, मात्रा के साथ।' : 'छोटा जवाब दो, आसान हिन्दी में। भारत में आसानी से मिलने वाले 3 विकल्प दो, हर एक की मात्रा, कैलोरी और प्रोटीन के साथ, और बताओ कि अभी सबसे अच्छा कौन सा है और क्यों।',
-      'जो बात पक्की न हो, वहाँ साफ़ लिखो कि पक्का नहीं है।'].filter((x, i, all) => x || (i && all[i - 1])).join('\n'), back);
+/* "Should I eat this?" goes to Gemini with one tap. The answer comes back here, and he skips it, takes half, or eats it. */
+  const FOOD_ASK = 'rd_food_ask', ASK_MARK = 'VERDICT | Yes, Half or No', OPTIONS_MARK = 'BETTER | name | amount | kcal | protein g | carbs g | fat g | why now';
+  const readAsk = () => { try { const d = JSON.parse(localStorage.getItem(FOOD_ASK)); return d && d.q && Date.now() - d.at < 36e5 ? d : null; } catch { return null; } };
+  const keepAsk = d => { try { if (d) localStorage.setItem(FOOD_ASK, JSON.stringify(d)); else localStorage.removeItem(FOOD_ASK); } catch { /* Then it is only on this screen. */ } };
+  function foodQuestion(wish) {
+    const t = state.targets, m = getDayMacros(getDay()), eaten = getDay().meals.slice(-8).map(x => x.name), left = n => Math.max(0, Math.round(n)), now = clockOf(Date.now());
+    return `${wish ? `It is ${now}. I feel like eating: ${wish}. Should I eat it now, or not?` : `It is ${now}. What should I eat now?`}
+
+My goal: ${String(t.goalText || DEFAULT_GOAL).replace(/[.\s]+$/, '')}.
+Left for today: ${left(t.calories - m.cal)} kcal and ${left(t.protein - m.prot)} g protein.${eaten.length ? `\nEaten today: ${eaten.join('; ')}.` : ''}
+
+Answer as my personal sports dietitian and nutritionist, based on human physiology and studies with people. Think of my goal, digestion, sleep and the time of day. Short and direct, in simple English. If something is not certain, say so.
+${wish ? 'If I wrote no amount, take one normal serving in India. The better option must satisfy the same craving and be easy to get in India.' : 'Give 3 options that are easy to get in India, the best one first.'}
+
+Give only one code block, exactly in this form, each line under 25 words:
+${wish ? `${ASK_MARK}
+WHY | the main reason for my body and my goal
+INSIDE | what is in it that matters
+FOOD | name | amount | kcal | protein g | carbs g | fat g
+BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` : OPTIONS_MARK}`;
+  }
+  function askLink(link, wish) {
+    link.href = geminiUrl();
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    goGemini(link, () => { const w = oneLine(wish()).trim().slice(0, 200), q = foodQuestion(w); keepAsk({ at: Date.now(), wish: w, q }); return q; }, openFoodAnswer);
+  }
+  /* The lines of the answer. An answer in free text gives at least yes, half or no. */
+  function readVerdict(text) {
+    const clean = t => String(t || '').replace(/[*`_#]+/g, '').replace(/\s+/g, ' ').trim(), num = (t, max) => { const m = String(t || '').replace(/(\d),(?=\d{3})/g, '$1').match(/(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?/); return m ? Math.min(max, m[2] ? (Number(m[1]) + Number(m[2])) / 2 : Number(m[1])) : 0; };
+    const out = { verdict: '', why: '', inside: '', foods: [], better: [], text: '' };
+    const food = c => {
+      const name = clean(c[0]).replace(/\s*\([^)]*\)/g, '').slice(0, 60), told = clean(c[1]), w = told.match(/(\d+(?:\.\d+)?)\s*(g|gm|grams?|ml)(?![a-z])/i), n = [num(c[2], 3000), num(c[3], 300), num(c[4], 500), num(c[5], 300)];
+      if (!name || !n[0]) return null;
+      const unit = w ? (/ml/i.test(w[2]) ? 'ml' : 'g') : '', count = w ? 0 : num(told, 20) || 1, amount = w ? Math.max(1, Math.round(Number(w[1]))) : count;
+      const own = [...state.foods, ...FOOD_LIBRARY].find(f => plainName(f).toLowerCase() === name.toLowerCase() && portionOf(f.name).unit === unit);
+      if (own && unit) return { food: own, amount };
+      const each = w ? 1 : count, [cal, prot, carb, fat] = n.map(x => round1(x / each)), word = told.replace(/[()]/g, '').replace(/^[^a-z]*/i, '').replace(/s$/, count > 1 ? '' : 's').slice(0, 24) || 'piece';
+      return { food: { name: `${name} (${w ? `${amount}${unit}` : `1 ${word}`})`, cal, prot, carb, fat, soya: 0 }, amount };
+    };
+    text.split(/\n|(?=\b(?:VERDICT|WHY|INSIDE|FOOD|BETTER)\s*\|)/).forEach(l => {
+      const m = l.match(/^[\s`*|>-]*(VERDICT|WHY|INSIDE|FOOD|BETTER)\W*\|(.+)/i);
+      if (!m) return;
+      const kind = m[1].toUpperCase(), c = m[2].replace(/\|\s*$/, '').split('|').map(clean);
+      if (kind === 'VERDICT') out.verdict = c[0];
+      else if (kind === 'WHY') out.why = c.join('. ').slice(0, 400);
+      else if (kind === 'INSIDE') out.inside = c.join('. ').slice(0, 300);
+      else { const f = food(c); if (f && out[kind === 'FOOD' ? 'foods' : 'better'].length < 4) out[kind === 'FOOD' ? 'foods' : 'better'].push(Object.assign(f, { why: clean(c.slice(6).join('. ')).slice(0, 200) })); }
+    });
+    const first = out.verdict || clean(text).slice(0, 60);
+    out.verdict = /^\W*(half|आधा|small|a little|थोड़)/i.test(first) ? 'half' : /^\W*(no\b|not\b|avoid|skip|नहीं|मत)/i.test(first) ? 'no' : /^\W*(yes|हाँ|हां|ok)/i.test(first) ? 'yes' : '';
+    if (!out.why && !out.better.length && !out.foods.length) out.text = clean(text.replace(/\n+/g, ' ¶ ')).replace(/( ¶ ?)+/g, '\n\n').trim().slice(0, 1500);
+    return out;
+  }
+  function openFoodAnswer() {
+    const ask = readAsk();
+    if (!ask) { openWhatNow(); return; }
+    openSheet(`<div class="adv-food">${esc(ask.wish || 'What should I eat now?')}</div><h2 id="faTitle">Now bring the answer</h2>
+      <ol class="ask-steps" id="faHelp"><li>In your Gemini chat press long, tap <b>Paste</b>, and send.</li><li>Tap <b>Copy</b> under its answer.</li><li>Come back here and tap the green button.</li></ol>
+      <button class="btn btn-primary ask-big" id="faPaste">Paste the answer</button>
+      <textarea id="faText" rows="4" hidden style="margin-top:10px;" aria-label="Answer from Gemini" placeholder="Press long here and choose Paste"></textarea>
+      <div id="faShow"></div>
+      <div class="tile-btns" id="faMore" style="margin-top:12px;"><a class="btn" id="faAgain" href="${esc(geminiUrl())}" target="_blank" rel="noopener noreferrer">Open Gemini again</a><button class="btn" id="faOther">Ask something else</button></div>`);
+    const $ = id => document.getElementById(id), warn = t => { $('faShow').innerHTML = `<div class="w-warn" style="font-size:0.9rem; margin-top:12px;">${t}</div>`; };
+    goGemini($('faAgain'), () => ask.q);
+    $('faOther').onclick = () => { keepAsk(null); openWhatNow(); };
+    // Chosen food waits above the list, with its amount, as every other food does.
+    const take = list => {
+      picked = [...picked.filter(x => !list.some(f => f.food.name === x.food.name)), ...list.map(f => ({ food: f.food, amount: f.amount }))];
+      keepAsk(null);
+      closeSheet();
+      if (document.getElementById('foodSearch')) document.getElementById('foodSearch').value = '';
+      renderFoodList();
+      setTimeout(() => document.getElementById('foodTray').scrollIntoView({ block: 'center' }), 120);
+      showToast('Check the amount and the meal, then add it', 4000);
+    };
+    const skip = () => {
+      const words = foodWords(ask.wish);
+      picked = picked.filter(x => !(words.length && foodWords(x.food.name).some(w => words.includes(w))));
+      keepAsk(null);
+      closeSheet();
+      renderFoodList();
+      const left = Math.round(state.targets.calories - getDayMacros(getDay()).cal);
+      showToast(`Skipped, nothing was added${left > 0 ? `. ${left.toLocaleString()} kcal still left today` : ''}`, 4000);
+    };
+    const show = text => {
+      if (!text.trim()) { $('faShow').innerHTML = ''; return; }
+      if (text.includes(ASK_MARK) || text.includes(OPTIONS_MARK)) { warn('This is still the question. Send it in Gemini first, then copy the answer.'); return; }
+      const a = readVerdict(text), sum = k => a.foods.reduce((n, f) => n + mealFrom(f.food, f.amount)[k], 0), left = state.targets.calories - getDayMacros(getDay()).cal, cal = Math.round(sum('cal')), part = a.verdict === 'half' ? 0.5 : 1, after = Math.round(left - cal * part);
+      const line = f => { const m = mealFrom(f.food, f.amount); return `<strong>${esc(plainName(f.food))}</strong><small>${esc(said(f))}, ${Math.round(m.cal)} kcal, ${Math.round(m.prot)} g protein</small>${f.why ? `<small class="fa-why">${esc(f.why)}</small>` : ''}`; };
+      const said = f => { const u = portionOf(f.food.name).unit; return f.amount > 1 && u && u !== 'g' && u !== 'ml' ? `${f.amount} ${u}s` : amountText(f.food, f.amount); }, half = () => take(a.foods.map(f => ({ food: f.food, amount: Math.round(f.amount * 50) / 100 }))), can = a.foods.length > 0;
+      $('faTitle').textContent = !ask.wish ? 'Good choices now' : { yes: 'Yes, you can eat it', half: 'Only half of it', no: 'No, better not now' }[a.verdict] || 'The answer';
+      $('faTitle').className = a.verdict === 'no' ? 'over' : '';
+      ['faHelp', 'faPaste', 'faText', 'faAgain'].forEach(id => { $(id).hidden = true; });
+      $('faShow').innerHTML = `${can ? `<div class="adv-nums"><span><b>${Math.round(cal * part).toLocaleString()}</b> kcal, ${Math.round(sum('prot') * part)} g protein</span><span class="${after < 0 ? 'over' : ''}"><b>${Math.abs(after).toLocaleString()}</b> kcal ${after < 0 ? 'over today' : 'left after it'}</span></div>
+          <div class="metric-sub" style="margin-top:4px;">For ${part < 1 ? 'half of ' : ''}${esc(a.foods.map(said).join(' and '))}. Estimated by Gemini</div>` : ''}
+        ${a.why ? `<div class="fa-line">${esc(a.why)}</div>` : ''}${a.inside ? `<div class="fa-line"><span>What is in it</span>${esc(a.inside)}</div>` : ''}${a.text ? `<div class="fa-line" style="white-space:pre-line;">${esc(a.text)}</div>` : ''}
+        ${a.better.length ? `<div class="metric-sub" style="margin:16px 0 6px;">${ask.wish ? 'Better instead. Tap to choose it' : 'Tap to choose one'}</div><div class="better-list">${a.better.map((f, i) => `<button class="btn better" data-i="${i}">${line(f)}</button>`).join('')}</div>` : ''}
+        ${ask.wish ? `<button class="btn btn-primary" id="faMain" style="width:100%; margin-top:16px;">${a.verdict === 'yes' && can ? 'Eat it' : a.verdict === 'half' && can ? 'Take half' : 'Skip it'}</button>
+        <div class="tile-btns" style="margin-top:8px;">${[a.verdict === 'yes' || a.verdict === 'half' ? (can ? ['faSkip', 'Skip it'] : null) : null, can && a.verdict !== 'half' ? ['faHalf', 'Take half'] : null, can && a.verdict !== 'yes' ? ['faEat', 'Eat all of it'] : null, can ? null : ['faForm', 'Add it by hand']].filter(Boolean).map(([id, t]) => `<button class="btn" id="${id}">${t}</button>`).join('')}</div>` : ''}`;
+      const on = (id, f) => { if ($(id)) $(id).onclick = f; };
+      on('faMain', a.verdict === 'yes' && can ? () => take(a.foods) : a.verdict === 'half' && can ? half : skip);
+      on('faSkip', skip); on('faHalf', half); on('faEat', () => take(a.foods));
+      on('faForm', () => { keepAsk(null); openFoodForm(null, { name: ask.wish }); });
+      document.querySelectorAll('#faShow .better').forEach(b => { b.onclick = () => take([a.better[b.dataset.i]]); });
+      $('sheetBody').parentElement.scrollTop = 0;
+    };
+    const byHand = () => { $('faText').hidden = false; $('faText').focus(); };
+    $('faText').addEventListener('input', () => show($('faText').value));
+    $('faPaste').onclick = async () => {
+      let text = '';
+      try { text = await navigator.clipboard.readText(); } catch { byHand(); showToast('Press long in the box and choose Paste'); return; }
+      if (text.trim()) show(text); else byHand();
+    };
+    readBack = async () => {
+      if (!$('faPaste') || $('faPaste').hidden) return;
+      try {
+        if ((await navigator.permissions.query({ name: 'clipboard-read' })).state !== 'granted') return;
+        const text = await navigator.clipboard.readText();
+        if (/\b(VERDICT|BETTER)\s*\|/i.test(text) && !text.includes(ASK_MARK) && !text.includes(OPTIONS_MARK)) show(text);
+      } catch { /* The button does it. */ }
+    };
   }
   function openWhatNow() {
+    if (readAsk()) { openFoodAnswer(); return; }
     const day = getDayMacros(getDay()), left = Math.round(state.targets.calories - day.cal), prot = Math.round(state.targets.protein - day.prot), better = betterFoods(3);
     openSheet(`<h2>What can I eat now?</h2>
       <div class="adv-nums"><span class="${left < 0 ? 'over' : ''}"><b>${Math.abs(left).toLocaleString()}</b> kcal ${left < 0 ? 'over today' : 'left'}</span><span><b>${Math.max(0, prot)}</b> g protein ${prot > 0 ? 'to go' : 'left, goal reached'}</span></div>
-      ${better.length ? `<div class="metric-sub" style="margin:14px 0 6px;">These fit best now</div><div class="better-list">${betterHtml(better)}</div>` : `<div style="margin-top:14px; font-size:0.92rem;">${left < 60 ? 'You have reached your calories for today. If you are really hungry, eat something light with protein, such as egg white or curd.' : 'None of your own foods fits well now. Ask in your AI chat below.'}</div>`}
-      <label for="wnWish" style="margin-top:18px;">Something on your mind?</label><input id="wnWish" placeholder="Pani puri, sweets, tea" autocomplete="off" />
-      <button class="btn btn-primary" id="wnAsk" style="width:100%; margin-top:10px;">Ask in my AI chat</button>`);
-    document.getElementById('wnAsk').onclick = () => askFoodAi(document.getElementById('wnWish').value.trim(), openWhatNow);
+      ${better.length ? `<div class="metric-sub" style="margin:14px 0 6px;">These fit best now</div><div class="better-list">${betterHtml(better)}</div>` : `<div style="margin-top:14px; font-size:0.92rem;">${left < 60 ? 'You have reached your calories for today. If you are really hungry, eat something light with protein, such as egg white or curd.' : 'None of your own foods fits well now. Ask Gemini below.'}</div>`}
+      <label for="wnWish" style="margin-top:18px;">Something on your mind?</label><input id="wnWish" placeholder="Rabdi 100 g, pani puri, tea" autocomplete="off" />
+      <a class="btn btn-primary ask-big" id="wnAsk">Ask Gemini<small>Copies the question and opens ${state.targets.geminiChat ? 'your chat' : 'Gemini'}</small></a>
+      <button class="adv-ask" id="wnChat">${state.targets.geminiChat ? 'Change the chat that opens' : 'Open my own chat directly'}</button>`);
+    askLink(document.getElementById('wnAsk'), () => document.getElementById('wnWish').value);
+    document.getElementById('wnChat').onclick = () => openChatForm(openWhatNow);
     chooseBetter(better);
   }
 
@@ -3704,11 +3928,11 @@ ${anyMeal(to) ? 'हर मील एक MEAL लाइन से शुरू �
       b.onclick = () => openFoodForm(null, { name: query });
       list.appendChild(b);
       if (!rows.length) {
-        const ask = document.createElement('button');
+        const ask = document.createElement('a');
         ask.className = 'btn';
         ask.style.cssText = 'width:100%; margin-bottom:8px;';
-        ask.textContent = `Should I eat "${query}"? Ask my AI chat`;
-        ask.onclick = () => askFoodAi(query);
+        ask.textContent = `Should I eat "${query}"? Ask Gemini`;
+        askLink(ask, () => query);
         list.appendChild(ask);
       }
     }
