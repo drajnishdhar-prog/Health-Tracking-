@@ -400,6 +400,9 @@
     .fold.sub { padding: 12px 0; border-bottom: 1px solid var(--border); }
     .fold.sub > summary { font-size: 0.95rem; }
     #hmTip[hidden] { display: none; }
+    .round.small { width: 38px; height: 38px; min-width: 38px; flex: none; font-size: 1rem; }
+    #planFood[hidden] { display: none; }
+    .ms-from::-webkit-calendar-picker-indicator { display: none; }
     #careNow[hidden] { display: none; }
     .care-chips .btn { flex: none; border-radius: 999px; padding: 0 16px; }
     .care-days { gap: 5px; flex-wrap: nowrap; }
@@ -462,7 +465,16 @@
     /* ===== Watch view: one centred column, big buttons, nothing in the round corners ===== */
     #watchView { display: none; }
     #fullToWatch { display: none; }
-    html.watch { overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y; }
+    html.watch { overflow-x: hidden; overscroll-behavior-x: none; overscroll-behavior-y: auto; }
+    /* The big ring sliding inside the round screen looks like floating, so it fades as soon as you scroll. The first screen also settles into place. */
+    html.watch { scroll-snap-type: y proximity; }
+    /* Fingers can move the page only up and down, never sideways. */
+    html.watch, html.watch * { touch-action: pan-y; }
+    body.watch, #watchView { overflow-x: clip; }
+    .w-ring { overflow: hidden; }
+    .w-face, .w-body { scroll-snap-align: start; }
+    .w-ring { transition: opacity 0.15s; }
+    html.watch.scrolled .w-ring { opacity: 0; }
     #watchView { max-width: 100vw; overflow-wrap: anywhere; }
     .w-pane { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
     .w-pane *, .w-face *, .w-body * { touch-action: pan-y; }
@@ -499,6 +511,8 @@
     .w-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; margin-top: 0.3rem; }
     .w-five .w-btn { margin: 0; padding: 0; min-height: 2.5rem; border-radius: 1.2rem; }
     .w-step { display: grid; grid-template-columns: 3rem 1fr 3rem; gap: 0.4rem; align-items: center; margin: 0.2rem 0 0.9rem; }
+    .w-val { min-height: 3rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 1.25rem; font-weight: 800; }
+    #wPadKeys .w-btn { min-height: 2.7rem; font-size: 1.2rem; }
     .w-step .w-btn { margin: 0; padding: 0; font-size: 1.4rem; }
     .w-step input, #wSecret { text-align: center; font-size: 1.2rem; font-weight: 700; padding: 0.6rem 0.1rem; border-radius: 0.8rem; }
     .w-btn.go { background: var(--accent); color: #051b12; }
@@ -605,6 +619,9 @@
     <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-title">Protein today</div>
     <div class="w-big" id="wProt"></div>
+    <div class="w-title" id="wPlanTitle" style="margin-top:0.5rem;">Planned, tap when eaten</div>
+    <div id="wPlan"></div>
+    <div class="w-title" id="wFoodTitle" style="margin-top:0.9rem;">Add other food</div>
     <div id="wFood"></div>
   </div>
   <div class="w-pane" id="wPaneAmt" hidden>
@@ -661,10 +678,20 @@
     <div id="wHair"></div>
     <div id="wMeds"></div>
   </div>
+  <div class="w-pane" id="wPanePad" hidden>
+    <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
+    <div class="w-title" id="wPadName"></div>
+    <div class="w-big" id="wPadShow"></div>
+    <div class="w-sub" id="wPadHint"></div>
+    <button class="w-btn go" id="wPadSave" hidden>Save</button>
+    <div class="w-three" id="wPadKeys"></div>
+    <button class="w-btn stop" id="wPadClear">Remove this number</button>
+  </div>
   <div class="w-pane" id="wPaneNum" hidden>
     <div class="w-nav"><button class="w-btn" onclick="history.back()">Back</button><button class="w-btn" onclick="goHome()">Home</button></div>
     <div class="w-sub" id="wNumHint" hidden>Tap one to move it up</div>
-    <div id="wNum"></div>
+    <div class="w-sub">Tap a number to type or remove it</div>
+    <div id="wNum" style="margin-top:0.4rem;"></div>
     <div id="wNumMove" hidden></div>
     <button class="w-btn" id="wNumOrder" style="margin-top:0.9rem;" onclick="watchOrder('num')"></button>
   </div>
@@ -819,6 +846,12 @@
     </div>
     </div>
     <div class="col">
+    <details class="card fold" id="planFood">
+      <summary>Plan for the day<span id="planFoodText" class="metric-sub"></span></summary>
+      <div class="metric-sub" id="planFoodSum"></div>
+      <div id="planFoodList"></div>
+      <button class="btn" id="planYesterday" style="width:100%; margin-top:10px;" onclick="planLikeYesterday()">Same as yesterday</button>
+    </details>
     <div class="card after-meal" hidden></div>
 
     <details class="card fold">
@@ -1543,7 +1576,7 @@
 
   /* One editor for lists of "name + start time": meals and care sessions. */
   function openTimes(title, hint, addLabel, current, store) {
-    const line = m => `<div class="row" data-was="${esc(m.name)}" style="flex-wrap:nowrap; margin-bottom:8px;"><input class="ms-name" value="${esc(m.name)}" placeholder="Name" aria-label="Name" /><input class="ms-from" type="time" value="${esc(m.from)}" aria-label="Starts at" style="width:130px; flex:none;" /><button class="round plain" style="flex:none;" aria-label="Remove" onclick="this.parentElement.remove()">✕</button></div>`;
+    const line = m => `<div class="row" data-was="${esc(m.name)}" style="flex-wrap:nowrap; gap:6px; margin-bottom:8px;"><input class="ms-name" style="min-width:0; flex:1;" value="${esc(m.name)}" placeholder="Name" aria-label="Name" /><input class="ms-from" type="time" value="${esc(m.from)}" aria-label="Starts at" style="width:112px; flex:none; padding-left:8px; padding-right:4px;" /><button class="round plain small" aria-label="Move up" onclick="const r = this.parentElement; if (r.previousElementSibling) r.parentElement.insertBefore(r, r.previousElementSibling)">↑</button><button class="round plain small" aria-label="Remove" onclick="this.parentElement.remove()">✕</button></div>`;
     openSheet(`<h2>${title}</h2><div class="metric-sub" style="margin-bottom:10px;">${hint}</div>
       <div id="msList">${current.map(line).join('')}</div>
       <div class="sheet-actions"><button class="btn" id="msAdd">${addLabel}</button><button class="btn btn-primary" id="msSave">Save</button></div>`);
@@ -1561,7 +1594,7 @@
   }
 
   function openMealSlots() {
-    openTimes('Your meals', 'The time is when the meal starts. The app then picks the right meal by itself.', 'Add meal', mealSlots(), list => {
+    openTimes('Your meals', 'Tap ↑ to move a meal up. The time is when it starts, so the app picks the right meal by itself.', 'Add meal', mealSlots(), list => {
       state.targets.mealSlots = list.map(({ name, from }) => ({ name, from }));
     });
   }
@@ -2171,9 +2204,24 @@
   /* ---------- Vitamins and minerals: written as "Calcium 120 mg, B12 0.4 mcg" ---------- */
   function readMicro(text) {
     return String(text || '').split(/[,;\n]+/).map(t => t.replace(/[:()=]|\s-\s/g, ' ').trim().match(/^(.*\S)\s+(\d+(?:\.\d+)?)\s*(mg|mcg|µg|ug|g|iu)\b/i))
-      .filter(Boolean).map(m => ({ name: m[1].trim(), n: Number(m[2]), unit: m[3].toLowerCase().replace(/µg|ug/, 'mcg') }));
+      .filter(Boolean).map(m => ({ name: m[1].trim(), n: Number(m[2]), unit: m[3].toLowerCase().replace(/µg|ug/, 'mcg') })).map(tidyMicro);
   }
-  const microText = list => list.map(x => `${x.name} ${round1(x.n) || Math.round(x.n * 1000) / 1000} ${x.unit}`).join(', ');
+  /* Each has its own box in the food form. Anything else goes into "Others". */
+  const MICROS = [['Fibre', 'g', ['fiber', 'dietary fibre', 'dietary fiber', 'total fibre', 'total fiber']], ['Sugar', 'g', ['sugars', 'total sugar', 'total sugars']], ['Sodium', 'mg', []], ['Potassium', 'mg', []],
+    ['Calcium', 'mg', []], ['Iron', 'mg', []], ['Magnesium', 'mg', []], ['Zinc', 'mg', []], ['Vitamin A', 'mcg', ['a']], ['Vitamin C', 'mg', ['c']], ['Vitamin D', 'mcg', ['d', 'vitamin d3', 'd3']], ['Vitamin B12', 'mcg', ['b12', 'vitamin b-12', 'cobalamin']]];
+  const GRAMS = { g: 1, mg: 1e-3, mcg: 1e-6 };
+  /* "B12 0.4 mcg" and "Vitamin B12 0.0004 mg" become the same entry. */
+  function tidyMicro(x) {
+    const known = MICROS.find(([name, , other]) => [name.toLowerCase(), ...other].includes(x.name.toLowerCase()));
+    if (!known) return x;
+    if (x.unit === known[1]) return { name: known[0], n: x.n, unit: x.unit };
+    // 1 mcg of vitamin D is 40 IU. Other IU values cannot be converted safely, so they stay as written.
+    if (x.unit === 'iu') return known[0] === 'Vitamin D' ? { name: known[0], n: x.n / 40, unit: 'mcg' } : { name: known[0], n: x.n, unit: 'iu' };
+    return { name: known[0], n: x.n * GRAMS[x.unit] / GRAMS[known[1]], unit: known[1] };
+  }
+  const isBoxed = x => MICROS.some(([name, unit]) => name === x.name && unit === x.unit);
+  const round3 = n => Math.round(n * 1000) / 1000;
+  const microText = list => list.map(x => `${x.name} ${x.n < 10 ? round3(x.n) : round1(x.n)} ${x.unit}`).join(', ');
 
   function microTotals(meals) {
     const sum = {};
@@ -2186,14 +2234,15 @@
         sum[key].n += x.n * share;
       });
     });
-    return Object.values(sum);
+    const at = x => { const i = MICROS.findIndex(m => m[0] === x.name); return i < 0 ? 99 : i; };
+    return Object.values(sum).sort((a, b) => at(a) - at(b));
   }
 
   /* Reads an answer from Claude, Gemini or ChatGPT in the format the question asks for. */
   function readAiAnswer(raw) {
     const text = raw.replace(/[*_#|]/g, ' ').replace(/(\d),(?=\d{3})/g, '$1');
     const num = word => { const m = text.match(new RegExp(`(?:^|[\\n,;])\\s*[-•]?\\s*(?:total\\s+)?${word}[^\\d\\n,;]*(\\d+(?:\\.\\d+)?)`, 'i')); return m ? Number(m[1]) : null; };
-    const micro = text.match(/(?:vitamins?(?:\s*(?:and|&)\s*minerals?)?|others?)\s*:\s*(.+(?:\n\s*[-•].+)*)/i);
+    const micro = text.match(/(?:vitamins?(?:\s*(?:and|&)\s*minerals?)?|others?)\s*:\s*([\s\S]+)/i);
     return { cal: num('(?:calories|energy|kcal)'), prot: num('protein'), carb: num('carb(?:s|ohydrates?)?'), fat: num('fats?'), micro: micro ? microText(readMicro(micro[1].replace(/\n\s*[-•]/g, ', '))) : '' };
   }
 
@@ -2219,6 +2268,81 @@
     renderAll();
     const after = afterMealInfo();
     showToast(`${meal.name}: ${Math.round(meal.cal)} kcal added${after ? '. ' + after.parts.join('. ') : ''}`, after ? 7000 : 2800);
+  }
+
+  /* ---------- Plan of the day: written in the morning, counted only when ticked ---------- */
+  const planKey = id => 'plan:' + id;
+  function planItems(day = getDay()) {
+    const order = mealSlots().map(m => m.name), at = p => (order.includes(p.slot) ? order.indexOf(p.slot) : 99);
+    return Object.entries(day.vitals).filter(([k, p]) => k.startsWith('plan:') && p)
+      .map(([k, p]) => Object.assign({}, p, { id: k.slice(5), done: !!p.eaten && day.meals.some(m => m.id === p.eaten) }))
+      .sort((a, b) => at(a) - at(b) || Number(a.id) - Number(b.id));
+  }
+  function planFood(food, amount, slot) {
+    if (!state.foods.some(f => f.name === food.name)) state.foods.push(Object.assign({}, food));
+    const meal = mealFrom(food, amount);
+    getDay().vitals[planKey(Date.now() + Math.random())] = Object.assign({ slot, eaten: 0 }, meal);
+    persist();
+    renderAll();
+    showToast(`${meal.name} planned for ${slot}`);
+  }
+  function togglePlan(id) {
+    const day = getDay(), p = day.vitals[planKey(id)];
+    if (!p) return;
+    const eaten = p.eaten && day.meals.findIndex(m => m.id === p.eaten);
+    if (p.eaten && eaten >= 0) {
+      day.meals.splice(eaten, 1);
+      day.vitals[planKey(id)] = Object.assign({}, p, { eaten: 0 });
+      showToast('Not eaten');
+    } else {
+      const { slot, eaten: old, ...meal } = p, newId = Date.now() + Math.random();
+      day.meals.push(Object.assign({ id: newId, slot }, clone(meal)));
+      day.vitals[planKey(id)] = Object.assign({}, p, { eaten: newId });
+      const after = afterMealInfo();
+      showToast(`${p.name}: eaten${after ? '. ' + after.parts.join('. ') : ''}`, after ? 7000 : 2800);
+    }
+    persist();
+    renderAll();
+  }
+  function removePlan(id) {
+    getDay().vitals[planKey(id)] = null;
+    persist();
+    renderAll();
+  }
+  /* Yesterday's plan again, or what was eaten yesterday if there was no plan. */
+  function yesterdayPlan() {
+    const d = new Date(currentDate + 'T12:00:00');
+    d.setDate(d.getDate() - 1);
+    const day = state.days[getLocalDateStr(d)];
+    if (!day) return [];
+    const plan = planItems(day);
+    return (plan.length ? plan : day.meals.filter(m => m.food)).map(m => ({ name: m.name, slot: m.slot || slotNow(), amount: m.amount, food: m.food, ...Object.fromEntries(NUTRIENTS.map(k => [k, Number(m[k]) || 0])) }));
+  }
+  function planLikeYesterday() {
+    const list = yesterdayPlan();
+    list.forEach((m, i) => { getDay().vitals[planKey(Date.now() + i + Math.random() / 2)] = Object.assign(clone(m), { eaten: 0 }); });
+    persist();
+    renderAll();
+    showToast(`${list.length} planned`);
+  }
+  function renderFoodPlan() {
+    const items = planItems(), left = items.filter(p => !p.done), box = document.getElementById('planFoodList');
+    const all = Math.round(getDayMacros(getDay()).cal + left.reduce((a, p) => a + (Number(p.cal) || 0), 0));
+    document.getElementById('planFoodText').textContent = items.length ? `${items.length - left.length} of ${items.length} eaten` : 'Nothing planned';
+    document.getElementById('planFoodSum').textContent = items.length ? `If you eat all of it: ${all.toLocaleString()} of ${state.targets.calories.toLocaleString()} kcal` : 'Search a food, set the amount, then tap Plan for later. It counts only after you tick it.';
+    document.getElementById('planYesterday').hidden = items.length > 0 || !yesterdayPlan().length;
+    box.replaceChildren();
+    [...new Set(items.map(p => p.slot))].forEach(slot => {
+      box.insertAdjacentHTML('beforeend', `<div class="slot-head"><span>${esc(slot)}</span></div>`);
+      items.filter(p => p.slot === slot).forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'supp-row' + (p.done ? ' checked' : '');
+        row.innerHTML = `<button class="food-main supp-main" aria-pressed="${p.done}"><span class="supp-tick">${p.done ? '✓' : ''}</span><div><strong>${esc(p.name)}</strong><span>${Math.round(p.cal)} kcal, ${p.prot} g protein</span></div></button><button class="supp-edit" aria-label="Remove ${esc(p.name)} from the plan">✕</button>`;
+        row.children[0].onclick = () => togglePlan(p.id);
+        row.children[1].onclick = () => removePlan(p.id);
+        box.appendChild(row);
+      });
+    });
   }
 
   function logPresetFood(idx) {
@@ -2347,8 +2471,15 @@
       <div class="metric-sub" id="amtAfter" style="margin-top:10px;"></div>
       <div class="sheet-actions">
         ${meal ? '<button class="btn btn-danger" id="amtDelete">Delete</button>' : '<button class="btn" id="amtEdit">Edit food</button>'}
-        <button class="btn btn-primary" id="amtSave">${meal ? 'Save' : 'Add'}</button>
-      </div>`);
+        <button class="btn btn-primary" id="amtSave">${meal ? 'Save' : 'Add as eaten'}</button>
+      </div>${meal ? '' : '<button class="btn" id="amtPlan" style="width:100%; margin-top:10px;">Plan for later</button>'}`);
+    if (!meal) document.getElementById('amtPlan').onclick = () => {
+      if (!amount()) return showToast('Enter an amount');
+      planFood(food, amount(), document.getElementById('amtSlot').value);
+      document.getElementById('foodSearch').value = '';
+      renderFoodList();
+      closeSheet();
+    };
     const $ = id => document.getElementById(id);
     const input = $('amtInput');
     const amount = () => Math.max(0, Number(input.value) || 0);
@@ -2411,8 +2542,8 @@
         <div><label for="ffUnit">Measured in</label><select id="ffUnit">${units.map(u => `<option${u === unit ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select></div>
       </div>
       <details class="fold" style="margin-top:16px;"><summary>Fill with help from AI</summary>
-        <div class="metric-sub">1. Write the food name and portion above. 2. Copy the question and ask Claude, Gemini or ChatGPT. 3. Paste the answer here.</div>
-        <button class="btn" id="ffAsk" style="width:100%; margin:10px 0;">Copy question</button>
+        <div class="metric-sub">1. Write the food name and portion above. 2. Tap Ask an AI app and pick Claude, Gemini or ChatGPT. 3. Copy its answer, come back, and tap Paste answer. All boxes fill by themselves.</div>
+        <div class="tile-btns" style="margin:10px 0;"><button class="btn btn-primary" id="ffAsk">Ask an AI app</button><button class="btn" id="ffPaste">Paste answer</button></div>
         <textarea id="ffAnswer" rows="3" aria-label="Answer from AI" placeholder="Paste the answer here"></textarea>
       </details>
       <div class="grid grid-2" style="margin-top:12px;">
@@ -2422,7 +2553,9 @@
         <div class="grid grid-2">${field('ffCarb', 'Carbs (g)', v.carb)}${field('ffFat', 'Fat (g)', v.fat)}${field('ffSoya', 'Soya, dry (g)', v.soya || '')}</div>
       </details>
       <details class="fold" style="margin-top:16px;" ${v.micro ? 'open' : ''}><summary>Vitamins and minerals (optional)</summary>
-        <textarea id="ffMicro" rows="2" aria-label="Vitamins and minerals" placeholder="Calcium 120 mg, B12 0.4 mcg, Fibre 2 g">${esc(v.micro || '')}</textarea>
+        <div class="grid grid-2">${MICROS.map(([name, unit], i) => { const x = readMicro(v.micro).find(m => m.name === name && m.unit === unit); return field('ffM' + i, `${name} (${unit})`, x ? round3(x.n) : ''); }).join('')}</div>
+        <label for="ffMicro" style="margin-top:12px;">Others</label>
+        <textarea id="ffMicro" rows="2" placeholder="Phosphorus 90 mg, Folate 20 mcg">${esc(microText(readMicro(v.micro).filter(x => !isBoxed(x))))}</textarea>
       </details>
       <div class="w-warn" id="ffCheck" role="alert" style="font-size:0.88rem;"></div>
       <div class="sheet-actions">
@@ -2450,15 +2583,30 @@
     $('ffAsk').onclick = async () => {
       const n = $('ffName').value.trim();
       if (!n) return showToast('Enter the food name first');
-      const q = `Give the nutrition of ${n}, exactly ${$('ffAmount').value || 1} ${$('ffUnit').value}. Use a trusted food database. Answer only in this format, numbers only, no ranges:\nCalories: \nProtein (g): \nCarbs (g): \nFat (g): \nVitamins and minerals: Fibre 0 g, Calcium 0 mg, Iron 0 mg, Magnesium 0 mg, Potassium 0 mg, Vitamin D 0 mcg, B12 0 mcg`;
+      const q = `Give the nutrition of ${n}, exactly ${$('ffAmount').value || 1} ${$('ffUnit').value}. Use a trusted food database. Answer only in this format, numbers only, no ranges:\nCalories: \nProtein (g): \nCarbs (g): \nFat (g): \nVitamins and minerals: ${MICROS.map(([name, unit]) => `${name} 0 ${unit}`).join(', ')}`;
+      try { await navigator.clipboard.writeText(q); } catch { /* sharing below may still work */ }
+      if (navigator.share) {
+        try { await navigator.share({ text: q }); return; } catch (e) { if (e.name === 'AbortError') return showToast('The question is copied. You can paste it in any AI app'); }
+      }
       try { await navigator.clipboard.writeText(q); showToast('Question copied. Paste it in your AI app'); }
       catch { $('ffAnswer').value = q; $('ffAnswer').select(); showToast('Copy the marked text'); }
+    };
+    $('ffPaste').onclick = async () => {
+      try { $('ffAnswer').value = await navigator.clipboard.readText(); }
+      catch { $('ffAnswer').focus(); return showToast('Hold the box and choose Paste'); }
+      const a = readAiAnswer($('ffAnswer').value);
+      if (a.cal === null || a.prot === null) return showToast('No numbers found. Copy the whole answer from the AI');
+      $('ffAnswer').dispatchEvent(new Event('input'));
     };
     $('ffAnswer').addEventListener('input', () => {
       const a = readAiAnswer($('ffAnswer').value);
       if (a.cal === null || a.prot === null) return;
       [['ffCal', a.cal], ['ffProt', a.prot], ['ffCarb', a.carb], ['ffFat', a.fat]].forEach(([id, n]) => { if (n !== null) $(id).value = n; });
-      if (a.micro) $('ffMicro').value = a.micro;
+      if (a.micro) {
+        const got = readMicro(a.micro).filter(x => x.n > 0);
+        MICROS.forEach(([name, unit], i) => { const x = got.find(m => m.name === name && m.unit === unit); $('ffM' + i).value = x ? round3(x.n) : ''; });
+        $('ffMicro').value = microText(got.filter(x => !isBoxed(x)));
+      }
       document.querySelectorAll('#sheet details').forEach(d => { if (d.querySelector('#ffCarb, #ffMicro')) d.open = true; });
       check();
       showToast('Numbers filled. Check them, then save');
@@ -2467,9 +2615,10 @@
       const share = ['g', 'ml'].includes($('ffUnit').value) ? 1 : Number($('ffAmount').value) || 1;
       const num = id => Math.max(0, Number($(id).value) || 0);
       const item = { name: fullName(), cal: num('ffCal'), prot: num('ffProt'), carb: num('ffCarb'), fat: num('ffFat'), soya: num('ffSoya') };
-      const micro = readMicro($('ffMicro').value);
+      const others = readMicro($('ffMicro').value);
+      if (!others.length && $('ffMicro').value.trim()) { showToast('Write others like this: Folate 20 mcg'); return null; }
+      const micro = [...MICROS.map(([name, unit], i) => ({ name, unit, n: num('ffM' + i) })).filter(x => x.n), ...others];
       if (micro.length) item.micro = microText(micro.map(x => Object.assign(x, { n: x.n / share })));
-      else if ($('ffMicro').value.trim()) { showToast('Write vitamins like this: Calcium 120 mg, B12 0.4 mcg'); return null; }
       if (!item.name) { showToast('Enter a name'); return null; }
       // "2 pieces have 140 kcal" is stored per piece.
       if (share !== 1) NUTRIENTS.forEach(k => { item[k] = round1(item[k] / share); });
@@ -3708,6 +3857,7 @@
 
   function renderNutrition() {
     renderSlotSelect();
+    renderFoodPlan();
     renderAfterMeal();
     const micro = microTotals(getDay().meals);
     document.getElementById('microCard').hidden = !micro.length;
@@ -3982,6 +4132,10 @@
       return b;
     }));
     const lastMeal = day.meals[day.meals.length - 1];
+    const planned = planItems(day);
+    document.getElementById('wPlanTitle').hidden = !planned.length;
+    document.getElementById('wFoodTitle').hidden = !planned.length;
+    buttons('wPlan', planned.map(p => [`${p.done ? '✓ ' : ''}${p.name}`, p.done, () => togglePlan(p.id)]));
     buttons('wFood', [
       ...(lastMeal ? [[`Undo: ${lastMeal.name}`, false, () => { deleteMeal(getDay().meals.length - 1); showToast('Food removed'); }]] : []),
       ...foodsByUse().map(({ food }) => [food.name, false, () => openWatchAmount(food)])
@@ -4063,13 +4217,54 @@
   }
 
   function saveWatchNumber(field, value) {
-    if (!Number.isFinite(value) || value < 0 || value > field.max) {
-      document.getElementById('wNum_' + field.key).value = getDay().vitals[field.key] || '';
-      return showToast('Check the number');
-    }
+    if (!Number.isFinite(value) || value < 0 || value > field.max) return showToast('Check the number');
     getDay().vitals[field.key] = Math.round(value * 10) / 10;
     persist();
     renderAll();
+  }
+
+  /* Our own number pad: the watch keyboard has no decimal point. */
+  function openPad(field) {
+    const $ = id => document.getElementById(id);
+    const now = getDay().vitals[field.key];
+    let typed = '';
+    const show = () => {
+      $('wPadShow').textContent = typed || (now ? String(now) : '--');
+      $('wPadShow').style.color = typed ? '' : 'var(--muted)';
+      $('wPadSave').hidden = !typed;
+    };
+    $('wPadName').textContent = field.label;
+    $('wPadHint').textContent = field.step < 1 ? 'Use the point, for example ' + (field.key === 'sleepHours' ? '6.5' : '72.4') : '';
+    $('wPadKeys').replaceChildren(...['1', '2', '3', '4', '5', '6', '7', '8', '9', field.step < 1 ? '.' : '', '0', '⌫'].map(k => {
+      const b = document.createElement('button');
+      b.className = 'w-btn';
+      b.textContent = k;
+      if (!k) b.style.visibility = 'hidden';
+      b.setAttribute('aria-label', k === '.' ? 'Point' : k === '⌫' ? 'Delete last' : k);
+      b.onclick = () => {
+        if (k === '⌫') typed = typed.slice(0, -1);
+        else if (k === '.') typed = typed.includes('.') ? typed : (typed || '0') + '.';
+        else if (typed.length < 5 && !/\.\d$/.test(typed)) typed += k;
+        show();
+      };
+      return b;
+    }));
+    $('wPadSave').onclick = () => {
+      const value = Number(typed);
+      if (value > field.max) {
+        // 65 hours of sleep is almost surely 6.5: offer it, but save only after another tap.
+        if (field.step < 1 && value / 10 <= field.max) { typed = String(round1(value / 10)); show(); return showToast(`Did you mean ${typed}? Then tap Save`); }
+        return showToast(`At most ${field.max}`);
+      }
+      if (!value) return showToast('Enter a number');
+      saveWatchNumber(field, value);
+      showToast('Saved');
+      history.back();
+    };
+    $('wPadClear').hidden = !now;
+    $('wPadClear').onclick = () => { saveWatchNumber(field, 0); showToast('Removed'); history.back(); };
+    show();
+    openPane('wPanePad');
   }
 
   const numberOrder = () => {
@@ -4188,16 +4383,15 @@
         const wrap = document.createElement('div');
         wrap.innerHTML = `<div class="w-title">${field.label}</div><div class="w-step">
           <button class="w-btn" aria-label="${field.label}: less">−</button>
-          <input type="number" inputmode="decimal" step="${field.step}" aria-label="${field.label}" />
+          <button class="w-val" aria-label="Type or remove: ${field.label}"></button>
           <button class="w-btn" aria-label="${field.label}: more">+</button></div>`;
-        const [less, more] = wrap.querySelectorAll('button');
-        const input = wrap.querySelector('input');
+        const [less, input, more] = wrap.querySelectorAll('button');
         input.id = 'wNum_' + field.key;
         // The first tap brings up the last known number, the next ones change it.
         const nudge = d => saveWatchNumber(field, getDay().vitals[field.key] ? Number(getDay().vitals[field.key]) + d : lastKnown(field));
         less.onclick = () => nudge(-field.step);
         more.onclick = () => nudge(field.step);
-        input.onchange = () => saveWatchNumber(field, Number(input.value));
+        input.onclick = () => openPad(field);
         box.appendChild(wrap);
       });
     }
@@ -4206,9 +4400,7 @@
     WATCH_NUMBERS.forEach(field => {
       const input = document.getElementById('wNum_' + field.key);
       input.closest('.w-step').parentElement.style.order = numberOrder().indexOf(field.key);
-      if (document.activeElement === input) return;
-      input.value = day.vitals[field.key] || '';
-      input.placeholder = '--';
+      input.textContent = day.vitals[field.key] || '--';
     });
   }
 
@@ -4337,6 +4529,10 @@
     keepAwake(60);
     ['pointerdown', 'touchstart'].forEach(e => document.addEventListener(e, () => keepAwake(60), { passive: true }));
     let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      document.documentElement.classList.toggle('scrolled', scrollY > innerWidth * 0.06);
+      if (scrollX) scrollTo(0, scrollY);
+    }, { passive: true });
     document.addEventListener('scroll', () => { if (Date.now() - lastScroll > 3000) { lastScroll = Date.now(); keepAwake(60); } }, { passive: true, capture: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(60); });
   }
