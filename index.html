@@ -625,13 +625,17 @@
     .w-sub { font-size: 0.8rem; color: var(--muted); }
     .w-mini { display: flex; gap: 1.1rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--muted); }
     .w-mini b { display: block; font-size: 1.05rem; color: var(--text); }
-    .w-face .w-steps { font-size: 2.1rem; }
-    .w-face .w-mini { margin-top: 0.3rem; }
-    .w-face .w-mini b { font-size: 1.3rem; line-height: 1.15; }
-    .w-face .w-mini > span:first-child b { color: var(--accent); }
-    .w-small { font-size: 0.72rem; margin-top: 0.25rem; }
-    .w-face .w-two { width: 8.6rem; margin-top: 0.45rem; gap: 0.4rem; }
-    .w-face .w-btn { min-height: 2.6rem; }
+    .w-walk { font-size: 0.95rem; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .w-face .w-steps { font-size: 1.9rem; }
+    /* Four numbers, each with its own colour and nothing beside it, so one look is enough. */
+    .w-face .w-mini { display: grid; grid-template-columns: repeat(2, 5.55rem); justify-content: center; gap: 0.28rem 0.35rem; margin-top: 0.25rem; font-size: 0.85rem; font-weight: 700; line-height: 1.1; }
+    .w-face .w-mini > span { background: #141a26; border-radius: 0.8rem; padding: 0.22rem 0.1rem 0.18rem; white-space: nowrap; }
+    .w-face .w-mini b { font-size: 1.4rem; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .w-face .w-mini small { font-size: 0.75rem; font-weight: 700; letter-spacing: 0; color: #fff; }
+    .w-eaten { color: #4df0b8; } .w-left { color: #fff; } .w-prot { color: #8fd0ff; } .w-burn { color: #ffc266; }
+    .w-face .w-mini .over { color: #ff9b9b; }
+    .w-face .w-two { width: 8.2rem; margin-top: 0.35rem; margin-bottom: 0.35rem; gap: 0.4rem; }
+    .w-face .w-btn { min-height: 2.25rem; }
     .w-body { padding: 0 1.1rem 4.5rem; }
     .w-title { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
     .w-big { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; font-variant-numeric: tabular-nums; }
@@ -649,7 +653,10 @@
     #wPadKeys .w-btn { min-height: 2.7rem; font-size: 1.2rem; }
     .w-step .w-btn { margin: 0; padding: 0; font-size: 1.4rem; }
     .w-step input, #wSecret { text-align: center; font-size: 1.2rem; font-weight: 700; padding: 0.6rem 0.1rem; border-radius: 0.8rem; }
-    .w-btn.go { background: var(--accent); color: #051b12; }
+    .w-btn.go { background: #0b7d5c; color: #fff; }
+    /* Outdoors a watch needs brighter small text; white on dark green also stays readable where the browser changes dark letters. */
+    html.watch, body.watch-screen { --muted: #d6dde9; }
+    body.watch-screen .btn-primary { background: #0b7d5c; color: #fff; border-color: transparent; }
     .w-btn.stop { background: var(--red-dim); color: #fca5a5; }
     .w-btn.on { background: var(--accent-dim); color: var(--accent); }
     .w-btn:active { transform: scale(0.97); }
@@ -674,6 +681,12 @@
     body.watch-screen:not(.watch) header { position: static; justify-content: center; padding-top: 26px; }
     body.watch-screen:not(.watch) .brand span:last-child { display: none; }
     body.watch-screen:not(.watch) .bottom-nav { position: static; }
+    /* On the round screen the ring stands above the numbers, so the edge cuts nothing off. */
+    body.watch-screen:not(.watch) .hero { grid-template-columns: minmax(0, 1fr); }
+    body.watch-screen:not(.watch) .hero .ring { width: 132px; justify-self: center; }
+    body.watch-screen:not(.watch) .hero-list { padding: 0 8px; gap: 16px; }
+    body.watch-screen:not(.watch) .hl { font-size: 0.95rem; }
+    body.watch-screen:not(.watch) .hl b { font-size: 1.15rem; }
     body.watch-screen:not(.watch) .nav-btn span:not(.icon) { display: none; }
     body.watch-screen:not(.watch) { padding-bottom: 50px; overflow-x: hidden; }
   </style>
@@ -701,10 +714,11 @@
   <div class="w-face">
     <svg class="w-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58"/><circle id="wStepsRing" class="on" cx="60" cy="60" r="58" pathLength="100" stroke-dasharray="0 100"/></svg>
     <div class="w-date" id="wDate"></div>
-    <div id="wSteps" class="w-steps">0</div>
-    <div class="w-sub" id="wStepsSub"></div>
-    <div class="w-mini"><span><b id="wEatenMini"></b>kcal eaten</span><span><b id="wLeftMini"></b><span id="wLeftWord">left</span></span></div>
-    <div class="w-sub w-small"><span id="wProtMini"></span> protein, <span id="wBurnMini"></span> kcal burned</div>
+    <div class="w-walk"><span id="wSteps" class="w-steps">0</span> <span id="wStepsSub">steps</span></div>
+    <div class="w-mini">
+      <span class="w-eaten">kcal eaten<b id="wEatenMini"></b></span><span class="w-left"><span id="wLeftWord">kcal left</span><b id="wLeftMini"></b></span>
+      <span class="w-prot">protein<b><span id="wProtMini"></span><small id="wProtGoal"></small></b></span><span class="w-burn">kcal burned<b id="wBurnMini"></b></span>
+    </div>
     <div class="w-two">
       <button class="w-btn" onclick="openPane('wPaneWater')">Water</button>
       <button class="w-btn go" onclick="openPane('wPaneFood')">Food</button>
@@ -1496,6 +1510,13 @@
 
   const DEFAULT_TARGETS = { calories: 2200, protein: 140, carbs: 220, fats: 65, steps: 10000, water: 3.5, fastHours: 14 };
 
+  /* The stamp of all targets together says something about a single one only if it is older than the stamps per target:
+     otherwise it was set by another change, such as the Hevy plan arriving on a device that was just connected. */
+  function oldStamp(stamps) {
+    const all = stamps.targets || 0;
+    return all > Math.max(0, ...Object.keys(stamps).filter(k => k.startsWith('t:')).map(k => stamps[k])) ? all : 0;
+  }
+
   function mergeRemote(remote) {
     const localNewer = remote.schema !== 2 && state.lastUpdated > (remote.lastUpdated || 0);
     const rs = remote.stamps || {};
@@ -1503,8 +1524,13 @@
     const mineT = state.targets, theirsT = remote.targets;
     const targets = theirsT && Object.fromEntries([...new Set([...Object.keys(mineT), ...Object.keys(theirsT)])].map(k => {
       const a = state.stamps['t:' + k] || 0, b = rs['t:' + k] || 0;
-      const [x, y] = a !== b ? [a, b] : [state.stamps.targets || 0, rs.targets || 0];
-      return [k, pick(mineT[k], theirsT[k], x, y, v => same(v, DEFAULT_TARGETS[k]), localNewer)];
+      const [x, y] = a || b ? [a, b] : [oldStamp(state.stamps), oldStamp(rs)];
+      // Neither side ever changed it: the starting value of a new device never replaces a real one.
+      const plain = v => same(v, DEFAULT_TARGETS[k]);
+      if (!a && !b && k in mineT && k in theirsT && plain(mineT[k]) !== plain(theirsT[k])) return [k, plain(mineT[k]) ? theirsT[k] : mineT[k]];
+      // From now on this target has its own stamp, so an old device cannot bring an old value back.
+      if (!a && !b && Math.max(x, y)) state.stamps['t:' + k] = Math.max(x, y);
+      return [k, pick(mineT[k], theirsT[k], x, y, plain, localNewer)];
     }));
     SYNC_SECTIONS.forEach(k => {
       if (k === 'targets') { if (targets) state.targets = clone(targets); return; }
@@ -5188,15 +5214,15 @@
     const set = (id, text) => { document.getElementById(id).textContent = text; };
     set('wDate', new Date(currentDate + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }));
     set('wSteps', (day.vitals.steps || 0).toLocaleString());
-    set('wStepsSub', `of ${t.steps.toLocaleString()} steps`);
     setRing('wStepsRing', percent(day.vitals.steps, t.steps));
     const left = Math.round(t.calories) - Math.round(macros.cal);
     set('wEatenMini', Math.round(macros.cal).toLocaleString());
     set('wLeftMini', Math.abs(left).toLocaleString());
-    set('wLeftWord', left >= 0 ? 'left' : 'over');
-    document.getElementById('wLeftMini').style.color = left >= 0 ? '' : 'var(--red)';
-    set('wProtMini', `${Math.round(macros.prot)} g`);
-    set('wBurnMini', day.vitals.activeCal ? Math.round(day.vitals.activeCal) : '--');
+    set('wLeftWord', left >= 0 ? 'kcal left' : 'kcal over');
+    document.getElementById('wLeftMini').className = left >= 0 ? '' : 'over';
+    set('wProtMini', Math.round(macros.prot));
+    set('wProtGoal', `/${t.protein} g`);
+    set('wBurnMini', day.vitals.activeCal ? Math.round(day.vitals.activeCal).toLocaleString() : '--');
     set('wWater', `${((day.vitals.waterMl || 0) / 1000).toFixed(2)} L`);
     set('wWaterGoal', `of ${t.water} L`);
     set('wSleep', hoursText(day.vitals.sleepHours));
