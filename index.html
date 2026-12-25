@@ -17,21 +17,21 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0a0b0d;
-      --surface: #14161a;
-      --surface-2: #1e2126;
-      --border: #282c33;
+      --bg: #090b10;
+      --surface: #131720;
+      --surface-2: #1f2531;
+      --border: #272e3b;
       --text: #f4f4f8;
-      --muted: #9aa0ab;
-      --accent: #00e5a0;
-      --accent-dim: rgba(0, 229, 160, 0.14);
-      --blue: #3b82f6;
+      --muted: #a4adbd;
+      --accent: #2ee6a8;
+      --accent-dim: rgba(46, 230, 168, 0.14);
+      --blue: #4da3ff;
       --blue-dim: rgba(59, 130, 246, 0.15);
-      --amber: #f59e0b;
+      --amber: #ffb547;
       --amber-dim: rgba(245, 158, 11, 0.15);
       --red: #ef4444;
       --red-dim: rgba(239, 68, 68, 0.15);
-      --purple: #a855f7;
+      --purple: #a78bfa;
       --radius: 20px;
     }
 
@@ -208,7 +208,7 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
-    .pill.green { background: var(--accent-dim); color: var(--accent); border-color: rgba(0,229,160,0.3); }
+    .pill.green { background: var(--accent-dim); color: var(--accent); border-color: rgba(46,230,168,0.3); }
     .pill.amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,158,11,0.3); }
     .pill.red { background: var(--red-dim); color: var(--red); border-color: rgba(239,68,68,0.3); }
 
@@ -363,7 +363,7 @@
     .food-main:focus-visible, .round:focus-visible { outline: 2px solid var(--accent); }
     .slot-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; font-size: 0.88rem; font-weight: 600; }
     .slot-head:first-child { margin-top: 0; }
-    #sheet { width: 100%; max-width: 520px; margin: auto auto 0; max-height: 88vh; border: none; border-radius: 24px 24px 0 0; background: var(--surface); color: var(--text); padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
+    #sheet { width: 100%; max-width: 520px; margin: auto auto 0; max-height: 88vh; border: none; border-radius: 24px 24px 0 0; background: var(--surface); color: var(--text); padding: 0 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
     #sheet::backdrop { background: rgba(0, 0, 0, 0.65); }
     #sheet h2 { font-size: 1.15rem; margin-bottom: 14px; overflow-wrap: anywhere; }
     .amount { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; align-items: center; }
@@ -374,18 +374,48 @@
     .sheet-actions .btn { flex: 1; min-height: 48px; border-radius: 24px; }
     .chips { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .chips .btn { flex: 1; min-height: 40px; }
-    #foodChips .btn, #sfGroups .btn { flex: none; border-radius: 999px; padding: 0 16px; }
-    .supp-tick { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; flex: none; }
+    #sfGroups .btn { flex: none; border-radius: 999px; padding: 0 16px; }
+    .supp-tick { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; flex: none; }
     .supp-row { display: flex; align-items: center; border-bottom: 1px solid var(--border); }
     .supp-row:last-child { border-bottom: none; }
-    .supp-main { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: center; }
+    .supp-check { flex: none; align-self: stretch; width: 50px; min-height: 56px; padding: 0; background: none; border: none; color: var(--text); font: inherit; cursor: pointer; }
+    .supp-check:focus-visible { outline: 2px solid var(--accent); }
+    #careToday:not([hidden]) { padding-bottom: 6px; }
+    #careToday .card-title { margin-bottom: 4px; }
+    .wk-row { display: grid; grid-template-columns: 58px 1fr 74px; gap: 12px; align-items: center; min-height: 32px; font-size: 0.85rem; }
+    #sheet:focus { outline: none; }
+    .wk-row .progress-track { margin: 0; }
+    .wk-row b { text-align: right; font-variant-numeric: tabular-nums; }
+    .lines { padding: 4px 16px; }
+    .line { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 8px 0; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; list-style: none; }
+    .line::-webkit-details-marker { display: none; }
+    .lines > .line:last-child { border-bottom: none; }
+    .line > span:first-child { flex: none; color: var(--muted); font-weight: 500; }
+    .line > span:last-child { margin-left: auto; min-width: 0; text-align: right; }
+    .line b { display: block; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .line small { display: block; font-size: 0.78rem; color: var(--muted); }
+    .line small:empty { display: none; }
+    .line::after { content: ''; flex: none; width: 7px; height: 7px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); margin-right: 3px; }
+    #restStop:disabled { opacity: 0.4; }
+    .line-fold > .line::after { transform: rotate(135deg); }
+    .line-fold[open] > .line { border-bottom: none; }
+    .line-fold[open] > .line::after { transform: rotate(-45deg); }
+    .line-fold .weight-tile { padding: 0 0 14px; border-bottom: 1px solid var(--border); }
+    .line:focus-visible { outline: 2px solid var(--accent); }
+    .trend-pick, .timer-btns { display: flex; gap: 8px; }
+    .trend-pick { margin-bottom: 10px; }
+    .trend-pick select { flex: 1; min-width: 0; }
+    .timer-btns .btn { flex: 1; min-height: 46px; padding: 0 4px; border-radius: 23px; }
+    .supp-more { flex: none; color: var(--muted); font-size: 1.3rem; padding: 0 4px; pointer-events: none; }
+    .sheet-top { position: sticky; top: 0; z-index: 3; margin: 0 -18px 6px; padding: 8px 10px 4px; background: var(--surface); }
+    .sheet-top button { min-height: 44px; padding: 0 12px 0 8px; background: none; border: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
     .supp-edit { flex: none; background: none; border: none; color: var(--muted); font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 4px 0 12px; cursor: pointer; }
     .group-name { background: none; border: none; color: var(--text); font: inherit; min-height: 36px; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 5px; }
     .after-meal strong, .after-meal span { display: block; }
     .after-meal span { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
     .after-meal[hidden] { display: none; }
     #sxTip[hidden] { display: none; }
-    #careItems .food-main > span, #hairToday div > span, #hairNote span, #hairMeds span, #hairQs span, #hairAbout span, #doctorList span, #healthInfo span, #testList span, #careNow .supp-main div > span, .supp-main div > .supp-due { display: block; white-space: pre-line; }
+    #careItems .food-main > span, #hairToday div > span, #hairNote span, #hairMeds span, #hairQs span, #hairAbout span, #doctorList span, #healthInfo span, #testList span, #careNow .supp-main div > span, #careToday .supp-main div > span, .supp-main div > .supp-due { display: block; white-space: pre-line; }
     #visitCard[hidden], #reviewCard[hidden] { display: none; }
     .spark { width: 84px; height: 30px; flex: none; }
     .spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
@@ -435,12 +465,54 @@
     .rp-row b > i { display: block; height: 6px; border-radius: 3px; background: #e6e9ed; margin-top: 5px; overflow: hidden; }
     .rp-row b > i > i { display: block; height: 100%; background: #0a8f72; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     #sheet:has(.report) { max-width: 760px; }
-    @media print {
+/* Buttons. The green one is the main action of a page, all others stay quiet. */
+    .btn { font-family: inherit; font-weight: 600; letter-spacing: 0.005em; border-radius: 999px; background: linear-gradient(180deg, #262d3b, #1c222d); border: 1px solid #323a49; color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35); transition: transform 0.12s ease, filter 0.12s ease; }
+    .btn:not(.btn-sm) { min-height: 46px; }
+    a.btn, label.btn { display: inline-flex !important; align-items: center; justify-content: center; }
+    .btn-primary { background: linear-gradient(180deg, #45f0b7, #1fd598); border-color: transparent; color: #04211a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(46, 230, 168, 0.18); }
+    .btn-danger { background: rgba(239, 68, 68, 0.13); border-color: rgba(239, 68, 68, 0.32); color: #ffa3a3; box-shadow: none; }
+    .btn:active, .round:active, .supp-check:active .supp-tick { transform: scale(0.95); filter: brightness(1.18); }
+    .line:active, .food-main:active { opacity: 0.65; }
+    .round { transition: transform 0.12s ease; }
+    .supp-tick { transition: transform 0.12s ease, background 0.15s ease; }
+    .menu .btn { border-radius: 16px; }
+    .btn-water { background: rgba(77, 163, 255, 0.14); border-color: rgba(77, 163, 255, 0.3); color: #a9d2ff; }
+    .card { background: linear-gradient(180deg, #151a24, #11151d); }
+    #foodChips:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    #foodChips .food-tile { display: block; min-height: 56px; padding: 8px 14px; border-radius: 16px; text-align: left; }
+    .food-tile strong { display: block; font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .food-tile small { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+    #foodChips .food-tile.on { background: rgba(46, 230, 168, 0.12); border-color: rgba(46, 230, 168, 0.55); }
+    .food-tile.on small { color: var(--accent); }
+    .round.on { background: var(--accent); color: #04211a; font-size: 1.1rem; }
+    #foodTray:not([hidden]) { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .tray-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px 74px 40px; gap: 6px; align-items: center; min-height: 60px; }
+    .tray-row .round { width: 40px; height: 40px; font-size: 1.2rem; color: var(--text); }
+    .tray-row strong { display: block; font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
+    .tray-row span { font-size: 0.78rem; color: var(--muted); }
+    .tray-row label { display: flex; align-items: center; gap: 3px; margin: 0; }
+    .tray-row input { min-width: 0; padding: 8px 4px; text-align: center; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
+    .tray-row input::-webkit-inner-spin-button { display: none; }
+    #trayAdd { width: 100%; margin-top: 8px; min-height: 50px; }
+    .sync-card { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 16px; }
+    .sync-card svg { display: block; width: 40px; height: 40px; padding: 9px; border-radius: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: var(--accent-dim); }
+    .sync-card #fbStatus { font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
+    .sync-card .pill { background: none; border: none; padding: 0; font-weight: 500; }
+    .line-fold > .line-body { padding: 2px 0 16px; }
+    .line-fold[open]:not(:last-child) > .line-body { border-bottom: 1px solid var(--border); }
+    .lines > .line-fold:last-child > .line { border-bottom: none; }
+    .line-body .btn:not(.btn-sm) { min-height: 46px; }
+    /* Each subject keeps one colour everywhere: food amber, water blue, workout violet, supplements green. */
+    .line svg { flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in srgb, currentColor 15%, transparent); }
+    .line > span.line-name:first-child { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 600; }
+    .line b { font-size: 1rem; }
+
+        @media print {
       body > *:not(#sheet) { display: none !important; }
       html, body, #sheet { background: #fff !important; }
       #sheet { position: static; max-width: none !important; max-height: none; overflow: visible; padding: 0; margin: 0; }
       #sheet::backdrop { display: none; }
-      #sheet .sheet-actions, .rp-chips { display: none; }
+      #sheet .sheet-actions, .rp-chips, .sheet-top { display: none; }
       .report { padding: 0; }
     }
 
@@ -560,7 +632,7 @@
 
 <div id="toast"></div>
 
-<dialog id="sheet"><div id="sheetBody"></div></dialog>
+<dialog id="sheet" tabindex="-1" autofocus><div class="sheet-top"><button type="button" onclick="history.back()"><span aria-hidden="true">‹</span> Back</button></div><div id="sheetBody"></div></dialog>
 
 <!-- Shown only on a watch-sized screen -->
 <section id="watchView">
@@ -736,55 +808,39 @@
         <div class="tile-name">Water</div>
         <div class="tile-val"><span id="dashWater">0</span><small> / <span id="dashWaterGoal">3.5 L</span></small></div>
         <div class="progress-track"><div id="dashWaterBar" class="progress-fill" style="background:var(--blue);"></div></div>
-        <div class="tile-btns"><button class="btn" onclick="addWater(250)">+250</button><button class="btn" onclick="addWater(500)">+500</button></div>
+        <div class="tile-btns"><button class="btn btn-water" onclick="addWater(250)">+250</button><button class="btn btn-water" onclick="addWater(500)">+500</button></div>
       </div>
       <div class="card">
         <div class="tile-name"><span id="fastStatusPill">Fasting</span></div>
-        <div class="tile-val" id="fastTimerDisplay">00:00:00</div>
+        <div class="tile-val" id="fastTimerDisplay">Off</div>
         <div class="progress-track"><div id="fastBar" class="progress-fill" style="width:0%; background:var(--blue);"></div></div>
         <div class="tile-btns"><button id="fastToggleBtn" class="btn btn-primary" onclick="toggleFast()">Start fast</button></div>
         <div class="metric-sub" id="fastMetaText"></div>
       </div>
-      <div class="card weight-tile">
-        <div>
-          <div class="tile-name">Weight, 7-day average</div>
-          <div class="tile-val" id="dashWeightAvg">--</div>
-          <div class="metric-sub" id="dashWeightNote"></div>
-        </div>
-        <div><label for="dashWeight" id="dashWeightLabel">Today (kg)</label><input id="dashWeight" type="number" inputmode="decimal" step="0.1" onchange="saveWeight(this.value)" /></div>
-      </div>
-      <button class="card tile-link" onclick="switchTab('vitals')">
-        <span class="tile-name">Sleep</span>
-        <span class="tile-val" id="dashSleepHrs">--</span>
-        <span class="metric-sub">Score <span id="dashSleepScore">--</span></span>
-      </button>
-      <button class="card tile-link" onclick="switchTab('vitals')">
-        <span class="tile-name">Energy score</span>
-        <span class="tile-val" id="dashEnergy">--</span>
-        <span class="metric-sub">Vascular <span id="dashVascular">Optimal</span></span>
-      </button>
-      <button class="card tile-link" onclick="switchTab('workouts')">
-        <span class="tile-name">Workout</span>
-        <span class="tile-val" id="dashWorkoutSource">Day 1</span>
-        <span class="metric-sub" id="dashWorkoutSummary"></span>
-      </button>
-      <button class="card tile-link" onclick="switchTab('vitals')">
-        <span class="tile-name">Supplements</span>
-        <span class="tile-val" id="dashSuppCount">0/0</span>
-        <span class="metric-sub" id="dashSuppNext"></span>
-      </button>
+    </div>
+
+    <div class="card lines">
+      <button class="line" onclick="switchTab('vitals'); document.getElementById('foldSupp').open = true"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><path d="M10.500 20.500a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.500 8.500l7 7"/></svg>Supplements</span><span><b id="dashSuppCount">0/0</b><small id="dashSuppNext"></small></span></button>
+      <button class="line" onclick="switchTab('workouts')"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--purple)"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Workout</span><span><b id="dashWorkoutSource">Day 1</b><small id="dashWorkoutSummary"></small></span></button>
+      <details class="line-fold" id="weightRow">
+        <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#5eead4"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5 5 0 0 1 8 0M12 13l1.500-3"/></svg>Weight</span><span><b id="dashWeightAvg">--</b><small>7-day average</small></span></summary>
+        <div class="weight-tile"><div class="metric-sub" id="dashWeightNote"></div>
+          <div><label for="dashWeight" id="dashWeightLabel">Today (kg)</label><input id="dashWeight" type="number" inputmode="decimal" step="0.1" onchange="saveWeight(this.value)" /></div></div>
+      </details>
+      <button class="line" onclick="openWatchNumber('sleep')"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#8ea2ff"><path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/></svg>Sleep</span><span><b id="dashSleepHrs">--</b><small id="dashSleepScore"></small></span></button>
+      <button class="line" onclick="openWatchNumber('energy')"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--amber)"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Energy score</span><span><b id="dashEnergy">--</b><small id="dashVascular"></small></span></button>
     </div>
 
     <!-- 7-Day Analytics Chart -->
-    <div class="card">
-      <div class="card-title">
-        <span>Trends</span>
-        <select id="chartRangeSelect" aria-label="Period" onchange="renderTrendChart()" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+    <details class="card fold" id="foldTrends">
+      <summary>Trends<span class="metric-sub">Graphs</span></summary>
+      <div class="trend-pick">
+        <select id="chartRangeSelect" aria-label="Period" onchange="renderTrendChart()">
           <option value="7">7 days</option>
           <option value="30">30 days</option>
           <option value="year">12 months</option>
         </select>
-        <select id="chartMetricSelect" aria-label="What to show" onchange="renderTrendChart()" style="width:auto; max-width:132px; padding:4px 8px; font-size:0.78rem;">
+        <select id="chartMetricSelect" aria-label="What to show" onchange="renderTrendChart()">
           <option value="steps">Steps</option>
           <option value="protein">Protein (g)</option>
           <option value="calories">Calories eaten</option>
@@ -804,11 +860,11 @@
       <div style="height: 210px; position: relative;">
         <canvas id="trendChart"></canvas>
       </div>
-    </div>
+    </details>
 
     <div id="syncCard" class="row space-between">
       <div><span id="dashHcBadge" class="pill amber">Auto-sync</span> <span id="dashHcTime" class="metric-sub"></span></div>
-      <button class="btn btn-sm" onclick="pullFromWorker(true)">Sync now</button>
+      <button class="btn btn-sm" id="dashSyncNow" onclick="pullFromWorker(true)">Sync now</button>
     </div>
     </div>
   </section>
@@ -833,16 +889,16 @@
     <div class="card">
       <div class="card-title">
         <span>Add food</span>
-        <select id="quickMealSlot" aria-label="Meal" style="width:auto; padding:6px 10px;" onchange="if (this.value === EDIT_MEALS) { renderSlotSelect(); openMealSlots(); } else slotChosen = Date.now();"></select>
+        <select id="quickMealSlot" aria-label="Meal" style="width:auto; padding:6px 10px;" onchange="if (this.value === EDIT_MEALS) { renderSlotSelect(); openMealSlots(); } else { slotChosen = Date.now(); renderTray(); }"></select>
       </div>
       <input id="foodSearch" type="search" autocomplete="off" placeholder="Search or type a new food" aria-label="Search food" oninput="renderFoodList()" />
-      <div id="foodChips" class="chips"></div>
       <div id="foodList"></div>
+      <div id="foodChips"></div>
+      <div id="foodTray" hidden></div>
       <div class="tile-btns">
         <button class="btn" id="foodAllBtn" onclick="showAllFoods = !showAllFoods; renderFoodList()"></button>
         <button class="btn" onclick="openFoodForm(null)">New food</button>
       </div>
-      <button class="btn" style="width:100%; margin-top:8px;" onclick="openFoodTop()">Choose foods on top</button>
     </div>
     </div>
     <div class="col">
@@ -866,20 +922,46 @@
       <div class="metric-sub" style="margin-top:8px;">Counts only foods where you filled these in.</div>
     </details>
 
-    <button class="btn" style="width:100%;" onclick="openMealRules()">After-meal reminder</button>
+    <details class="card fold">
+      <summary>Food options<span class="metric-sub">Favourites, meals, reminder</span></summary>
+      <div class="menu">
+        <button class="btn" onclick="openFoodTop()">Choose foods on top</button>
+        <button class="btn" onclick="openMealSlots()">Meal names and order</button>
+        <button class="btn" onclick="openMealRules()">After-meal reminder</button>
+      </div>
+    </details>
     </div>
   </section>
 
   <!-- ==================== TAB 3: WORKOUTS ==================== -->
   <section id="tab-workouts" class="tab-panel">
     <div class="col">
+    <details class="card fold" id="planCard" hidden>
+      <summary><span id="planTitle"></span><span id="planState" class="metric-sub"></span></summary>
+      <div id="planChoose"></div>
+      <div id="planList"></div>
+      <div class="tile-btns" id="planButtons"><a id="openHevy" class="btn btn-primary" style="text-align:center; text-decoration:none;" href="https://hevy.com/" target="_blank" rel="noopener noreferrer">Open Hevy</a><button class="btn" onclick="openOrder('plan')">Change order</button></div>
+    </details>
     <div class="card">
       <div class="card-title">
-        <span>Today's workout and rest timer</span>
+        <span>Rest timer</span>
         <span id="restTimerDisplay" class="pill green" style="font-size:0.88rem;">Ready</span>
       </div>
-      <div class="row space-between" style="margin-bottom:10px;">
-        <select id="splitSelect" onchange="applySplitLabel()" style="flex:1; min-width:180px;">
+      <div class="timer-btns">
+        <button class="btn" onclick="startRestTimer(60)">60s</button>
+        <button class="btn" onclick="startRestTimer(90)">90s</button>
+        <button class="btn" onclick="startRestTimer(120)">2m</button>
+        <button class="btn" id="restStop" disabled onclick="stopRestTimer()">Stop</button>
+      </div>
+    </div>
+
+    </div>
+    <div class="col">
+    <div id="workoutListContainer"></div>
+    <details class="card fold" id="foldManual">
+      <summary>Add by hand<span class="metric-sub">Without Hevy</span></summary>
+      <div id="splitSlot">
+        <select id="splitSelect" aria-label="Workout of the day" onchange="applySplitLabel()" style="width:100%; margin-bottom:12px;">
           <option value="Day 1 — Chest & Triceps">Day 1 — Chest & Triceps</option>
           <option value="Day 2 — Back & Biceps">Day 2 — Back & Biceps</option>
           <option value="Day 3 — Legs & Shoulders">Day 3 — Legs & Shoulders</option>
@@ -888,59 +970,42 @@
           <option value="Day 6 — Legs & Shoulders (Strength)">Day 6 — Legs & Shoulders (Strength)</option>
           <option value="Rest / Active Recovery">Rest / Active Recovery</option>
         </select>
-        <div class="row">
-          <button class="btn btn-sm" onclick="startRestTimer(60)">60s</button>
-          <button class="btn btn-sm" onclick="startRestTimer(90)">90s</button>
-          <button class="btn btn-sm" onclick="startRestTimer(120)">2m</button>
-          <button class="btn btn-sm btn-danger" onclick="stopRestTimer()">Stop</button>
-        </div>
       </div>
-
       <div class="row">
         <input id="newExerciseName" placeholder="Add exercise (e.g., Incline Dumbbell Press)" style="flex:1;" />
         <button class="btn btn-primary" onclick="addExercise()">+ Exercise</button>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>Hevy Cloud Sync</span>
-        <button class="btn btn-sm btn-blue" onclick="syncFromHevy(true)">Sync Now</button>
-      </div>
+    </details>
+    <details class="card fold">
+      <summary>Hevy sync<span class="metric-sub">By itself</span></summary>
       <div id="hevyStatus" class="metric-sub">Checking Hevy...</div>
-    </div>
-    </div>
-    <div class="col">
-    <div class="card" id="planCard" hidden>
-      <div class="card-title"><span id="planTitle"></span><span id="planState" class="metric-sub"></span></div>
-      <div id="planList"></div>
-      <div class="tile-btns" id="planButtons"><a id="openHevy" class="btn btn-primary" style="text-align:center; text-decoration:none;" href="https://hevy.com/" target="_blank" rel="noopener noreferrer">Open Hevy</a><button class="btn" onclick="openOrder('plan')">Change order</button></div>
-    </div>
-    <div id="workoutListContainer"></div>
+      <button class="btn" style="width:100%; margin-top:10px;" onclick="syncFromHevy(true)">Sync now</button>
+    </details>
     </div>
   </section>
 
   <!-- ==================== TAB 4: VITALS & SUPPLEMENTS ==================== -->
   <section id="tab-vitals" class="tab-panel">
     <div class="col">
-    <div class="card">
-      <div class="card-title"><span>Supplements</span><span id="suppCount" class="metric-sub"></span></div>
+    <details class="card fold" id="foldSupp">
+      <summary>Supplements<span id="suppCount" class="metric-sub"></span></summary>
       <div id="supplementsContainer"></div>
       <div class="tile-btns">
         <button class="btn btn-primary" onclick="openSuppForm(null)">Add supplement</button>
         <button class="btn" onclick="openGroups()">Groups</button>
       </div>
       <button class="btn" style="width:100%; margin-top:8px;" onclick="openOrder('supp')">Change order</button>
-    </div>
+    </details>
 
-    <details class="card fold">
+    <details class="card fold" id="foldCare">
       <summary>Personal care<span id="careText" class="metric-sub"></span></summary>
+      <div id="careToday"></div>
       <div id="careItems"></div>
       <div class="tile-btns"><button class="btn btn-primary" onclick="openCareForm(null)">Add item</button><button class="btn" onclick="openCareSlots()">Sessions</button></div>
     </details>
     </div>
     <div class="col">
-    <details class="card fold">
+    <details class="card fold" id="foldHair">
       <summary>Hair and scalp<span id="hairText" class="metric-sub"></span></summary>
       <div class="metric-sub" style="margin-bottom:8px;">1 is none, 5 is a lot</div>
       <div id="hairSigns"></div>
@@ -1027,15 +1092,15 @@
   <!-- ==================== TAB 5: SYNC & SETTINGS ==================== -->
   <section id="tab-settings" class="tab-panel">
     <div class="col">
-    <div class="card">
-      <div class="card-title"><span>Sync</span><span id="settingsHcPill" class="pill amber">Auto-Sync Active</span></div>
-      <div id="fbStatus" class="metric-sub" style="margin-bottom:8px; color:var(--text);">Not connected</div>
-      <div class="metric-sub" style="margin-bottom:12px;">Everything syncs by itself. Use the button only if you are in a hurry.</div>
+    <div class="card sync-card">
+      <span class="sync-ico"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></span>
+      <div><div id="fbStatus">Not connected</div><span id="settingsHcPill" class="pill amber">Auto-Sync Active</span></div>
       <button class="btn" onclick="pullFromWorker(true)">Sync now</button>
     </div>
-
-    <details class="card fold">
-      <summary>Daily targets<span id="targetsText" class="metric-sub"></span></summary>
+    <div class="card lines">
+      <details class="line-fold">
+        <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Daily targets</span><span><small id="targetsText"></small></span></summary>
+        <div class="line-body">
       <div class="grid grid-2">
         <div><label>Calories (kcal)</label><input id="setCal" type="number" /></div>
         <div><label>Protein (g)</label><input id="setProt" type="number" /></div>
@@ -1046,26 +1111,41 @@
         <div><label>Height (cm)</label><input id="setHeight" type="number" /></div>
         <div><label>Water Goal (Liters)</label><input id="setWater" type="number" step="0.1" /></div>
       </div>
-      <button class="btn btn-primary" style="margin-top:12px;" onclick="saveTargets()">Save Targets</button>
-    </details>
-
-    <details class="card fold">
-      <summary>Backup</summary>
-      <div class="row">
-        <button class="btn" onclick="exportBackup()">Export JSON Backup</button>
-        <label class="btn" style="margin:0; display:inline-block; cursor:pointer;">
-          Import JSON
-          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
-        </label>
-        <button class="btn btn-danger" onclick="resetAllData()">Reset Local Data</button>
-      </div>
-    </details>
+      <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="saveTargets()">Save targets</button>
+        </div>
+      </details>
+      <details class="line-fold">
+        <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9fb0c8"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>My lists</span><span><small>Order, groups, reminders</small></span></summary>
+        <div class="line-body">
+        <div class="menu">
+          <button class="btn" onclick="openFoodTop()">Foods on top</button>
+          <button class="btn" onclick="openMealSlots()">Meal names and order</button>
+          <button class="btn" onclick="openMealRules()">After-meal reminder</button>
+          <button class="btn" onclick="openGroups()">Supplement groups and times</button>
+          <button class="btn" onclick="openOrder('supp')">Supplement order</button>
+          <button class="btn" onclick="openCareSlots()">Personal care sessions</button>
+        </div>
+        </div>
+      </details>
+    </div>
     </div>
     <div class="col">
-    <div class="metric-sub" style="margin:20px 4px 10px;">Setup, needed only when something changes</div>
-
-    <details class="card fold">
-      <summary>Password and Samsung Health</summary>
+    <div class="card lines">
+      <details class="line-fold">
+        <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9fb0c8"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>Backup</span><span><small>Save or restore</small></span></summary>
+        <div class="line-body">
+        <div class="menu">
+          <button class="btn" onclick="exportBackup()">Save a backup file</button>
+          <label class="btn" style="margin:0; cursor:pointer;">Restore from a file<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
+          <button class="btn btn-danger" onclick="resetAllData()">Clear this device</button>
+        </div>
+        </div>
+      </details>
+      <details class="line-fold">
+        <summary class="line"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#9fb0c8"><path d="M10 14l4-4M9 7l2-2a4.200 4.200 0 0 1 6 6l-2 2M15 17l-2 2a4.200 4.200 0 0 1-6-6l2-2"/></svg>Setup</span><span><small>Password, devices, Hevy</small></span></summary>
+        <div class="line-body">
+        <div class="metric-sub">Needed only when something changes.</div>
+      <details class="fold sub"><summary>Password and Samsung Health</summary>
       <div class="metric-sub" style="margin-bottom:8px;">
         Pre-connected to your Cloudflare Worker. Copy the Full Endpoint below and paste it into your <strong>Health Connect to Webhook</strong> Android app. RD Health checks it automatically every 60 seconds.
       </div>
@@ -1093,10 +1173,8 @@
         <button class="btn btn-sm" onclick="testHealthConnectPayload()">Apply Locally Only</button>
       </div>
       </details>
-    </details>
-
-    <details class="card fold">
-      <summary>Phone, tablet and watch sync</summary>
+      </details>
+      <details class="fold sub"><summary>Phone, tablet and watch sync</summary>
       
       <div class="metric-sub" style="margin-bottom:8px;">
         Needed on one device only. Save your password in the section above first, then paste the firebaseConfig code from Firebase Console → Project settings. Your other devices get it by themselves.
@@ -1109,15 +1187,16 @@
         <button class="btn btn-primary" onclick="saveFirebaseConfig()">Connect & Sync Firebase</button>
         <button class="btn" onclick="forcePushCloud()">Force Push to Cloud</button>
       </div>
-    </details>
-
-    <details class="card fold">
-      <summary>Hevy workouts</summary>
+      </details>
+      <details class="fold sub"><summary>Hevy workouts</summary>
       <div class="metric-sub" style="margin-bottom:8px;">Best place for this key is Cloudflare (secret name <strong>HEVY_API_KEY</strong>). A key saved here stays on this device only.</div>
       <label>Hevy API Key (only if it is not in Cloudflare)</label>
       <input id="setHevyKey" type="password" placeholder="Paste your Hevy API Key" style="margin-bottom:8px;" />
       <button class="btn btn-blue" onclick="saveHevyConfig()">Save Hevy Key</button>
-    </details>
+      </details>
+        </div>
+      </details>
+    </div>
     </div>
   </section>
 </main>
@@ -1383,13 +1462,24 @@
   }
 
   /* ==================== NAVIGATION & DATE ==================== */
+  /* Overview is the ground floor. From any other tab, Back returns to it, and only from Overview does Back leave. */
+  const currentTab = () => document.querySelector('.tab-panel.active').id.slice(4);
   function switchTab(name) {
+    const inTab = !!(history.state && history.state.tab);
+    if (name === 'dashboard' && inTab) { showTab(name); return history.back(); }
+    if (name !== 'dashboard') history[inTab ? 'replaceState' : 'pushState']({ tab: name }, '');
+    showTab(name);
+  }
+  function showTab(name) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`tab-${name}`).classList.add('active');
     document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
     window.scrollTo(0, 0);
     if (name === 'dashboard') renderTrendChart();
+    if (name === 'nutrition') { delete folds.plan; renderFoodPlan(); }
+    if (name === 'workouts') { delete folds.gym; renderWorkouts(); }
+    if (name === 'vitals') { folds = {}; renderVitalsAndSupps(); renderCare(); }
   }
 
   function selectDate(val) {
@@ -1481,8 +1571,9 @@
     if (!state.fasting.active || !state.fasting.startTime) {
       pill.textContent = 'Fasting';
       btn.textContent = 'Start fast';
-      btn.className = 'btn btn-primary';
-      display.textContent = '00:00:00';
+      btn.className = 'btn';
+      display.textContent = 'Off';
+      bar.parentElement.style.visibility = 'hidden';
       meta.textContent = `Goal ${goalHrs} h`;
       bar.style.width = '0%';
       return;
@@ -1496,6 +1587,7 @@
     const pad = n => String(n).padStart(2, '0');
 
     display.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    bar.parentElement.style.visibility = '';
     bar.style.width = `${pct.toFixed(1)}%`;
     btn.textContent = 'End fast';
     btn.className = 'btn btn-danger';
@@ -1666,25 +1758,24 @@
 
   function renderCare() {
     // Overview: today's items for one session, the other sessions are one tap away.
-    const card = document.getElementById('careNow');
     const names = careSlots().map(x => x.name).filter(n => careFor(n).length);
+    [['careNow', 'Personal care'], ['careToday', 'Today']].forEach(([id, title]) => {
+    const card = document.getElementById(id);
     card.hidden = !names.length;
     card.replaceChildren();
     if (names.length) {
       const now = careSession(names), items = careFor(now);
       const done = n => careFor(n).filter(x => getDay().vitals[careKey(x, n)]).length;
-      card.innerHTML = `<div class="card-title"><span>Personal care</span><span class="metric-sub">${done(now)} of ${items.length} done</span></div>
+      card.innerHTML = `<div class="card-title"><span>${title}</span><span class="metric-sub">${done(now)} of ${items.length} done</span></div>
         ${names.length > 1 ? `<div class="chips care-chips" style="margin:0 0 6px;">${names.map((n, i) => `<button class="btn btn-sm${n === now ? ' btn-primary' : ''}" data-i="${i}">${done(n) === careFor(n).length ? '✓ ' : ''}${esc(n)}</button>`).join('')}</div>` : `<div class="metric-sub">${esc(now)}</div>`}`;
       card.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { careChosen = { name: names[b.dataset.i], at: Date.now() }; renderCare(); }; });
       items.forEach(x => {
         const key = careKey(x, now), on = !!getDay().vitals[key];
-        const row = document.createElement('div');
-        row.className = 'supp-row' + (on ? ' checked' : '');
-        row.innerHTML = `<button class="food-main supp-main" aria-pressed="${on}"><span class="supp-tick">${on ? '✓' : ''}</span><div><strong>${esc(x.name)}</strong><span>${esc([x.kind, x.how].filter(Boolean).join('. '))}</span>${safetyHtml(x)}</div></button>`;
-        row.children[0].onclick = () => toggleCare(x, now);
-        card.appendChild(row);
+        card.appendChild(tickRow(on, x.name, `<span>${esc([x.kind, x.how].filter(Boolean).join('. '))}</span>${safetyHtml(x)}`, () => toggleCare(x, now), () => openCareForm(x.id)));
       });
     }
+    });
+    autoFold(document.getElementById('foldCare'), 'care', dueNow(careSlots().map(t => ({ ...t, left: careFor(t.name).some(x => !getDay().vitals[careKey(x, t.name)]) }))));
 
     // Body: everything he uses, by kind, where it can be changed.
     document.getElementById('careText').textContent = careList().length ? `${careList().length} item${careList().length > 1 ? 's' : ''}` : 'Hair, face, body';
@@ -1804,12 +1895,9 @@
     $('hairSigns').innerHTML = HAIR_SIGNS.map(([k, label]) => `<div class="hair-sign"><span>${label}</span><div>${[1, 2, 3, 4, 5].map(n => `<button class="btn btn-sm${v['hair:' + k] === n ? ' btn-primary' : ''}" data-k="${k}" data-n="${n}" aria-label="${label} ${n} of 5" aria-pressed="${v['hair:' + k] === n}">${n}</button>`).join('')}</div></div>`).join('');
     $('hairSigns').querySelectorAll('button').forEach(b => { b.onclick = () => rateHair(b.dataset.k, Number(b.dataset.n)); });
     $('hairToday').replaceChildren(...usingMeds().map(m => {
-      const on = !!v['med:' + m.id], r = document.createElement('div');
-      r.className = 'supp-row' + (on ? ' checked' : '');
-      r.innerHTML = `<button class="food-main supp-main" aria-pressed="${on}"><span class="supp-tick">${on ? '✓' : ''}</span><div><strong>${esc(m.name)}</strong><span>${esc([medText(m), m.dose].filter(Boolean).join('. '))}</span></div></button>`;
-      r.children[0].onclick = () => toggleMed(m.id);
-      return r;
+      return tickRow(!!v['med:' + m.id], m.name, `<span>${esc([medText(m), m.dose].filter(Boolean).join('. '))}</span>`, () => toggleMed(m.id), () => openHairMed(m.id));
     }));
+    autoFold($('foldHair'), 'hair', dueNow([{ name: 'medicine', left: usingMeds().some(m => !v['med:' + m.id]) }]));
     const lastPhoto = hairDays(400).filter(([, x]) => x['hair:photo']).map(([d]) => d).pop();
     const old = !lastPhoto || (new Date(currentDate) - new Date(lastPhoto)) / 864e5 >= 30;
     $('hairNote').replaceChildren(row('Note, side effect, photo', [[v['hair:note']], [v['hair:side'] && `Side effect: ${v['hair:side']}`, true], [lastPhoto ? `Last photo ${niceDate(lastPhoto)}${old ? '. Time for a new one' : ''}` : 'No photo recorded yet', old]], openHairNote));
@@ -1868,7 +1956,7 @@
     const $ = i => document.getElementById(i);
     const show = () => { const st = $('hmState').value; $('hmTip').hidden = !['ask', 'asked', 'no'].includes(st); $('hmMore').hidden = !['using', 'stopped'].includes(st); };
     wireReview();
-    if (id) $('hmCourse').onclick = () => openReport(p => courseSummary(medCourse(m), p));
+    if (id) $('hmCourse').onclick = () => openReport(p => courseSummary(medCourse(m), p), 90, () => openHairMed(id));
     $('hmState').onchange = show;
     show();
     $('hmSave').onclick = () => {
@@ -2137,7 +2225,7 @@
   }
 
   /* Shows a summary as a clean white page that can be shown, printed or saved as PDF. */
-  function openReport(make, period = 90) {
+  function openReport(make, period = 90, back) {
     const text = make(period);
     const blocks = text.split(/\n\s*\n/).map(b => b.split('\n').filter(l => l.trim()));
     const [title, ...sub] = blocks.shift();
@@ -2150,9 +2238,9 @@
     openSheet(`<div class="chips rp-chips">${[[30, '1 month'], [60, '2 months'], [90, '3 months'], [180, '6 months']].map(([d, t]) => `<button class="btn btn-sm${d === period ? ' btn-primary' : ''}" data-days="${d}">${t}</button>`).join('')}</div><article class="report"><h2>${esc(title)}</h2><div class="rp-sub">${sub.map(esc).join('<br>')}</div>
         ${blocks.filter(b => b.length).map(b => { const head = /:$/.test(b[0]) ? b.shift().slice(0, -1) : ''; return `<section>${head ? `<h3>${esc(head)}</h3>` : ''}${b.map(line).join('')}</section>`; }).join('')}
         <div class="rp-foot">My own record. Not a diagnosis.</div></article>
-      <div class="sheet-actions"><button class="btn" id="rpCopy">Copy</button><button class="btn btn-primary" id="rpPrint">Print or PDF</button></div>`);
+      <div class="sheet-actions"><button class="btn" id="rpCopy">Copy</button><button class="btn btn-primary" id="rpPrint">Print or PDF</button></div>`, back);
     document.getElementById('rpCopy').onclick = () => navigator.clipboard.writeText(text).then(() => showToast('Copied')).catch(() => showToast('Copy failed'));
-    document.querySelectorAll('.rp-chips [data-days]').forEach(b => { b.onclick = () => openReport(make, Number(b.dataset.days)); });
+    document.querySelectorAll('.rp-chips [data-days]').forEach(b => { b.onclick = () => openReport(make, Number(b.dataset.days), back); });
     document.getElementById('rpPrint').onclick = () => window.print();
   }
 
@@ -2327,6 +2415,7 @@
   }
   function renderFoodPlan() {
     const items = planItems(), left = items.filter(p => !p.done), box = document.getElementById('planFoodList');
+    autoFold(document.getElementById('planFood'), 'plan', left.length ? `${currentDate} plan` : '');
     const all = Math.round(getDayMacros(getDay()).cal + left.reduce((a, p) => a + (Number(p.cal) || 0), 0));
     document.getElementById('planFoodText').textContent = items.length ? `${items.length - left.length} of ${items.length} eaten` : 'Nothing planned';
     document.getElementById('planFoodSum').textContent = items.length ? `If you eat all of it: ${all.toLocaleString()} of ${state.targets.calories.toLocaleString()} kcal` : 'Search a food, set the amount, then tap Plan for later. It counts only after you tick it.';
@@ -2335,12 +2424,13 @@
     [...new Set(items.map(p => p.slot))].forEach(slot => {
       box.insertAdjacentHTML('beforeend', `<div class="slot-head"><span>${esc(slot)}</span></div>`);
       items.filter(p => p.slot === slot).forEach(p => {
-        const row = document.createElement('div');
-        row.className = 'supp-row' + (p.done ? ' checked' : '');
-        row.innerHTML = `<button class="food-main supp-main" aria-pressed="${p.done}"><span class="supp-tick">${p.done ? '✓' : ''}</span><div><strong>${esc(p.name)}</strong><span>${Math.round(p.cal)} kcal, ${p.prot} g protein</span></div></button><button class="supp-edit" aria-label="Remove ${esc(p.name)} from the plan">✕</button>`;
-        row.children[0].onclick = () => togglePlan(p.id);
-        row.children[1].onclick = () => removePlan(p.id);
-        box.appendChild(row);
+        const menu = () => {
+          openSheet(`<h2>${esc(p.name)}</h2><div class="menu"><button class="btn" id="pmTick">${p.done ? 'Not eaten, remove tick' : 'Eaten'}</button><button class="btn" id="pmRemove">Remove from the plan</button></div>`);
+          document.getElementById('pmTick').onclick = () => { closeSheet(); togglePlan(p.id); };
+          document.getElementById('pmRemove').onclick = () => { closeSheet(); removePlan(p.id); };
+        };
+        box.appendChild(tickRow(p.done, p.name, `<span>${Math.round(p.cal)} kcal, ${p.prot} g protein</span>`, () => togglePlan(p.id), menu, `<button class="supp-edit" aria-label="Remove ${esc(p.name)} from the plan">✕</button>`));
+        box.lastChild.children[2].onclick = () => removePlan(p.id);
       });
     });
   }
@@ -2367,34 +2457,85 @@
     return state.foods.map((food, idx) => ({ food, idx })).sort((a, b) => at(a.food) - at(b.food) || (used[b.food.name] || 0) - (used[a.food.name] || 0) || a.idx - b.idx);
   }
 
+  /* Foods tapped so far. They are logged together, with one button. */
+  let picked = [];
+  const isPicked = f => picked.some(x => x.food.name === f.name);
+  const plainName = f => f.name.replace(/\s*\([^)]*\)\s*$/, '');
+  function pickFood(food) {
+    picked = isPicked(food) ? picked.filter(x => x.food.name !== food.name) : [...picked, { food, amount: portionOf(food.name).base }];
+    // The search is done once something is chosen; the box is ready for the next food.
+    const search = document.getElementById('foodSearch');
+    if (search.value) { search.value = ''; search.focus({ preventScroll: true }); }
+    renderFoodList();
+  }
+  function renderTray() {
+    const box = document.getElementById('foodTray'), slot = document.getElementById('quickMealSlot').value;
+    box.hidden = !picked.length;
+    box.replaceChildren();
+    if (!picked.length) return;
+    const sum = getDayMacros({ meals: picked.map(x => mealFrom(x.food, x.amount)) });
+    picked.forEach(x => {
+      const p = portionOf(x.food.name), row = document.createElement('div');
+      row.className = 'tray-row';
+      row.innerHTML = `<div><strong>${esc(plainName(x.food))}</strong><span>${Math.round(mealFrom(x.food, x.amount).cal)} kcal</span></div>
+        <button class="round plain" aria-label="Less ${esc(plainName(x.food))}">−</button><label><input type="number" inputmode="decimal" min="0" step="any" value="${x.amount}" aria-label="Amount of ${esc(plainName(x.food))}" /><small>${esc(p.unit)}</small></label><button class="round plain" aria-label="More ${esc(plainName(x.food))}">+</button>`;
+      const set = v => { if (v > 0) x.amount = Math.round(v * 100) / 100; else picked = picked.filter(o => o !== x); renderFoodList(); };
+      const [less, more] = row.querySelectorAll('.round');
+      less.onclick = () => set(x.amount - p.step);
+      more.onclick = () => set(x.amount + p.step);
+      row.querySelector('input').onchange = e => set(Number(e.target.value));
+      box.appendChild(row);
+    });
+    box.insertAdjacentHTML('beforeend', `<button class="btn btn-primary" id="trayAdd">Add ${picked.length > 1 ? `${picked.length} foods ` : ""}to ${esc(slot)}, ${Math.round(sum.cal)} kcal</button>
+      <div class="tile-btns" style="margin-top:8px;"><button class="btn" id="trayPlan">Plan for later</button><button class="btn" id="trayClear">Clear</button></div>`);
+    const finish = act => {
+      const list = picked;
+      picked = [];
+      list.forEach(x => act(x));
+      renderFoodList();
+      return list;
+    };
+    document.getElementById('trayAdd').onclick = () => {
+      // logFood shows its own message, with the after-meal advice; for several foods it names the total instead.
+      const list = finish(x => logFood(x.food, x.amount));
+      if (list.length > 1) { const after = afterMealInfo(); showToast(`${list.length} foods, ${Math.round(sum.cal)} kcal added${after ? '. ' + after.parts.join('. ') : ''}`, after ? 7000 : 2800); }
+    };
+    document.getElementById('trayPlan').onclick = () => { const n = finish(x => planFood(x.food, x.amount, slot)).length; if (n > 1) showToast(`${n} foods planned for ${slot}`); };
+    document.getElementById('trayClear').onclick = () => finish(() => {});
+  }
+
   function renderFoodList() {
     const query = document.getElementById('foodSearch').value.trim();
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const hit = f => words.every(w => f.name.toLowerCase().includes(w));
     const mine = foodsByUse();
     let rows = mine.map(m => m.food);
-    if (query) rows = [...rows.filter(hit), ...FOOD_LIBRARY.filter(f => hit(f) && !state.foods.some(x => x.name === f.name))];
+    // A food whose word begins with what you typed comes before one that only contains it.
+    const starts = f => (words.every(w => f.name.toLowerCase().split(/[^a-z0-9\u0900-\u097f]+/).some(n => n.startsWith(w))) ? 0 : 1);
+    if (query) rows = [...rows.filter(hit), ...FOOD_LIBRARY.filter(f => hit(f) && !state.foods.some(x => x.name === f.name))].sort((a, b) => starts(a) - starts(b)).slice(0, 8);
     else if (!showAllFoods) rows = [];
 
     const list = document.getElementById('foodList');
     list.replaceChildren(...rows.map(food => {
       const row = document.createElement('div');
       row.className = 'food-row';
-      row.innerHTML = `<button class="food-main"><strong>${esc(food.name)}</strong><span>${Math.round(food.cal)} kcal, ${food.prot} g protein</span></button><button class="round" aria-label="Add ${esc(food.name)}">+</button>`;
+      row.innerHTML = `<button class="food-main"><strong>${esc(food.name)}</strong><span>${Math.round(food.cal)} kcal, ${food.prot} g protein</span></button><button class="round${isPicked(food) ? ' on' : ''}" aria-pressed="${isPicked(food)}" aria-label="Choose ${esc(food.name)}">${isPicked(food) ? '✓' : '+'}</button>`;
       row.children[0].onclick = () => openAmount(food);
-      row.children[1].onclick = () => logFood(food, portionOf(food.name).base);
+      row.children[1].onclick = () => pickFood(food);
       return row;
     }));
     // The foods used most are one tap away; the long list opens only when asked for.
     const chips = document.getElementById('foodChips');
     chips.hidden = !!query || showAllFoods;
-    chips.replaceChildren(...mine.slice(0, 5).map(({ food }) => {
-      const b = document.createElement('button');
-      b.className = 'btn btn-sm';
-      b.textContent = food.name.replace(/\s*\([^)]*\)\s*$/, '');
-      b.onclick = () => openAmount(food);
+    chips.replaceChildren(...mine.slice(0, 6).map(({ food }) => {
+      const b = document.createElement('button'), on = isPicked(food), p = portionOf(food.name);
+      b.className = 'btn food-tile' + (on ? ' on' : '');
+      b.setAttribute('aria-pressed', on);
+      b.innerHTML = `<strong>${esc(plainName(food))}</strong><small>${on ? '✓ Chosen' : `${p.unit === 'g' || p.unit === 'ml' ? `${p.base} ${p.unit}, ` : ''}${Math.round(food.cal)} kcal`}</small>`;
+      b.onclick = () => pickFood(food);
       return b;
     }));
+    renderTray();
     if (query && !rows.some(f => f.name.toLowerCase() === query.toLowerCase())) {
       const b = document.createElement('button');
       b.className = rows.length ? 'btn' : 'btn btn-primary';
@@ -2437,17 +2578,81 @@
     draw();
   }
 
+  /* ---------- Sections that open when something is due ----------
+     "due" names what is due now, or is empty. A section opens for it once. If he closes it, it
+     stays closed until the next thing is due, also after a reload. Ticking the last item does not
+     shut it under his finger; it is closed the next time Body is opened. */
+  let folds = {};
+  const FOLD_KEY = 'rd_closed_sections';
+  function closedFolds() { try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch { return {}; } }
+  function autoFold(el, id, due) {
+    const f = folds[id];
+    if (!f || (due && f.due !== due)) folds[id] = { open: !!due && closedFolds()[id] !== due, due };
+    el.open = folds[id].open;
+    el.ontoggle = () => {
+      const now = folds[id];
+      if (!el.isConnected || !now || now.open === el.open) return;
+      now.open = el.open;
+      try { localStorage.setItem(FOLD_KEY, JSON.stringify({ ...closedFolds(), [id]: el.open ? '' : now.due })); } catch { /* Only a convenience. */ }
+    };
+  }
+  /* Of all things with a start time, the one that started last and still has something left. */
+  function dueNow(list) {
+    if (currentDate !== getLocalDateStr()) return '';
+    const now = new Date().toTimeString().slice(0, 5);
+    const left = list.filter(x => x.left);
+    const timed = left.filter(x => x.from && x.from <= now).sort((a, b) => a.from.localeCompare(b.from)).pop();
+    const pick = timed || (list.some(x => x.from) ? null : left[0]);
+    return pick ? `${currentDate} ${pick.name}` : '';
+  }
+
+  /* Sleep and energy: the last week at a glance. They come from Samsung Health; typing is only for a missed day. */
+  function openWatchNumber(kind) {
+    const sleep = kind === 'sleep', v = getDay().vitals;
+    const fields = sleep ? [['sleepHours', 'Sleep (hours)', 24], ['sleepScore', 'Sleep score', 100]] : [['energyScore', 'Energy score', 100]];
+    const main = fields[0][0], show = x => (sleep ? hoursText(x) : x);
+    const week = [...Array(7)].map((_, i) => {
+      const d = new Date(currentDate + 'T12:00'); d.setDate(d.getDate() - i);
+      const key = getLocalDateStr(d), x = (state.days[key] || { vitals: {} }).vitals;
+      return { key, value: Number(x[main]) || 0, score: Number(x.sleepScore) || 0 };
+    });
+    const known = week.filter(d => d.value), top = sleep ? Math.max(9, ...known.map(d => d.value)) : 100;
+    const mean = known.reduce((a, d) => a + d.value, 0) / (known.length || 1);
+    openSheet(`<h2>${sleep ? 'Sleep' : 'Energy score'}</h2>
+      <div class="sheet-big" style="margin-top:0;">${v[main] ? show(v[main]) : 'No data yet'}</div>
+      <div class="metric-sub">${[sleep && v.sleepScore ? `Score ${esc(v.sleepScore)}` : '', !sleep && vascularOf(getDay()) ? `Vascular ${esc(vascularOf(getDay()))}` : '', known.length > 1 ? `Average of ${known.length} days: ${show(sleep ? Math.round(mean * 60) / 60 : Math.round(mean))}` : ''].filter(Boolean).join('. ')}</div>
+      <div style="margin-top:14px;">${week.map(d => `<div class="wk-row"><span>${d.key === getLocalDateStr() ? 'Today' : shortDate(d.key)}</span><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, 100 * d.value / top)}%"></div></div><b>${d.value ? show(d.value) : '--'}</b></div>`).join('')}</div>
+      <div class="metric-sub" style="margin-top:12px;">Comes from Samsung Health by itself when you wear the watch${sleep ? ' at night' : ''}. Type it only for a day that is missing.</div>
+      <details class="fold" style="margin-top:14px;"><summary>Enter it myself</summary>
+        <div class="grid grid-2">${fields.map(([k, label, max]) => `<div><label for="wn_${k}">${label}</label><input id="wn_${k}" type="number" inputmode="decimal" min="0" max="${max}" step="any" value="${v[k] ? Math.round(v[k] * 100) / 100 : ''}" /></div>`).join('')}</div>
+        <div class="sheet-actions"><button class="btn btn-primary" id="wnSave">Save</button></div></details>`);
+    document.getElementById('wnSave').onclick = () => {
+      const typed = fields.map(([k, , max]) => [k, document.getElementById('wn_' + k), max]);
+      if (typed.some(([, el, max]) => !(Number(el.value) >= 0 && Number(el.value) <= max) || el.validity.badInput)) return showToast('Check the number');
+      const now = getDay().vitals;
+      typed.forEach(([k, el]) => { if (el.value !== el.defaultValue) now[k] = Number(el.value) || 0; });
+      persist();
+      closeSheet();
+      renderAll();
+      showToast('Saved');
+    };
+  }
+
   /* ---------- Bottom sheet ---------- */
-  function openSheet(html) {
+  let sheetBack = null;
+  const sheetLevel = () => (history.state && history.state.sheet) || 0;
+  /* "back" opens the sheet this one came from, so Back goes one step and not all the way out. */
+  function openSheet(html, back) {
     const sheet = document.getElementById('sheet');
     document.getElementById('sheetBody').innerHTML = html;
     if (!sheet.open) {
       sheet.showModal();
-      history.pushState({ sheet: true }, '');
-    }
+      history.pushState({ sheet: 1 }, '');
+    } else if (back && sheetLevel() < 2) history.pushState({ sheet: 2 }, '');
+    sheetBack = back || null;
     sheet.scrollTop = 0;
   }
-  const closeSheet = () => { if (document.getElementById('sheet').open) history.back(); };
+  const closeSheet = () => { if (document.getElementById('sheet').open) history.go(-Math.max(1, sheetLevel())); };
 
   /* Set the amount before eating, and see what the day will look like after it. */
   function openAmount(food, mealIdx = null) {
@@ -2500,7 +2705,7 @@
     // A sync can swap the day's objects while this sheet is open, so look the entry up again.
     const live = () => getDay().meals.find(m => m.id && m.id === meal.id) || getDay().meals[mealIdx];
     if (meal) $('amtDelete').onclick = () => { const list = getDay().meals; list.splice(list.indexOf(live()), 1); persist(); closeSheet(); renderAll(); };
-    else $('amtEdit').onclick = () => openFoodForm(food);
+    else $('amtEdit').onclick = () => openFoodForm(food, {}, () => openAmount(food));
     $('amtSave').onclick = () => {
       if (!amount()) return showToast('Enter an amount');
       if (meal) {
@@ -2524,7 +2729,7 @@
   }
 
   /* Create a food, or change one you already have. */
-  function openFoodForm(food, start = {}) {
+  function openFoodForm(food, start = {}, back) {
     const idx = food ? state.foods.findIndex(f => f.name === food.name) : -1;
     const v = Object.assign({ name: '', cal: '', prot: '', carb: '', fat: '', soya: '' }, start, food);
     const p = portionOf(v.name);
@@ -2562,7 +2767,7 @@
         ${idx >= 0 ? '<button class="btn btn-danger" id="ffDelete">Delete</button>' : ''}
         <button class="btn" id="ffSave">Save</button>
         <button class="btn btn-primary" id="ffAdd">Save and add</button>
-      </div>`);
+      </div>`, back);
     const $ = id => document.getElementById(id);
     $('ffUnit').onchange = () => { $('ffAmount').value = ['g', 'ml'].includes($('ffUnit').value) ? 100 : 1; };
     // The portion becomes part of the name, for example "Paneer bhurji (1 bowl)".
@@ -2828,7 +3033,9 @@
     stopRestTimer();
     restSecondsLeft = sec;
     keepAwake(sec + 10);
-    const badge = document.getElementById('restTimerDisplay');
+    const badge = document.getElementById('restTimerDisplay'), stop = document.getElementById('restStop');
+    stop.disabled = false;
+    stop.className = 'btn btn-danger';
     const tick = () => {
       const m = Math.floor(restSecondsLeft / 60);
       const s = restSecondsLeft % 60;
@@ -2853,6 +3060,9 @@
   function stopRestTimer() {
     clearInterval(restInterval);
     document.getElementById('restTimerDisplay').textContent = 'Ready';
+    const stop = document.getElementById('restStop');
+    stop.disabled = true;
+    stop.className = 'btn';
     setWatchRest('Ready');
     document.getElementById('restTimerDisplay').className = 'pill green';
   }
@@ -2917,9 +3127,13 @@
 
   function renderPlan() {
     const plan = planFor(currentDate), card = document.getElementById('planCard');
+    // One place to see and change the workout of the day: in the plan, or above the timer when there is no plan.
+    const slot = document.getElementById(plan ? 'planChoose' : 'splitSlot'), split = document.getElementById('splitSelect');
+    if (split.parentElement !== slot) slot.prepend(split);
     card.hidden = !plan && !planNote;
-    document.getElementById('planTitle').textContent = plan ? plan.routine.title : 'Your Hevy plan';
-    document.getElementById('planState').textContent = plan ? (plan.done ? 'Done' : 'From Hevy') : '';
+    autoFold(card, 'gym', !plan || !plan.done ? `${currentDate} gym` : '');
+    document.getElementById('planTitle').textContent = plan ? shortTitle(plan.routine.title) : 'Your Hevy plan';
+    document.getElementById('planState').textContent = plan ? (plan.done ? 'Done' : `${plan.routine.ex.length} exercises`) : '';
     document.getElementById('planList').innerHTML = plan
       ? plan.routine.ex.map(e => `<div class="food-row"><div class="food-main" style="cursor:default;"><strong>${esc(e.n)}</strong><span>${esc(planLine(e))}</span></div></div>`).join('')
       : `<div class="metric-sub">${esc(planNote)}</div>`;
@@ -3058,6 +3272,16 @@
     showToast(on ? 'Moved to Not taking now' : 'Back in your list');
   }
 
+  /* Only the circle ticks. The name opens the details, so reading or scrolling never records anything. */
+  function tickRow(on, name, text, tick, open, side = '') {
+    const row = document.createElement('div');
+    row.className = 'supp-row' + (on ? ' checked' : '');
+    row.innerHTML = `<button class="supp-check" aria-pressed="${!!on}" aria-label="Done: ${esc(name)}"><span class="supp-tick">${on ? '✓' : ''}</span></button><button class="food-main supp-main"><div><strong>${esc(name)}</strong>${text}</div></button>${side}`;
+    row.children[0].onclick = tick;
+    row.children[1].onclick = open;
+    return row;
+  }
+
   function openSuppMenu(name) {
     const day = getDay(), x = suppInfo(name), skipped = isSkipped(name, day);
     const options = x.paused ? [['Start taking again', () => setPaused(name, false)]] : [
@@ -3066,9 +3290,9 @@
       ['Finished, stop for now', () => setPaused(name, true)]
     ];
     openSheet(`<h2>${esc(name)}</h2>${x.care || x.check ? `<div class="metric-sub" style="margin-bottom:12px; white-space:pre-line;">${esc([CHECKS[x.check], x.care].filter(Boolean).join('. '))}</div>` : ''}<div class="menu">${options.map(([t], i) => `<button class="btn" data-i="${i}">${t}</button>`).join('')}<button class="btn" id="smCourse">Progress and side effects</button><button class="btn" id="smEdit">Edit</button></div>`);
-    document.getElementById('smCourse').onclick = () => openReport(p => courseSummary(suppCourse(name), p));
+    document.getElementById('smCourse').onclick = () => openReport(p => courseSummary(suppCourse(name), p), 90, () => openSuppMenu(name));
     document.querySelectorAll('.menu [data-i]').forEach(b => { b.onclick = () => { closeSheet(); options[b.dataset.i][1](); }; });
-    document.getElementById('smEdit').onclick = () => openSuppForm(name);
+    document.getElementById('smEdit').onclick = () => openSuppForm(name, () => openSuppMenu(name));
   }
 
   function isDue(x, day) {
@@ -3084,6 +3308,7 @@
     persist();
     renderVitalsAndSupps();
     renderDashboard();
+    showToast(day.supplements[name] ? 'Taken. Tap the circle again to undo' : 'Tick removed');
   }
 
   /* Shows the group with ticks first. Only what stays ticked is recorded. */
@@ -3118,41 +3343,42 @@
     document.getElementById('suppCount').textContent = `${active.filter(x => day.supplements[x.name]).length} of ${active.length} taken${active.some(x => isSkipped(x.name, day)) ? `, ${active.filter(x => isSkipped(x.name, day)).length} skipped` : ''}`;
     const box = document.getElementById('supplementsContainer');
     box.replaceChildren();
+    const NAMED = { Morning: '05:00', Afternoon: '12:00', Evening: '16:00', Night: '20:00' };
+    const isLeft = x => !day.supplements[x.name] && !isSkipped(x.name, day);
+    const due = dueNow(groupOrder().map(g => ({ name: g || NO_GROUP, from: (suppGroups().find(x => x.name === g) || {}).time || NAMED[g], left: active.some(x => x.group === g && isLeft(x)) })));
+    autoFold(document.getElementById('foldSupp'), 'supp', due);
     const addGroup = (title, items, group) => {
       if (!items.length) return;
+      const name = group || title, isNow = due === `${currentDate} ${group === '' ? NO_GROUP : name}`;
       const real = group && suppGroups().find(g => g.name === group);
-      const head = document.createElement('div');
-      head.className = 'slot-head';
-      const label = document.createElement(real ? 'button' : 'span');
-      label.textContent = title + (real && real.time ? `, ${clockText(real.time)}` : '');
-      if (real) { label.className = 'group-name'; label.onclick = () => openGroupForm(group); }
-      head.appendChild(label);
-      if (group !== null && items.filter(x => !day.supplements[x.name] && !isSkipped(x.name, day)).length > 1) {
-        const all = document.createElement('button');
-        all.className = 'btn btn-sm';
-        all.textContent = 'Take group';
-        all.onclick = () => takeGroup(group);
-        head.appendChild(all);
-      }
-      box.appendChild(head);
+      const part = document.createElement('details');
+      part.className = 'fold sub';
+      part.innerHTML = `<summary><span>${esc(title + (real && real.time ? `, ${clockText(real.time)}` : ''))}</span><span class="metric-sub${isNow ? ' supp-due' : ''}">${group === null ? items.length : `${items.filter(x => day.supplements[x.name]).length} of ${items.length}`}</span></summary>`;
+      box.appendChild(part);
+      autoFold(part, 'supp:' + name, isNow ? due : '');
       items.forEach(x => {
         const taken = day.supplements[x.name];
-        const due = !x.paused && !x.resting && isDue(x, day);
-        const details = [x.with && `With ${x.with}`, !x.paused && x.cycleText, !x.paused && x.since && x.since <= currentDate && `Day ${dayNumber(x.since)}`, taken ? (typeof taken === 'number' ? `Taken ${new Date(taken).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Taken') : isSkipped(x.name, day) ? 'Skipped' : due && 'Due now'].filter(Boolean).join(', ');
-        const row = document.createElement('div');
-        row.className = 'supp-row' + (taken ? ' checked' : '');
-        row.innerHTML = `<button class="food-main supp-main" aria-pressed="${!!taken}"><span class="supp-tick">${taken ? '✓' : ''}</span><div><strong>${esc(x.name)}</strong>${details ? `<span class="${due ? 'supp-due' : ''}">${esc(details)}</span>` : ''}${unchecked(x) ? '<span class="supp-due">Not checked yet</span>' : ''}</div></button><button class="supp-edit" aria-label="Options for ${esc(x.name)}">More</button>`;
-        row.children[0].onclick = () => (x.paused || x.resting ? openSuppMenu(x.name) : toggleSupplement(x.name));
-        row.children[1].onclick = () => openSuppMenu(x.name);
-        box.appendChild(row);
+        const late = !x.paused && !x.resting && isDue(x, day);
+        const details = [x.with && `With ${x.with}`, !x.paused && x.cycleText, !x.paused && x.since && x.since <= currentDate && `Day ${dayNumber(x.since)}`, taken ? (typeof taken === 'number' ? `Taken ${new Date(taken).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Taken') : isSkipped(x.name, day) ? 'Skipped' : late && 'Due now'].filter(Boolean).join(', ');
+        const menu = () => openSuppMenu(x.name);
+        part.appendChild(tickRow(taken, x.name, `${details ? `<span class="${late ? 'supp-due' : ''}">${esc(details)}</span>` : ''}${unchecked(x) ? '<span class="supp-due">Not checked yet</span>' : ''}`,
+          x.paused || x.resting ? menu : () => toggleSupplement(x.name), menu, '<span class="supp-more" aria-hidden="true">›</span>'));
       });
+      if (group !== null && items.filter(isLeft).length > 1) {
+        const all = document.createElement('button');
+        all.className = 'btn';
+        all.style.cssText = 'width:100%; margin-top:10px;';
+        all.textContent = 'Take all of these';
+        all.onclick = () => takeGroup(group);
+        part.appendChild(all);
+      }
     };
     groupOrder().forEach(g => addGroup(g || (active.every(x => !x.group) ? 'All' : NO_GROUP), active.filter(x => x.group === g), g));
     addGroup('On a break', plan.filter(x => x.resting && !x.paused), null);
     addGroup('Not taking now', plan.filter(x => x.paused), null);
   }
 
-  function openSuppForm(name) {
+  function openSuppForm(name, back) {
     const x = name ? suppInfo(name) : { group: '', with: '', paused: false, cycle: null };
     const c = x.cycle || { on: '', off: '', start: currentDate };
     openSheet(`
@@ -3181,7 +3407,7 @@
       <div class="sheet-actions">
         ${name ? '<button class="btn btn-danger" id="sfDelete">Delete</button>' : ''}
         <button class="btn btn-primary" id="sfSave">Save</button>
-      </div>`);
+      </div>`, back);
     const $ = id => document.getElementById(id);
     let group = x.group;
     wireSafety('sfName');
@@ -3220,7 +3446,7 @@
   }
 
   /* One group: its name, its reminder time, and a tick for everything taken together. */
-  function openGroupForm(groupName) {
+  function openGroupForm(groupName, back) {
     const g = groupName ? suppGroups().find(x => x.name === groupName) : { name: '', time: '' };
     openSheet(`
       <h2>${groupName ? 'Edit group' : 'New group'}</h2>
@@ -3233,7 +3459,7 @@
       <div class="sheet-actions">
         ${groupName ? '<button class="btn btn-danger" id="gfDelete">Delete group</button>' : ''}
         <button class="btn btn-primary" id="gfSave">Save</button>
-      </div>`);
+      </div>`, back);
     const $ = id => document.getElementById(id);
     $('gfSave').onclick = () => {
       const name = $('gfName').value.trim();
@@ -3263,8 +3489,8 @@
     openSheet(`<h2>Groups</h2><div id="glList">${groupOrder().filter(Boolean).map(n => `<div class="food-row"><button class="food-main" data-g="${esc(n)}"><strong>${esc(n)}</strong><span>${esc([(suppGroups().find(g => g.name === n).time && clockText(suppGroups().find(g => g.name === n).time)) || 'No reminder', supplementPlan().filter(x => x.group === n).map(x => x.name).join(', ') || 'Empty'].join('. '))}</span></button></div>`).join('')}</div>
       <div class="sheet-actions"><button class="btn" id="glRemind">Reminders</button><button class="btn btn-primary" id="glNew">New group</button></div>
       <div class="metric-sub" style="margin-top:10px;">Reminders puts the group times into your phone calendar. Do it again after you change a time, or when a cycle break starts or ends.</div>`);
-    document.querySelectorAll('#glList [data-g]').forEach(b => { b.onclick = () => openGroupForm(b.dataset.g); });
-    document.getElementById('glNew').onclick = () => openGroupForm(null);
+    document.querySelectorAll('#glList [data-g]').forEach(b => { b.onclick = () => openGroupForm(b.dataset.g, openGroups); });
+    document.getElementById('glNew').onclick = () => openGroupForm(null, openGroups);
     document.getElementById('glRemind').onclick = saveReminders;
   }
 
@@ -3735,6 +3961,7 @@
     // Without a password the connect card already says what to do.
     const warning = (state.settings.hcWebhookSecret ? hcProblem : '') || (staleHrs > 24 ? `No new data from the phone for ${Math.floor(staleHrs)} hours` : '');
     document.getElementById('syncCard').classList.toggle('alert', !!warning);
+    document.getElementById('dashSyncNow').hidden = !!ts && !warning;
     if (warning) {
       dashBadge.textContent = 'Sync needs attention';
       vitalsBadge.textContent = settingsPill.textContent = 'Needs attention';
@@ -3817,9 +4044,9 @@
     set('dashStepsGoal', t.steps.toLocaleString());
     setRing('dashStepsRing', percent(day.vitals.steps, t.steps));
     set('dashEnergy', day.vitals.energyScore || '--');
-    set('dashVascular', vascularOf(day) || '--');
+    set('dashVascular', vascularOf(day) ? `Vascular ${vascularOf(day)}` : '');
     set('watchText', [day.vitals.steps && `${Math.round(day.vitals.steps).toLocaleString()} steps`, day.vitals.sleepHours && `${round1(day.vitals.sleepHours)} h sleep`].filter(Boolean).join(', '));
-    set('dashSleepScore', day.vitals.sleepScore || '--');
+    set('dashSleepScore', day.vitals.sleepScore ? `Score ${day.vitals.sleepScore}` : '');
     set('dashSleepHrs', hoursText(day.vitals.sleepHours));
     set('dashCal', Math.round(macros.cal).toLocaleString());
     set('dashCalGoal', t.calories.toLocaleString());
@@ -3832,8 +4059,7 @@
 
     const totalSets = day.workouts.reduce((sum, ex) => sum + ex.sets.filter(s => s.done).length, 0);
     const totalVol = day.workouts.reduce((sum, ex) => sum + ex.sets.reduce((sv, s) => sv + (s.done ? s.weight * s.reps : 0), 0), 0);
-    const todayPlan = planFor(currentDate), longName = todayPlan && !day.workouts.length && shortTitle(todayPlan.routine.title).length > 12, resting = todayPlan && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery';
-    document.getElementById('dashWorkoutSource').style.fontSize = longName || day.splitLabel.length > 16 ? '1rem' : '';
+    const todayPlan = planFor(currentDate), resting = todayPlan && (day.ts || {}).split && day.splitLabel === 'Rest / Active Recovery';
     document.getElementById('dashWorkoutSource').textContent = todayPlan && !day.workouts.length ? (resting ? 'Rest day' : shortTitle(todayPlan.routine.title)) : day.splitLabel.split('—')[0].trim();
     document.getElementById('dashWorkoutSummary').textContent = day.workouts.length
       ? `${day.workouts.length} exercises, ${totalSets} sets, ${Math.round(totalVol).toLocaleString()} kg`
@@ -3846,7 +4072,7 @@
     set('dashSuppCount', `${plan.filter(x => day.supplements[x.name]).length}/${plan.length}`);
     set('dashSuppNext', !open.length ? (plan.some(x => isSkipped(x.name, day)) ? 'Done, some skipped' : 'All taken') : due.length ? `${due.length} due now` : next ? `Next ${clockText(next.time)}` : `${open.length} left`);
     document.getElementById('dashSuppNext').classList.toggle('supp-due', due.length > 0);
-    document.getElementById('dashWater').textContent = `${((day.vitals.waterMl || 0) / 1000).toFixed(2)} L`;
+    document.getElementById('dashWater').textContent = `${day.vitals.waterMl ? (day.vitals.waterMl / 1000).toFixed(2) : 0} L`;
     document.getElementById('dashWaterGoal').textContent = `${t.water} L`;
 
     renderWeight(day);
@@ -3911,7 +4137,7 @@
 
     const container = document.getElementById('workoutListContainer');
     if (!day.workouts.length) {
-      container.innerHTML = '<div class="card"><div class="metric-sub">No exercises added yet. Add your first lift above or sync from Hevy.</div></div>';
+      container.innerHTML = today ? '' : '<div class="card"><div class="metric-sub">No exercises yet. A workout you finish in Hevy appears here by itself.</div></div>';
       return;
     }
 
@@ -3995,7 +4221,12 @@
     renderHcBadges();
   }
 
+  const trendBox = document.getElementById('foldTrends');
+  try { trendBox.open = JSON.parse(localStorage.getItem('rd_trends') || 'null') ?? innerWidth >= 760; } catch { trendBox.open = innerWidth >= 760; }
+  trendBox.addEventListener('toggle', () => { if (trendBox.open) renderTrendChart(); });
+  trendBox.querySelector('summary').addEventListener('click', () => { try { localStorage.setItem('rd_trends', JSON.stringify(!trendBox.open)); } catch { /* Only a convenience. */ } });
   function renderTrendChart() {
+    if (!trendBox.open) return;
     if (typeof Chart === 'undefined') return; // offline: the rest of the page still works
     const metric = document.getElementById('chartMetricSelect').value;
     const range = document.getElementById('chartRangeSelect').value;
@@ -4035,7 +4266,7 @@
     const avg = average(values);
     document.getElementById('chartNote').textContent = avg === null ? 'No data for this period yet'
       : range === 'year' ? 'Daily average for each month'
-      : metric === 'weight' ? 'Line: 7-day average. Dots: each day' : `Average on days with data: ${avg.toLocaleString()}`;
+      : metric === 'weight' ? 'Line: 7-day average. Dots: each day' : `Average on days with data: ${(avg >= 100 ? Math.round(avg) : avg).toLocaleString()}`;
 
     const ctx = document.getElementById('trendChart').getContext('2d');
     if (trendChartInstance) trendChartInstance.destroy();
@@ -4046,8 +4277,8 @@
         datasets: [{
           label: metric,
           data: smooth.length ? smooth : values,
-          borderColor: '#00e5a0',
-          backgroundColor: 'rgba(0, 229, 160, 0.14)',
+          borderColor: '#2ee6a8',
+          backgroundColor: 'rgba(46, 230, 168, 0.14)',
           fill: !smooth.length,
           tension: 0.35,
           spanGaps: true,
@@ -4445,12 +4676,25 @@
     document.querySelectorAll('.w-pane').forEach(p => { p.hidden = true; });
     const sheet = document.getElementById('sheet');
     if (sheet.open) sheet.close();
+    sheetBack = null;
     if (renderWaiting && !isTyping()) renderAll();
   }
+  /* A very short tap that you can feel, on phones that allow it. */
+  document.addEventListener('click', e => {
+    if (navigator.vibrate && e.isTrusted && !document.body.classList.contains('watch') && e.target.closest('.btn, .round, .supp-check, .nav-btn')) navigator.vibrate(8);
+  });
   // Back from the amount returns to the food list, not to the start.
-  window.addEventListener('popstate', e => (e.state && e.state.pane && document.getElementById(e.state.pane) && document.body.classList.contains('watch') ? showPane(e.state.pane) : closePanes()));
-  document.getElementById('sheet').addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
-  document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+  window.addEventListener('popstate', e => {
+    if (e.state && e.state.sheet === 1 && sheetBack && document.getElementById('sheet').open) return sheetBack();
+    return e.state && e.state.pane && document.getElementById(e.state.pane) && document.body.classList.contains('watch') ? showPane(e.state.pane) : (closePanes(), followTab(e.state));
+  });
+  function followTab(at) {
+    if (at && (at.sheet || at.pane)) return;
+    const tab = (at && at.tab) || 'dashboard';
+    if (tab !== currentTab()) showTab(tab);
+  }
+  document.getElementById('sheet').addEventListener('cancel', e => { e.preventDefault(); history.back(); });
+  document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') history.back(); });
 
   function connectWith(inputId) {
     const el = document.getElementById(inputId);
@@ -4543,6 +4787,7 @@
     setTimeout(() => { if (renderWaiting && !isTyping()) renderAll(); }, 350);
   });
   renderAll();
+  if (history.state && history.state.tab && document.getElementById('tab-' + history.state.tab)) showTab(history.state.tab);
   initFirebase();
 
   /* Everything automatic: when the page opens, when you come back to it, and while it is open. */
