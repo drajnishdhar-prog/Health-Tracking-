@@ -1114,7 +1114,7 @@
       <button class="btn btn-primary" id="trayAdd" hidden></button>
       <div class="tile-btns" id="trayMore" hidden><button class="btn" id="trayPlan">Plan for later</button><button class="btn" id="trayClear">Clear</button></div>
       <div class="tile-btns">
-        <button class="btn" id="foodAllBtn" onclick="showAllFoods = !showAllFoods; renderFoodList()"></button>
+        <button class="btn" id="foodAllBtn" onclick="showAllFoods = !showAllFoods; renderFoodList(); guardFood()"></button>
         <button class="btn" onclick="openFoodForm(null)">New food</button>
       </div>
     </div>
@@ -1184,6 +1184,7 @@
     </details>
     </div>
     <div class="col">
+    <div id="gymReview"></div>
     <div id="workoutListContainer"></div>
     <details class="card fold" id="foldManual">
       <summary>Add by hand<span class="metric-sub">Without Hevy</span></summary>
@@ -1769,11 +1770,14 @@
   function switchTab(name) {
     const at = history.state || {}, inTab = !!at.tab, deep = at.n || 0;
     showTab(name);
+    foodStep = false;
+    if (showAllFoods) { showAllFoods = false; renderFoodList(); }
     if (tabAfterBack) { tabAfterBack = name; return; }
     // Out of an opened section first, so that Back never leads into it again.
     if (deep) { tabAfterBack = name; history.go(-deep); return; }
     if (name === 'dashboard') { if (inTab) history.back(); return; }
     history[inTab ? 'replaceState' : 'pushState']({ tab: name }, '');
+    guardFood();
   }
 
   /* ---------- One section at a time ----------
@@ -1844,7 +1848,7 @@
   const WIDE_PLACES = {
     'tab-dashboard': [['.tiles', 0], ['#dashDue', 0], ['#foldTrends', 2], ['#syncCard', 2]],
     'tab-nutrition': [['#eatenCard', 2], ['#microCard', 2], ['#foodOptions', 2]],
-    'tab-workouts': [['#restCard', 1], ['#foldStrong', 1], ['#workoutListContainer', 2], ['#foldManual', 2], ['#hevyCard', 2]],
+    'tab-workouts': [['#restCard', 1], ['#foldStrong', 1], ['#gymReview', 2], ['#workoutListContainer', 2], ['#foldManual', 2], ['#hevyCard', 2]],
     'tab-vitals': [['#foldBody', 1], ['#foldFeel', 1], ['#foldHair', 1], ['#foldDoctor', 2], ['#foldNumbers', 2]],
     'tab-settings': [['#toolsCard', 0], ['#targetsCard', 1], ['#listsCard', 2]]
   };
@@ -3894,6 +3898,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     picked = isPicked(food) ? picked.filter(x => x.food.name !== food.name) : [...picked, { food, amount: portionOf(food.name).base }];
     // The search text and its results stay, so more of them can be chosen. A tap in the box marks the text, and typing replaces it.
     renderFoodList();
+    guardFood();
     if (isPicked(food)) showAdvice(food);
   }
   function renderTray() {
@@ -3907,7 +3912,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
       row.className = 'tray-row';
       row.innerHTML = `<div><strong>${esc(plainName(x.food))}</strong><span>${Math.round(mealFrom(x.food, x.amount).cal)} kcal</span> <button class="tray-edit" aria-label="Edit ${esc(plainName(x.food))}">Edit</button></div>
         <button class="round plain" aria-label="Less ${esc(plainName(x.food))}">−</button><label><input type="number" inputmode="decimal" min="0" step="any" value="${x.amount}" aria-label="Amount of ${esc(plainName(x.food))}" /><small>${esc(p.unit)}</small></label><button class="round plain" aria-label="More ${esc(plainName(x.food))}">+</button>`;
-      const set = v => { if (v > 0) x.amount = Math.round(v * 100) / 100; else picked = picked.filter(o => o !== x); renderFoodList(); };
+      const set = v => { if (v > 0) x.amount = Math.round(v * 100) / 100; else picked = picked.filter(o => o !== x); renderFoodList(); guardFood(); };
       const [less, more] = row.querySelectorAll('.round');
       row.querySelector('.tray-edit').onclick = () => openFoodForm(x.food);
       less.onclick = () => set(x.amount - p.step);
@@ -3924,6 +3929,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
       document.getElementById('foodSearch').value = '';
       list.forEach(x => act(x));
       renderFoodList();
+      guardFood();
       return list;
     };
     document.getElementById('trayAdd').onclick = () => {
@@ -3933,6 +3939,18 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     };
     document.getElementById('trayPlan').onclick = () => { const n = finish(x => planFood(x.food, x.amount, slot)).length; if (n > 1) showToast(`${n} foods planned for ${slot}`); };
     document.getElementById('trayClear').onclick = () => finish(() => {});
+  }
+
+  /* Ticked foods and the long list make one step of their own: Back removes the ticks, then closes the list, and only then leaves Food. */
+  let foodStep = false;
+  function guardFood() {
+    const at = history.state || {};
+    if (at.sheet || at.pane) return;
+    const need = currentTab() === 'nutrition' && (picked.length > 0 || showAllFoods);
+    if (need) {
+      if (!at.step) history.pushState({ ...at, tab: 'nutrition', n: (at.n || 0) + 1, step: 1 }, '');
+      foodStep = true;
+    } else if (foodStep && at.step) { foodStep = false; history.back(); }
   }
 
   function renderFoodList() {
@@ -3951,7 +3969,8 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
       const row = document.createElement('div');
       row.className = 'food-row';
       row.innerHTML = `<button class="food-main with-ico">${foodIcon(food.name)}<strong>${esc(food.name)}</strong><span>${Math.round(food.cal)} kcal, ${food.prot} g protein</span></button><button class="round${isPicked(food) ? ' on' : ''}" aria-pressed="${isPicked(food)}" aria-label="Choose ${esc(food.name)}">${isPicked(food) ? '✓' : '+'}</button>`;
-      row.children[0].onclick = row.children[1].onclick = () => pickFood(food);
+      row.children[0].onclick = () => (query ? pickFood(food) : openAmount(food)); // In the long list the name opens the amount.
+      row.children[1].onclick = () => pickFood(food);
       return row;
     }));
     // The foods used most are one tap away; the long list opens only when asked for.
@@ -5994,8 +6013,79 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     } catch { oldTried = false; /* Tried again with the next sync. */ } finally { oldBusy = false; }
   }
 
+  /* His sets go to Gemini as text instead of screenshots. The advice he brings back stays with that day, under "gym:review". */
+  const GYM_MARK = 'Answer as my personal, experienced strength coach';
+  const gymDone = date => ((state.days[date] || {}).workouts || []).filter(ex => ex.sets.some(x => x.done));
+  const gymSet = x => (x.reps ? `${x.weight ? `${x.weight} kg x ` : 'bodyweight x '}${x.reps}` : x.weight ? `${x.weight} kg` : 'done');
+  const gymSets = ex => ex.sets.filter(x => x.done).map(gymSet).join(', ');
+  function gymDate() {
+    const from = new Date(currentDate + 'T12:00:00');
+    from.setDate(from.getDate() - 14);
+    return Object.keys(state.days).filter(d => d <= currentDate && d >= getLocalDateStr(from) && gymDone(d).length).sort().pop() || '';
+  }
+  const gymNote = () => Object.keys(state.days).filter(d => d <= currentDate && (state.days[d].vitals['gym:review'] || {}).text).sort().pop() || '';
+  function gymQuestion(date, pain) {
+    const before = Object.keys(state.days).filter(d => d < date).sort().reverse();
+    const lines = gymDone(date).map(ex => {
+      const last = before.find(d => gymDone(d).some(x => x.name === ex.name));
+      return `${ex.name}: ${gymSets(ex)}.${last ? ` Last time (${shortDate(last)}): ${gymSets(gymDone(last).find(x => x.name === ex.name))}.` : ''}`;
+    });
+    return `Review my gym workout of ${shortDate(date)}. Weight x reps for each set:
+${lines.join('\n')}
+
+My goal: ${String(state.targets.goalText || DEFAULT_GOAL).replace(/[.\s]+$/, '')}.${pain ? `\nPain or problem I felt: ${pain}.` : ''}
+
+${GYM_MARK}, based on studies with people. Is anything wrong: too little or too much work for a muscle, poor balance, wrong order, wrong rep range, no progress, or a risk of injury? You only see the numbers, so do not judge my form. Short, direct, in simple English. If you are not sure, say so.
+Use exactly these three headings: GOOD, PROBLEMS, NEXT TIME. Under NEXT TIME give each change as exercise, weight, reps and sets.`;
+  }
+  function renderGymReview() {
+    const box = document.getElementById('gymReview'), date = gymDate(), noted = gymNote();
+    if (!date && !noted) { box.replaceChildren(); return; }
+    box.innerHTML = `<div class="card">${date ? `<button class="btn btn-primary" id="gymAsk" style="width:100%;">${date === currentDate ? 'Review this workout' : `Review workout of ${esc(shortDate(date))}`}</button>` : ''}${noted ? `<button class="btn" id="gymSeen" style="width:100%;${date ? ' margin-top:8px;' : ''}">Last advice, ${esc(shortDate(noted))}</button>` : ''}</div>`;
+    if (date) document.getElementById('gymAsk').onclick = () => openGymReview(date);
+    if (noted) document.getElementById('gymSeen').onclick = () => openGymNote(noted);
+  }
+  function openGymNote(date) {
+    openSheet(`<h2>Advice for ${esc(shortDate(date))}</h2>
+      <div class="fa-line" style="white-space:pre-line;">${esc(state.days[date].vitals['gym:review'].text)}</div>
+      <div class="metric-sub" style="margin-top:12px;">Change your routine in Hevy by hand. This app does not change Hevy.</div>
+      <div class="sheet-actions"><button class="btn btn-danger" id="gymDrop">Delete</button><button class="btn btn-primary" onclick="closeSheet()">Done</button></div>`);
+    document.getElementById('gymDrop').onclick = () => { state.days[date].vitals['gym:review'] = null; persist(); closeSheet(); renderAll(); showToast('Removed'); };
+  }
+  function openGymReview(date) {
+    const list = gymDone(date), sets = list.reduce((n, ex) => n + ex.sets.filter(x => x.done).length, 0);
+    openSheet(`<h2>Review this workout</h2>
+      <div class="metric-sub">${esc(shortDate(date))}: ${list.length} ${list.length === 1 ? 'exercise' : 'exercises'}, ${sets} ${sets === 1 ? 'set' : 'sets'}</div>
+      <label for="gymPain" style="margin-top:14px;">Any pain or problem? (not needed)</label><input id="gymPain" autocomplete="off" placeholder="Left shoulder hurts" />
+      <a class="btn btn-primary ask-big" id="gymGo" href="${esc(geminiUrl())}" target="_blank" rel="noopener noreferrer">Ask Gemini<small>Copies your sets and opens ${state.targets.geminiChat ? 'your chat' : 'Gemini'}</small></a>
+      <ol class="ask-steps"><li>In your Gemini chat press long, tap <b>Paste</b>, and send.</li><li>Tap <b>Copy</b> under its answer.</li><li>Come back here and paste it.</li></ol>
+      <button class="btn" id="gymPaste" style="width:100%;">Paste the answer</button>
+      <textarea id="gymText" rows="7" style="margin-top:10px;" aria-label="Advice from Gemini" placeholder="The answer appears here"></textarea>
+      <button class="btn btn-primary" id="gymSave" style="width:100%; margin-top:10px;">Save with this workout</button>
+      <div class="metric-sub" style="margin-top:10px;">This is general advice. For pain or an injury, see a trainer or a doctor.</div>`);
+    const $ = id => document.getElementById(id);
+    goGemini($('gymGo'), () => gymQuestion(date, oneLine($('gymPain').value).trim().slice(0, 200)));
+    const tidy = t => String(t || '').replace(/[*`#]+/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000);
+    const put = t => { if (t.includes(GYM_MARK)) return showToast('This is still the question. Copy the answer first', 4000); $('gymText').value = tidy(t); };
+    $('gymPaste').onclick = async () => {
+      let text = '';
+      try { text = await navigator.clipboard.readText(); } catch { /* Then by hand. */ }
+      if (text.trim()) put(text); else { $('gymText').focus(); showToast('Press long in the box and choose Paste'); }
+    };
+    $('gymSave').onclick = () => {
+      const text = tidy($('gymText').value);
+      if (!text || text.includes(GYM_MARK)) return showToast('Paste the answer first');
+      getDay(date).vitals['gym:review'] = { text };
+      persist();
+      closeSheet();
+      renderAll();
+      showToast('Saved with this workout');
+    };
+  }
+
   function renderWorkouts() {
     renderStrength();
+    renderGymReview();
     const day = getDay();
     const split = document.getElementById('splitSelect');
     const today = renderPlan();
@@ -6599,11 +6689,19 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
       tabAfterBack = '';
       if (next === 'dashboard') history.back(); else history.replaceState({ tab: next }, '');
       if (next !== currentTab()) showTab(next);
+      if (next !== 'dashboard') guardFood();
       return;
     }
     const tab = (at && at.tab) || 'dashboard';
     if (tab !== currentTab()) showTab(tab);
     applyFocus((at && at.focus) || []);
+    if (foodStep && !(at && at.step)) { // Back was pressed on Food with ticks or the long list.
+      foodStep = false;
+      if (currentTab() !== 'nutrition') return;
+      if (picked.length) picked = []; else showAllFoods = false;
+      renderFoodList();
+      guardFood();
+    }
   }
   document.getElementById('sheet').addEventListener('cancel', e => { e.preventDefault(); history.back(); });
   document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') history.back(); });
