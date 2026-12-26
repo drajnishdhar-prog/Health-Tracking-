@@ -6018,11 +6018,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
   const gymDone = date => ((state.days[date] || {}).workouts || []).filter(ex => ex.sets.some(x => x.done));
   const gymSet = x => (x.reps ? `${x.weight ? `${x.weight} kg x ` : 'bodyweight x '}${x.reps}` : x.weight ? `${x.weight} kg` : 'done');
   const gymSets = ex => ex.sets.filter(x => x.done).map(gymSet).join(', ');
-  function gymDate() {
-    const from = new Date(currentDate + 'T12:00:00');
-    from.setDate(from.getDate() - 14);
-    return Object.keys(state.days).filter(d => d <= currentDate && d >= getLocalDateStr(from) && gymDone(d).length).sort().pop() || '';
-  }
+  const gymDate = () => Object.keys(state.days).filter(d => d <= currentDate && gymDone(d).length).sort().pop() || ''; // The last one, however long ago.
   const gymNote = () => Object.keys(state.days).filter(d => d <= currentDate && (state.days[d].vitals['gym:review'] || {}).text).sort().pop() || '';
   function gymQuestion(date, pain) {
     const before = Object.keys(state.days).filter(d => d < date).sort().reverse();
@@ -6039,7 +6035,8 @@ ${GYM_MARK}, based on studies with people. Is anything wrong: too little or too 
 Use exactly these three headings: GOOD, PROBLEMS, NEXT TIME. Under NEXT TIME give each change as exercise, weight, reps and sets.`;
   }
   function renderGymReview() {
-    const box = document.getElementById('gymReview'), date = gymDate(), noted = gymNote();
+    const box = document.getElementById('gymReview'), latest = gymDate(), noted = gymNote();
+    const date = latest && !(state.days[latest].vitals['gym:review'] || {}).text ? latest : ''; // Once reviewed, the button waits for the next workout.
     if (!date && !noted) { box.replaceChildren(); return; }
     box.innerHTML = `<div class="card">${date ? `<button class="btn btn-primary" id="gymAsk" style="width:100%;">${date === currentDate ? 'Review this workout' : `Review workout of ${esc(shortDate(date))}`}</button>` : ''}${noted ? `<button class="btn" id="gymSeen" style="width:100%;${date ? ' margin-top:8px;' : ''}">Last advice, ${esc(shortDate(noted))}</button>` : ''}</div>`;
     if (date) document.getElementById('gymAsk').onclick = () => openGymReview(date);
