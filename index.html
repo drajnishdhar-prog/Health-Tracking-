@@ -8,7 +8,7 @@
   <link rel="icon" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="color-scheme" content="dark" />
-  <title>RD Health — Unified Fitness, Diet & Vitals</title>
+  <title>Rahul Sir Health — Unified Fitness, Diet & Vitals</title>
 
   <!-- Chart.js for Trends -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -595,6 +595,8 @@
     .line svg { flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in srgb, currentColor 15%, transparent); }
     .line > span.line-name:first-child { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 600; }
     .line b { font-size: 1rem; }
+    .line b.todo { color: var(--accent); font-weight: 600; font-size: 0.92rem; }
+    .line small[hidden] { display: none; }
 
         @media print {
       body > *:not(#sheet) { display: none !important; }
@@ -619,6 +621,9 @@
     .st-time { min-width: 48px; font-size: 1.02rem; font-weight: 700; line-height: 1.35; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .st-row.checked .st-time { color: var(--muted); font-weight: 500; }
     .st-row .st-tip { color: var(--muted); }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+    .card-top h2 { margin: 0; font-size: 1.05rem; }
+    #dashPlan[hidden], #dashDue[hidden], #dashPlanNone[hidden] { display: none; }
     #planNext { margin: 14px 0 6px; padding: 14px 16px 16px; border-radius: 20px; background: linear-gradient(160deg, rgba(46, 230, 168, 0.16), rgba(46, 230, 168, 0.05)); border: 1px solid rgba(46, 230, 168, 0.28); }
     #planNext[hidden] { display: none; }
     .nx-top { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--muted); } .nx-top b { color: var(--text); font-weight: 600; } .nx-top b.on { color: var(--accent); }
@@ -638,6 +643,7 @@
     .nut { display: grid; grid-template-columns: 126px minmax(0, 1fr); gap: 20px; align-items: center; }
     .nut-ring circle.on { stroke: url(#nutGrad); }
     .nut-ring strong { font-size: 1.55rem; }
+    #planStart { min-height: 40px; margin: 0 12px 0 auto; padding: 0 16px; } #planStart[hidden], #planFoodText[hidden] { display: none; }
     .nut-list { display: grid; gap: 13px; }
     .nut-list .progress-track { height: 6px; margin-top: 5px; }
     .nut-sum { margin-top: 14px; text-align: center; }
@@ -648,7 +654,7 @@
     #foodChips .food-tile { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; align-content: center; min-height: 64px; padding: 9px 11px; border-radius: 18px; }
     #foodChips .food-ico { grid-row: 1 / 3; align-self: center; width: 32px; height: 32px; padding: 6px; }
     #foodChips .food-tile strong { align-self: end; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; font-size: 0.86rem; }
-    #foodChips .food-tile small { align-self: start; }
+    #foodChips .food-tile small { align-self: start; font-size: 0.76rem; letter-spacing: -0.01em; } #foodChips .food-tile small i { font-style: normal; white-space: nowrap; }
     /* Menus are one list with a line between the rows. */
     .menu { gap: 0; border-radius: 18px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
     .menu .btn, body.wide .menu .btn { display: flex !important; justify-content: space-between; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px; border: none; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; font-weight: 500; text-align: left; }
@@ -707,19 +713,18 @@
     /* ===== Watch view: one centred column, big buttons, nothing in the round corners ===== */
     #watchView { display: none; }
     #fullToWatch { display: none; }
-    html.watch { overflow-x: hidden; overscroll-behavior-x: none; overscroll-behavior-y: auto; }
+    html.watch { overflow-x: hidden; overscroll-behavior: none; }
     /* The big ring sliding inside the round screen looks like floating, so it fades as soon as you scroll. The first screen also settles into place. */
-    html.watch { scroll-snap-type: y proximity; }
-    /* Fingers can move the page only up and down, never sideways. */
-    html.watch, html.watch * { touch-action: pan-y; }
+    /* The page moves itself (see holdWatchPage), so the browser gets no movement that it could use to push the page aside. */
+    html.watch, html.watch * { touch-action: none; }
+    /* Black like the glass around it: even a page that is moved shows no edge. */
+    html.watch, html.watch body, html.watch .w-pane { background: #000; }
     body.watch, #watchView { overflow-x: clip; }
     .w-ring { overflow: hidden; }
-    .w-face, .w-body { scroll-snap-align: start; }
     .w-ring { transition: opacity 0.15s; }
     html.watch.scrolled .w-ring { opacity: 0; }
     #watchView { max-width: 100vw; overflow-wrap: anywhere; }
-    .w-pane { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
-    .w-pane *, .w-face *, .w-body * { touch-action: pan-y; }
+    .w-pane { overflow-x: hidden; overscroll-behavior: contain; }
     body.watch { padding: 0; }
     body.watch header, body.watch main, body.watch .bottom-nav { display: none; }
     /* Sizes follow the real screen width, because watch browsers report very different widths. */
@@ -806,7 +811,7 @@
 <header>
   <div class="brand">
     <span id="syncDot" class="sync-dot" title="Local Only"></span>
-    <span class="brand-name">RD Health</span><span class="page-name" id="pageName">Overview</span>
+    <span class="brand-name">Rahul Sir Health</span><span class="page-name" id="pageName">Overview</span>
   </div>
   <div class="date-bar">
     <button onclick="shiftDate(-1)" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -860,6 +865,7 @@
     <button class="w-btn" id="wHomeOrder" style="margin-top:0.9rem;" onclick="watchOrder('home')"></button>
     <button class="w-btn" onclick="setWatchView(false)">Full page</button>
     <button class="w-btn" id="wRefresh" onclick="refreshPage(this)">Refresh</button>
+    <button class="w-btn" id="wFull" hidden>Full screen</button>
     <div class="w-sub" id="wAwake" style="margin-top:0.6rem;"></div>
   </div>
 
@@ -1027,6 +1033,17 @@
       <button class="line" onclick="openWatchNumber('energy')"><span class="line-name"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--amber)"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Energy score</span><span><b id="dashEnergy">--</b><small id="dashVascular"></small></span></button>
     </div>
 
+    <div class="card" id="dashPlan" hidden>
+      <div class="card-top"><h2>Today's plan</h2><span class="metric-sub" id="dashPlanText"></span></div>
+      <div id="dashPlanList"></div>
+      <div id="dashPlanNone"><div class="metric-sub">Nothing planned yet. Write what you will eat, and it shows here with the time and the order.</div>
+        <div class="tile-btns" style="margin-top:12px;"><button class="btn btn-primary" onclick="switchTab('nutrition'); openOrderAsk()">Best order to eat</button><button class="btn" onclick="switchTab('nutrition'); openWhatNow()">What can I eat now?</button></div></div>
+    </div>
+    <div class="card" id="dashDue" hidden>
+      <div class="card-top"><h2>Supplements due now</h2><span class="metric-sub" id="dashDueText"></span></div>
+      <div id="dashDueList"></div>
+    </div>
+
     <!-- 7-Day Analytics Chart -->
     <details class="card fold" id="foldTrends">
       <summary>Trends<span class="metric-sub">Graphs</span></summary>
@@ -1104,7 +1121,7 @@
     </div>
     <div class="col">
     <details class="card fold" id="planFood">
-      <summary>Plan for the day<span id="planFoodText" class="metric-sub"></span></summary>
+      <summary>Plan for the day<span id="planFoodText" class="metric-sub"></span><button class="btn btn-sm btn-primary" id="planStart" type="button" hidden onclick="event.preventDefault(); event.stopPropagation(); openOrderAsk()">Plan a meal</button></summary>
       <div class="metric-sub" id="planFoodSum"></div>
       <div id="planNext" hidden></div>
       <div id="planFoodList"></div>
@@ -1373,7 +1390,7 @@
         <div class="metric-sub">Needed only when something changes.</div>
       <details class="fold sub"><summary>Password and Samsung Health</summary>
       <div class="metric-sub" style="margin-bottom:8px;">
-        Pre-connected to your Cloudflare Worker. Copy the Full Endpoint below and paste it into your <strong>Health Connect to Webhook</strong> Android app. RD Health checks it automatically every 60 seconds.
+        Pre-connected to your Cloudflare Worker. Copy the Full Endpoint below and paste it into your <strong>Health Connect to Webhook</strong> Android app. Rahul Sir Health checks it automatically every 60 seconds.
       </div>
       <label>Cloudflare Worker Base URL</label>
       <input id="setHcWebhookUrl" placeholder="https://damp-bonus-8f58.drajnishdhar.workers.dev" style="margin-bottom:8px;" oninput="updateWebhookPreview()" />
@@ -1429,7 +1446,7 @@
 
 <!-- Bottom Navigation Bar -->
 <nav class="bottom-nav">
-  <div class="nav-brand" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.500" fill="none" stroke="#263041" stroke-width="3"/><path d="M16 3.500a12.500 12.500 0 1 1-11.900 16.300" fill="none" stroke="#2ee6a8" stroke-width="3" stroke-linecap="round"/><path d="M9.500 16.500h3l2-4.500 3 8 1.800-3.500h3.200" fill="none" stroke="#eef2f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>RD Health</span></div>
+  <div class="nav-brand" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.500" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M9.500 16.500h3l2-4.500 3 8 1.800-3.500h3.200" fill="none" stroke="#eef2f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rahul Sir Health</span></div>
   <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span><span>Overview</span></button>
   <button class="nav-btn" data-tab="nutrition" onclick="switchTab('nutrition')"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7a3 3 0 0 0 6 0V3M9 3v18M17 21v-8M17 13c-2 0-3-2-3-5s1.500-5 3-5z"/></svg></span><span>Food</span></button>
   <button class="nav-btn" data-tab="workouts" onclick="switchTab('workouts')"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg></span><span>Workouts</span></button>
@@ -1825,7 +1842,7 @@
      From 1240 px a page has three columns, so nothing is squeezed to one side. The cards move only when the width changes. */
   const roomy = () => innerWidth >= 1240 && !document.body.classList.contains('watch-screen');
   const WIDE_PLACES = {
-    'tab-dashboard': [['.tiles', 0], ['#foldTrends', 2], ['#syncCard', 2]],
+    'tab-dashboard': [['.tiles', 0], ['#dashDue', 0], ['#foldTrends', 2], ['#syncCard', 2]],
     'tab-nutrition': [['#eatenCard', 2], ['#microCard', 2], ['#foodOptions', 2]],
     'tab-workouts': [['#restCard', 1], ['#foldStrong', 1], ['#workoutListContainer', 2], ['#foldManual', 2], ['#hevyCard', 2]],
     'tab-vitals': [['#foldBody', 1], ['#foldFeel', 1], ['#foldHair', 1], ['#foldDoctor', 2], ['#foldNumbers', 2]],
@@ -3266,7 +3283,7 @@ ${anyMeal(to) ? 'Begin every meal with a MEAL line, then its steps. ' : ''}One S
         return name && foodWords(name).some(w => next.includes(w)) ? '' : `${name}${sign && name ? ': ' : gap}`; })
       .replace(/\s+([,.;])/g, '$1').replace(/\s+/g, ' ').trim();
     /* His own chat remembers his supplements. One that is not on this list stays out, unless it is named to keep it away. */
-    const listed = foodWords(Object.keys(codes).map(nameOf).join(' ')), others = [...new Set([...foodWords(state.supplementsList.join(' ')), 'zma', 'multivitamin'])].filter(w => !listed.includes(w) && !['vitamin', 'plus', 'from', 'calcium', 'zinc', 'magnesium', 'amla', 'tulsi', 'omega'].includes(w) || (w === 'zma' && !listed.includes('zinc')));
+    const listed = foodWords(Object.keys(codes).map(nameOf).join(' ')), others = [...new Set([...state.supplementsList.flatMap(n => n.split(/[&+/,]| and /i)).map(n => foodWords(n)[0]).filter(Boolean), 'zma', 'multivitamin'])].filter(w => !listed.includes(w) && !['vitamin', 'plus', 'from', 'calcium', 'zinc', 'magnesium', 'amla', 'tulsi', 'omega', 'fish', 'cod', 'whey', 'protein', 'iron'].includes(w) || (w === 'zma' && !listed.includes('zinc')));
     const only = t => t.split(/(?<=[.;,])\s+/).filter(p => !foodWords(p).some(w => others.includes(w)) || /\b(away|apart|avoid|not|never|gap|hours?|separate)\b/i.test(p)).join(' ').replace(/[,;]\s*$/, '');
     const link = (codePart, words) => {
       const got = { foods: [], pills: [], typed: [] };
@@ -3542,6 +3559,35 @@ ${anyMeal(to) ? 'Begin every meal with a MEAL line, then its steps. ' : ''}One S
     if (t.length <= 64) return t;
     return `${t.slice(0, 62).replace(/\s+\S*$/, '').replace(/[,\s]+$/, '')}…`;
   }
+  function stepRow(x, i, on, items, start) {
+    const m = stepSum(x, items), tip = shortTip(isReady(x) ? stepName(x, true) : x.how);
+    const row = tickRow(on, stepName(x), `${m.cal ? `<span>${m.cal} kcal, ${m.prot} g protein</span>` : ''}${!on && start.note ? `<span class="supp-due">${esc(`${start.text}, ${start.note}`)}</span>` : ''}${tip ? `<span class="st-tip">${esc(tip)}</span>` : ''}`, () => tickStep(i), () => openStep(i), '<span class="supp-more" aria-hidden="true">›</span>');
+    row.classList.add('st-row');
+    row.children[1].insertAdjacentHTML('afterbegin', `<b class="st-time">${x.t ? esc(clockText(x.t)) : ''}</b>`);
+    return row;
+  }
+  /* A wide overview has room for the plan of the day and for what is due now. On a phone the line "Next" says it. */
+  function renderDashPlan() {
+    const card = document.getElementById('dashPlan'), due = document.getElementById('dashDue');
+    card.hidden = due.hidden = !document.body.classList.contains('wide');
+    if (card.hidden) return;
+    const day = getDay(), items = planItems(day), steps = (eatOrder(day) || { steps: [] }).steps, done = steps.map(x => stepDone(x, day, items)), box = document.getElementById('dashPlanList');
+    const inSteps = new Set(steps.flatMap(x => x.items)), rest = items.filter(p => !inSteps.has(p.id)), all = steps.length + rest.length, got = done.filter(Boolean).length + rest.filter(p => p.done).length;
+    document.getElementById('dashPlanText').textContent = all ? `${got} of ${all} done` : '';
+    document.getElementById('dashPlanNone').hidden = all > 0;
+    // What is done moves out of the way.
+    box.replaceChildren(...steps.map((x, i) => {
+      if (done[i]) return null;
+      const row = stepRow(x, i, false, items, stepStart(steps, i, day, items));
+      if (i === done.indexOf(false)) row.classList.add('now');
+      return row;
+    }).filter(Boolean).slice(0, 6), ...rest.filter(p => !p.done).slice(0, 6).map(p => tickRow(false, p.name, `<span>${esc(p.slot)}, ${Math.round(p.cal)} kcal</span>`, () => togglePlan(p.id), () => switchTab('nutrition'), '<span class="supp-more" aria-hidden="true">›</span>')));
+    if (all && got === all) box.insertAdjacentHTML('beforeend', '<div class="metric-sub">All done for today</div>');
+    const late = supplementPlan().filter(x => isDue(x, day));
+    due.hidden = !late.length;
+    document.getElementById('dashDueText').textContent = late.length ? `${late.length}` : '';
+    document.getElementById('dashDueList').replaceChildren(...late.slice(0, 5).map(x => tickRow(false, x.name, `<span>${esc([clockText(x.time), x.with && `with ${x.with}`].filter(Boolean).join(', '))}</span>`, () => toggleSupplement(x.name), () => openSuppMenu(x.name), '<span class="supp-more" aria-hidden="true">›</span>')));
+  }
   /* What comes next, with the time that is left. It moves on with every tick. */
   function renderNextStep() {
     const box = document.getElementById('planNext'), day = getDay(), order = eatOrder(day), items = planItems(day), steps = order ? order.steps : [], i = steps.findIndex(x => !stepDone(x, day, items));
@@ -3555,13 +3601,16 @@ ${anyMeal(to) ? 'Begin every meal with a MEAL line, then its steps. ' : ''}One S
     box.querySelector('.nx-main').onclick = () => openStep(i);
     document.getElementById('nxDone').onclick = () => tickStep(i);
   }
-  setInterval(() => { if (!document.hidden && !document.getElementById('planNext').hidden) renderNextStep(); }, 20000);
+  setInterval(() => { if (!document.hidden && !document.getElementById('planNext').hidden) { renderNextStep(); if (!isTyping()) renderDashPlan(); } }, 20000);
   function renderFoodPlan() {
     const day = getDay(), items = planItems(day), left = items.filter(p => !p.done), box = document.getElementById('planFoodList');
     const steps = (eatOrder(day) || { steps: [] }).steps, done = steps.map(x => stepDone(x, day, items)), inSteps = new Set(steps.flatMap(x => x.items)), rest = items.filter(p => !inSteps.has(p.id));
     autoFold(document.getElementById('planFood'), 'plan', left.length || done.includes(false) ? `${currentDate} plan` : '');
     const all = Math.round(getDayMacros(day).cal + left.reduce((a, p) => a + (Number(p.cal) || 0), 0));
-    document.getElementById('planFoodText').textContent = steps.length ? `${done.filter(Boolean).length} of ${steps.length} steps` : items.length ? `${items.length - left.length} of ${items.length} eaten` : 'Nothing planned';
+    document.getElementById('planFoodText').textContent = steps.length ? `${done.filter(Boolean).length} of ${steps.length} steps` : items.length ? `${items.length - left.length} of ${items.length} eaten` : '';
+    // An empty plan offers the one thing to do, without opening the card first.
+    document.getElementById('planFoodText').hidden = !steps.length && !items.length;
+    document.getElementById('planStart').hidden = steps.length > 0 || items.length > 0;
     document.getElementById('planFoodSum').textContent = items.length ? `If you eat all of it: ${all.toLocaleString()} of ${state.targets.calories.toLocaleString()} kcal` : steps.length ? '' : 'Search a food, set the amount, then tap Plan for later. It counts only after you tick it.';
     document.getElementById('planYesterday').hidden = items.length > 0 || steps.length > 0 || !(yesterdayPlan().length || yesterdayOrder());
     const ask = document.getElementById('planOrder');
@@ -3572,10 +3621,7 @@ ${anyMeal(to) ? 'Begin every meal with a MEAL line, then its steps. ' : ''}One S
     renderNextStep();
     steps.forEach((x, i) => {
       const start = stepStart(steps, i, day, items);
-      const m = stepSum(x, items), tip = shortTip(isReady(x) ? stepName(x, true) : x.how);
-      const row = tickRow(done[i], stepName(x), `${m.cal ? `<span>${m.cal} kcal, ${m.prot} g protein</span>` : ''}${!done[i] && start.note ? `<span class="supp-due">${esc(`${start.text}, ${start.note}`)}</span>` : ''}${tip ? `<span class="st-tip">${esc(tip)}</span>` : ''}`, () => tickStep(i), () => openStep(i), '<span class="supp-more" aria-hidden="true">›</span>');
-      row.classList.add('st-row');
-      row.children[1].insertAdjacentHTML('afterbegin', `<b class="st-time">${x.t ? esc(clockText(x.t)) : ''}</b>`);
+      const row = stepRow(x, i, done[i], items, start);
       if (i === now) row.classList.add('now');
       if (x.slot && (!i || steps[i - 1].slot !== x.slot)) {
         const head = document.createElement('button');
@@ -3915,7 +3961,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
       const b = document.createElement('button'), on = isPicked(food), p = portionOf(food.name);
       b.className = 'btn food-tile' + (on ? ' on' : '');
       b.setAttribute('aria-pressed', on);
-      b.innerHTML = `${foodIcon(food.name)}<strong>${esc(plainName(food))}</strong><small>${on ? '✓ Chosen' : `${p.unit === 'g' || p.unit === 'ml' ? `${p.base} ${p.unit}, ` : ''}${Math.round(food.cal)} kcal`}</small>`;
+      b.innerHTML = `${foodIcon(food.name)}<strong>${esc(plainName(food))}</strong><small>${on ? '✓ Chosen' : `${p.unit ? `<i>${p.base} ${esc(p.unit)},</i> ` : ''}<i>${Math.round(food.cal)} kcal</i>`}</small>`;
       b.onclick = () => pickFood(food);
       return b;
     }));
@@ -5084,7 +5130,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     supplementPlan().filter(x => x.time).forEach(x => { (byTime[x.time] = byTime[x.time] || []).push(x); });
     const text = t => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
     const day = getLocalDateStr().replace(/-/g, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RD Health//Supplements//EN'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rahul Sir Health//Supplements//EN'];
     for (const [time, items] of Object.entries(byTime)) {
       lines.push('BEGIN:VEVENT', `UID:supplements-${time.replace(':', '')}@rdhealth.example`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
         `DTSTART:${day}T${time.replace(':', '')}00`, 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
@@ -5696,7 +5742,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
   }
 
   const percent = (part, whole) => Math.min(100, Math.round(((part || 0) / (whole || 1)) * 100));
-  const setRing = (id, pct) => { document.getElementById(id).setAttribute('stroke-dasharray', pct ? `${pct} 100` : '0 200'); };
+  const setRing = (id, pct) => { const c = document.getElementById(id); c.setAttribute('stroke-dasharray', `${pct || 0} 100`); c.style.opacity = pct ? '' : '0'; }; // No stray dot while nothing is counted yet.
   function hoursText(h) {
     if (!h) return '--';
     const mins = Math.round(h * 60);
@@ -5717,7 +5763,9 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
 
   function renderWeight(day) {
     const now = weightWeek(currentDate), before = weightWeek(currentDate, 7);
-    document.getElementById('dashWeightAvg').textContent = now.count ? `${now.avg.toFixed(1)} kg` : '--';
+    document.getElementById('dashWeightAvg').textContent = now.count ? `${now.avg.toFixed(1)} kg` : 'Add weight';
+    document.getElementById('dashWeightAvg').className = now.count ? '' : 'todo';
+    document.getElementById('dashWeightAvg').nextElementSibling.hidden = !now.count;
     document.getElementById('dashWeightLabel').textContent = currentDate === getLocalDateStr() ? 'Today (kg)' : 'This day (kg)';
     let note;
     if (!now.count) note = 'Weigh yourself each morning';
@@ -5746,7 +5794,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
   }
 
   function renderNextEat() {
-    const next = nextStep(), need = Math.round(state.targets.protein - getDayMacros(getDay()).prot);
+    const next = nextStep(), need = state.targets.protein - Math.round(getDayMacros(getDay()).prot);
     document.getElementById('nextEat').hidden = !next;
     if (!next) return;
     document.getElementById('nextEatWhat').textContent = next.what;
@@ -5754,6 +5802,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
   }
   function renderDashboard() {
     renderNextEat();
+    renderDashPlan();
     renderReady();
     renderFeel();
     renderCare();
@@ -5774,11 +5823,12 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     set('dashSteps', (day.vitals.steps || 0).toLocaleString());
     set('dashStepsGoal', t.steps.toLocaleString());
     setRing('dashStepsRing', percent(day.vitals.steps, t.steps));
-    set('dashEnergy', day.vitals.energyScore || '--');
+    const orAdd = (id, value, text) => { set(id, value || text); document.getElementById(id).className = value ? '' : 'todo'; };
+    orAdd('dashEnergy', day.vitals.energyScore, 'Add score');
     set('dashVascular', vascularOf(day) ? `Vascular ${vascularOf(day)}` : '');
     set('watchText', [day.vitals.steps && `${Math.round(day.vitals.steps).toLocaleString()} steps`, day.vitals.sleepHours && `${round1(day.vitals.sleepHours)} h sleep`].filter(Boolean).join(', '));
     set('dashSleepScore', day.vitals.sleepScore ? `Score ${day.vitals.sleepScore}` : '');
-    set('dashSleepHrs', hoursText(day.vitals.sleepHours));
+    orAdd('dashSleepHrs', day.vitals.sleepHours && hoursText(day.vitals.sleepHours), 'Add sleep');
     set('dashCal', Math.round(macros.cal).toLocaleString());
     set('dashCalGoal', t.calories.toLocaleString());
     bar('dashCalBar', macros.cal, t.calories);
@@ -5832,7 +5882,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     set('nutCal', Math.round(macros.cal).toLocaleString());
     set('nutCalTarget', `${t.calories.toLocaleString()} kcal`);
     const ring = document.getElementById('nutCalRing');
-    ring.setAttribute('stroke-dasharray', `${percent(macros.cal, t.calories)} 100`);
+    setRing('nutCalRing', percent(macros.cal, t.calories));
     ring.style.stroke = left >= 0 ? '' : 'var(--red)';
     for (const [id, value, target] of [['nutProt', macros.prot, t.protein], ['nutCarb', macros.carb, t.carbs], ['nutFat', macros.fat, t.fats]]) {
       set(id, `${Math.round(value)} / ${target} g`);
@@ -6090,10 +6140,12 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
         if (metric === 'weight') smooth.push(round1OrNull(weightWeek(getLocalDateStr(d)).avg));
       }
     }
-    const avg = average(values);
+    const growing = ['steps', 'protein', 'calories', 'activeCal'].includes(metric), last = values.length - 1;
+    const open = growing && range !== 'year' && currentDate === getLocalDateStr() && values[last] !== null && values.slice(0, -1).some(v => v !== null);
+    const avg = average(open ? values.slice(0, -1) : values);
     document.getElementById('chartNote').textContent = avg === null ? 'No data for this period yet'
       : range === 'year' ? 'Daily average for each month'
-      : metric === 'weight' ? 'Line: 7-day average. Dots: each day' : `Average on days with data: ${(avg >= 100 ? Math.round(avg) : avg).toLocaleString()}`;
+      : metric === 'weight' ? 'Line: 7-day average. Dots: each day' : `${open ? 'Average of the full days' : 'Average on days with data'}: ${(avg >= 100 ? Math.round(avg) : avg).toLocaleString()}${open ? `. Today so far: ${values[last].toLocaleString()}` : ''}`;
 
     const ctx = document.getElementById('trendChart').getContext('2d');
     if (trendChartInstance) trendChartInstance.destroy();
@@ -6109,7 +6161,13 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
           fill: !smooth.length,
           tension: 0.35,
           spanGaps: true,
-          pointRadius: smooth.length ? 0 : range === '30' ? 2 : 4
+          pointRadius: smooth.length ? 0 : open ? values.map((v, i) => (i === last ? 6 : range === '30' ? 2 : 4)) : range === '30' ? 2 : 4,
+          ...(open ? {
+            pointBackgroundColor: values.map((v, i) => (i === last ? '#11151d' : '#2ee6a8')),
+            pointBorderColor: values.map((v, i) => (i === last ? '#ffb347' : '#2ee6a8')),
+            pointBorderWidth: values.map((v, i) => (i === last ? 3 : 1)),
+            segment: { borderColor: c => (c.p1DataIndex === last ? '#ffb347' : undefined), borderDash: c => (c.p1DataIndex === last ? [5, 5] : undefined), backgroundColor: c => (c.p1DataIndex === last ? 'rgba(255, 179, 71, 0.06)' : undefined) }
+          } : {})
         }, ...(smooth.length ? [{ label: 'Each day', data: values, showLine: false, pointRadius: 3, backgroundColor: '#9aa0ab', borderColor: '#9aa0ab' }] : [])]
       },
       options: {
@@ -6517,7 +6575,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
   let installOffer = null;
   const showInstall = () => { document.getElementById('installCard').hidden = !installOffer || matchMedia('(display-mode: standalone)').matches; };
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installOffer = e; showInstall(); });
-  window.addEventListener('appinstalled', () => { installOffer = null; showInstall(); showToast('Installed. Open RD Health from your home screen', 6000); });
+  window.addEventListener('appinstalled', () => { installOffer = null; showInstall(); showToast('Installed. Open Rahul Sir Health from your home screen', 6000); });
   document.getElementById('installNow').onclick = async () => {
     if (!installOffer) return;
     installOffer.prompt();
@@ -6613,6 +6671,70 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     }
   }
 
+  /* On a round screen the watch browser lets a finger slide the whole page towards a corner. That looks like floating.
+     Here every movement is taken by the page: up and down it scrolls with a soft run-out, sideways nothing happens. */
+  function holdWatchPage() {
+    let box = null, y = 0, x = 0, at = 0, speed = 0, moved = false, run = 0, movedAt = 0;
+    const scroller = el => {
+      for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+      return document.querySelector('.w-pane:not([hidden])') || document.scrollingElement;
+    };
+    const glide = to => {
+      cancelAnimationFrame(run);
+      let last = performance.now(), pos = box.scrollTop; // The browser rounds, so the exact place is kept here.
+      const step = now => {
+        const dt = Math.min(40, now - last), end = box.scrollHeight - box.clientHeight;
+        last = now;
+        if (to !== undefined) {
+          pos = Math.abs(pos - to) < 1 ? to : pos + (to - pos) * Math.min(1, dt / 70);
+          box.scrollTop = pos;
+          if (pos === to) return;
+        } else {
+          pos = Math.max(0, Math.min(end, pos + speed * dt));
+          box.scrollTop = pos;
+          speed *= Math.pow(0.995, dt);
+          if (Math.abs(speed) < 0.03 || pos === 0 || pos === end) { settle(); return; }
+        }
+        run = requestAnimationFrame(step);
+      };
+      run = requestAnimationFrame(step);
+    };
+    // The first screen never stops half way.
+    const settle = () => { if (box === document.scrollingElement && box.scrollTop > 0 && box.scrollTop < innerWidth * 0.3) glide(0); };
+    document.addEventListener('touchstart', e => {
+      cancelAnimationFrame(run);
+      const t = e.touches[0];
+      box = scroller(e.target);
+      y = t.clientY; x = t.clientX; at = e.timeStamp; speed = 0; moved = false;
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (!document.body.classList.contains('watch') || !box) return;
+      if (e.cancelable) e.preventDefault();
+      const t = e.touches[0], dy = y - t.clientY, dt = Math.max(1, e.timeStamp - at);
+      if (!moved && Math.hypot(dy, x - t.clientX) < 6) return;
+      moved = true;
+      y = t.clientY; at = e.timeStamp;
+      speed = speed * 0.4 + (dy / dt) * 0.6;
+      box.scrollTop += dy;
+    }, { passive: false });
+    const end = e => {
+      if (!moved || !document.body.classList.contains('watch')) return;
+      moved = false;
+      movedAt = Date.now();
+      if (e.timeStamp - at > 80) speed = 0;
+      if (Math.abs(speed) > 0.05) glide(); else settle();
+    };
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
+    // A swipe is never a tap.
+    document.addEventListener('click', e => { if (Date.now() - movedAt < 250 && e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true);
+    const full = document.getElementById('wFull'), root = document.documentElement;
+    if (!root.requestFullscreen) return;
+    full.hidden = false;
+    full.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: 'hide' })).catch(() => showToast('This browser does not allow it')); };
+    document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; scrollTo(0, 0); });
+  }
+
   /* ==================== BOOT ==================== */
   // On Android this address asks for the Hevy app itself instead of its website.
   if (/Android/i.test(navigator.userAgent)) {
@@ -6625,6 +6747,7 @@ BETTER | name | amount | kcal | protein g | carbs g | fat g | why it is better` 
     document.documentElement.classList.add('watch');
     // The screen lock is lost whenever the screen goes dark, so ask again on opening, on return, on touch and on scrolling.
     keepAwake(60);
+    holdWatchPage();
     ['pointerdown', 'touchstart'].forEach(e => document.addEventListener(e, () => keepAwake(60), { passive: true }));
     let lastScroll = 0;
     window.addEventListener('scroll', () => {
